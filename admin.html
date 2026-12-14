@@ -116,12 +116,16 @@
   details[open] summary { margin-bottom: 4px; }
 
   /* ---- Aperçu ---- */
-  .barre-flux { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .barre-profils { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--bord); }
+  .barre-profils select { flex: 1 1 auto; min-width: 0; }
+  .barre-profils b, .barre-flux b { white-space: nowrap; }
+  .barre-flux input { flex: 1 1 auto; min-width: 0; width: auto; }
+  .barre-flux { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .barre-flux select { width: auto; }
   .ecran {
     position: relative;
     width: 100%;
-    max-width: min(calc((100vh - 230px) * 16 / 9), 960px);
+    max-width: min(calc((100vh - 275px) * 16 / 9), 960px);
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border: 4px solid #111;
@@ -200,6 +204,7 @@
           <label for="horizontal">Position horizontale <span class="valeur" id="vHorizontal"></span></label>
           <input type="range" id="horizontal" min="0" max="100" step="1" value="50">
           <div class="aide">0 % = collée à gauche · 50 % = centrée · 100 % = collée à droite.</div>
+          <div id="emplacementHauteurImage"></div>
           <div class="info"><b>Limites :</b> PNG (fond transparent conseillé), JPG ou GIF · 1 Mo max · 1920 × 1080 px max, 1920 × 400 px conseillé pour un bandeau.</div>
         </div>
 
@@ -283,9 +288,13 @@
           </div>
         </div>
 
-        <label for="hauteur">Position verticale <span class="valeur" id="vHauteur"></span></label>
-        <input type="range" id="hauteur" min="0" max="100" step="1" value="25">
-        <div class="aide">0 % = collé en bas · 100 % = collé en haut.</div>
+        <div id="emplacementHauteurStyle">
+          <div id="blocHauteur">
+            <label for="hauteur">Position verticale <span class="valeur" id="vHauteur"></span></label>
+            <input type="range" id="hauteur" min="0" max="100" step="1" value="25">
+            <div class="aide">0 % = collé en bas · 100 % = collé en haut.</div>
+          </div>
+        </div>
       </div>
 
       <!-- ---------- Connexion GitHub (en bas) ---------- -->
@@ -313,11 +322,19 @@
   <!-- ================= Aperçu ================= -->
   <section class="colonne">
     <div class="carte">
+      <div class="barre-profils">
+        <b>Profils :</b>
+        <select id="listeProfils"></select>
+        <button id="btnChargerProfil" disabled>Afficher</button>
+        <button id="btnSupprimerProfil" disabled>Supprimer</button>
+      </div>
       <div class="barre-flux">
         <b>Flux :</b>
         <select id="flux"></select>
-        <span class="aide">Les zones hachurées en rouge contiennent des informations de course : le message ne peut pas les recouvrir.</span>
+        <input type="text" id="nomProfil" placeholder="Nom du profil (ex. Promo Noël)" maxlength="60">
+        <button id="btnEnregistrerProfil" disabled>Enregistrer le profil</button>
       </div>
+      <div class="aide" style="margin-bottom:6px">Les zones hachurées en rouge contiennent des informations de course : le message ne peut pas les recouvrir.</div>
       <div class="ecran" id="ecran">
         <div id="decor" class="decor"></div>
         <div id="zones"></div>
@@ -328,7 +345,6 @@
       <div class="actions">
         <button id="btnPublier" class="principal" disabled>Publier sur les écrans</button>
         <button id="btnMasquer" disabled>Masquer le message</button>
-        <span class="aide">Affichage sur les boîtiers 1 à 3 min après publication.</span>
       </div>
     </div>
   </section>
@@ -484,6 +500,10 @@
     const actif = $('actif').checked;
     $('btnPublier').disabled = !etat.connecte || (actif && etat.conflitFluxActuel);
     $('btnMasquer').disabled = !etat.connecte;
+    $('btnEnregistrerProfil').disabled = !etat.connecte;
+    const profilChoisi = !!$('listeProfils').value;
+    $('btnChargerProfil').disabled = !etat.connecte || !profilChoisi;
+    $('btnSupprimerProfil').disabled = !etat.connecte || !profilChoisi;
     const b = $('connexionBadge');
     b.textContent = etat.connecte ? 'Connecté à GitHub' : 'Non connecté';
     b.className = etat.connecte ? 'ok' : '';
@@ -583,6 +603,7 @@
       $('blocConnexion').open = false;
       majBoutons();
       await chargerImagesDepot();
+      await chargerProfils();
       apercu();
     } catch (e) {
       etat.connecte = false;
@@ -727,6 +748,9 @@
     $('blocImage').classList.toggle('cache', mode !== 'image');
     $('blocTexte').classList.toggle('cache', mode !== 'texte');
     $('blocStyle').classList.toggle('grise', mode !== 'texte');
+    // En mode image seule, la position verticale passe sous la position horizontale
+    const cible = $(mode === 'image' ? 'emplacementHauteurImage' : 'emplacementHauteurStyle');
+    if ($('blocHauteur').parentNode !== cible) cible.appendChild($('blocHauteur'));
     const anim = $('animation').value;
     $('blocDuree').classList.toggle('cache', anim !== 'alternance');
     $('blocVitesse').classList.toggle('cache', anim !== 'defilant');
@@ -836,6 +860,122 @@
   });
   new ResizeObserver(ajusterApercu).observe($('ecran'));
 
+  // ---------- Envoi des images pas encore présentes dans le dépôt ----------
+  async function envoyerImages(config) {
+    const utilisees = [config.mode === 'image' ? config.image : config.imageAccolee]
+      .filter((c) => c && etat.imagesEnAttente[c]);
+    for (const chemin of utilisees) {
+      statut('attente', `Envoi de ${chemin}…`);
+      await ecrireFichier(chemin, etat.imagesEnAttente[chemin].base64, `Ajout de l'image ${chemin}`);
+      delete etat.imagesEnAttente[chemin];
+      if (!etat.imagesDepot.includes(chemin)) etat.imagesDepot.push(chemin);
+    }
+    majListesImages();
+  }
+
+  // ---------- Profils (stockés dans profils.json du dépôt) ----------
+  const CHEMIN_PROFILS = 'profils.json';
+  etat.profils = [];
+
+  async function lireProfils() {
+    const r = await gh(CHEMIN_PROFILS);
+    if (r.status === 404) return { profils: [], sha: null };
+    if (!r.ok) throw new Error(`lecture des profils impossible (code ${r.status})`);
+    const data = await r.json();
+    const contenu = JSON.parse(texteDepuisB64(data.content));
+    return { profils: Array.isArray(contenu.profils) ? contenu.profils : [], sha: data.sha };
+  }
+  async function ecrireProfils(profils, message) {
+    const texte = JSON.stringify({ profils }, null, 2) + '\n';
+    await ecrireFichier(CHEMIN_PROFILS, b64DepuisTexte(texte), message);
+  }
+  async function chargerProfils() {
+    try {
+      etat.profils = (await lireProfils()).profils;
+      majListeProfils();
+    } catch (e) {
+      statut('ko', 'Profils : ' + e.message);
+    }
+  }
+  function majListeProfils(selection) {
+    const s = $('listeProfils');
+    const voulu = selection !== undefined ? selection : s.value;
+    s.innerHTML = '';
+    const vide = document.createElement('option');
+    vide.value = '';
+    vide.textContent = etat.profils.length ? '— Choisir un profil —' : '— Aucun profil enregistré —';
+    s.appendChild(vide);
+    Object.entries(FLUX).forEach(([cle, f]) => {
+      const liste = etat.profils.filter((p) => p.flux === cle).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+      if (!liste.length) return;
+      const groupe = document.createElement('optgroup');
+      groupe.label = f.nom;
+      liste.forEach((p) => {
+        const o = document.createElement('option');
+        o.value = p.nom;
+        o.textContent = p.nom;
+        groupe.appendChild(o);
+      });
+      s.appendChild(groupe);
+    });
+    s.value = etat.profils.some((p) => p.nom === voulu) ? voulu : '';
+    majBoutons();
+  }
+  function afficherProfil() {
+    const p = etat.profils.find((x) => x.nom === $('listeProfils').value);
+    if (!p) return;
+    if (FLUX[p.flux]) {
+      $('flux').value = p.flux;
+      try { localStorage.setItem('overlay_flux', p.flux); } catch (e) {}
+      dessinerZones();
+    }
+    remplirFormulaire(p.config);
+    $('nomProfil').value = p.libelle || '';
+    apercu();
+    statut('ok', `Profil « ${p.nom} » affiché. Modifie-le puis clique sur Enregistrer pour le mettre à jour, ou sur Publier pour l'afficher sur les écrans.`);
+  }
+  async function enregistrerProfil() {
+    const libelle = $('nomProfil').value.trim();
+    if (!libelle) { statut('ko', 'Donne un nom au profil avant de l\'enregistrer.'); $('nomProfil').focus(); return; }
+    const cle = $('flux').value;
+    const nom = `${FLUX[cle].nom} – ${libelle}`;
+    const config = configDepuisFormulaire();
+    try {
+      statut('attente', 'Enregistrement du profil…');
+      await envoyerImages(config);
+      const { profils } = await lireProfils();
+      const existant = profils.findIndex((p) => p.nom === nom);
+      if (existant >= 0 && !confirm(`Le profil « ${nom} » existe déjà. Le remplacer par les réglages actuels ?`)) {
+        statut('attente', 'Enregistrement annulé.');
+        return;
+      }
+      const profil = { nom, flux: cle, libelle, config, maj: new Date().toISOString() };
+      if (existant >= 0) profils[existant] = profil; else profils.push(profil);
+      await ecrireProfils(profils, `${existant >= 0 ? 'Mise à jour' : 'Création'} du profil ${nom}`);
+      etat.profils = profils;
+      majListeProfils(nom);
+      statut('ok', `Profil « ${nom} » ${existant >= 0 ? 'mis à jour' : 'enregistré'}.`);
+    } catch (e) {
+      statut('ko', 'Échec de l\'enregistrement : ' + e.message);
+    }
+  }
+  async function supprimerProfil() {
+    const nom = $('listeProfils').value;
+    if (!nom) return;
+    if (!confirm(`Supprimer définitivement le profil « ${nom} » ?`)) return;
+    try {
+      statut('attente', 'Suppression du profil…');
+      const { profils } = await lireProfils();
+      const restants = profils.filter((p) => p.nom !== nom);
+      await ecrireProfils(restants, `Suppression du profil ${nom}`);
+      etat.profils = restants;
+      majListeProfils('');
+      statut('ok', `Profil « ${nom} » supprimé.`);
+    } catch (e) {
+      statut('ko', 'Échec de la suppression : ' + e.message);
+    }
+  }
+
   // ---------- Publication ----------
   async function publier() {
     const config = configDepuisFormulaire();
@@ -847,19 +987,12 @@
     $('btnPublier').disabled = true;
     $('btnMasquer').disabled = true;
     try {
-      const utilisees = [config.mode === 'image' ? config.image : config.imageAccolee]
-        .filter((c) => c && etat.imagesEnAttente[c]);
-      for (const chemin of utilisees) {
-        statut('attente', `Envoi de ${chemin}…`);
-        await ecrireFichier(chemin, etat.imagesEnAttente[chemin].base64, `Ajout de l'image ${chemin}`);
-        delete etat.imagesEnAttente[chemin];
-        if (!etat.imagesDepot.includes(chemin)) etat.imagesDepot.push(chemin);
-      }
+      await envoyerImages(config);
       statut('attente', 'Publication du message…');
       const texte = JSON.stringify(config, null, 2) + '\n';
       await ecrireFichier(CHEMIN_CONFIG, b64DepuisTexte(texte), config.actif ? 'Mise à jour du message overlay' : 'Message overlay masqué');
       majListesImages();
-      statut('ok', `${config.actif ? 'Message publié' : 'Message masqué'} à ${new Date().toLocaleTimeString('fr-BE')}. Visible sur les boîtiers dans 1 à 3 minutes.`);
+      statut('ok', `${config.actif ? 'Message publié' : 'Message masqué'} à ${new Date().toLocaleTimeString('fr-BE')}.`);
     } catch (e) {
       statut('ko', 'Échec de publication : ' + e.message);
     } finally {
@@ -871,6 +1004,10 @@
   $('btnConnexion').addEventListener('click', connexion);
   $('btnOublier').addEventListener('click', oublierJeton);
   $('btnPublier').addEventListener('click', publier);
+  $('listeProfils').addEventListener('change', majBoutons);
+  $('btnChargerProfil').addEventListener('click', afficherProfil);
+  $('btnEnregistrerProfil').addEventListener('click', enregistrerProfil);
+  $('btnSupprimerProfil').addEventListener('click', supprimerProfil);
   $('btnMasquer').addEventListener('click', () => { $('actif').checked = false; apercu(); publier(); });
   $('fichierImageSeule').addEventListener('change', (e) => choisirFichier(e.target, 'imageSeule', { l: 1920, h: 1080 }));
   $('fichierImageAccolee').addEventListener('change', (e) => choisirFichier(e.target, 'imageAccolee', { l: 400, h: 400 }));
@@ -879,7 +1016,7 @@
     dessinerZones();
   });
   document.querySelectorAll('main input, main select, main textarea').forEach((champ) => {
-    if (champ.type === 'file' || ['proprio', 'depot', 'branche', 'jeton', 'memoriser', 'flux'].includes(champ.id)) return;
+    if (champ.type === 'file' || ['proprio', 'depot', 'branche', 'jeton', 'memoriser', 'flux', 'listeProfils', 'nomProfil'].includes(champ.id)) return;
     champ.addEventListener('input', apercu);
     champ.addEventListener('change', apercu);
   });
@@ -887,6 +1024,7 @@
   // ---------- Démarrage ----------
   (function demarrer() {
     remplirFlux();
+    majListeProfils();
     remplirFormulaire({
       actif: true, mode: 'texte', hauteur: 25, largeur: 35, horizontal: 50,
       messages: ['Joyeux Noël', 'Vrolijk Kerstfeest', 'Merry Christmas'],
