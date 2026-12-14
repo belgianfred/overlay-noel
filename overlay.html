@@ -150,6 +150,7 @@
     configActuelle = c;
     arreterAlternance();
     zone.innerHTML = '';
+    zone.style.textAlign = '';
 
     if (!c || !c.actif) { zone.className = 'cache'; envoyerMesure(); return; }
     zone.className = '';
@@ -162,6 +163,13 @@
         var img = creerImage(c.image);
         img.className = 'img-seule';
         img.style.width = nombre(c.largeur, 35) + '%';
+        // Position horizontale : 0 = collée à gauche, 50 = centrée, 100 = collée à droite
+        var hz = Math.max(0, Math.min(100, nombre(c.horizontal, 50)));
+        zone.style.textAlign = 'left';
+        img.style.position = 'relative';
+        img.style.left = hz + '%';
+        img.style.webkitTransform = 'translateX(-' + hz + '%)';
+        img.style.transform = 'translateX(-' + hz + '%)';
         zone.appendChild(img);
       }
       envoyerMesure();

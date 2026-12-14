@@ -67,7 +67,7 @@
   .colonne { min-height: 0; overflow: auto; }
   .formulaire {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.15fr 0.85fr;
     gap: 10px;
     align-content: start;
   }
@@ -89,7 +89,7 @@
     font: inherit;
     background: #fff;
   }
-  textarea { height: 62px; resize: vertical; }
+  textarea { height: 84px; resize: vertical; }
   input[type=range] { width: 100%; margin: 0; }
   input[type=color] { width: 100%; height: 26px; padding: 1px; border: 1px solid var(--bord); border-radius: 4px; background: #fff; }
   input[type=file] { font-size: 11px; width: 100%; }
@@ -128,6 +128,10 @@
     border-radius: 4px;
     background: #222 center / cover no-repeat;
   }
+  /* Décor dessiné en code (flou léger), unités cqw = % de la largeur de l'écran */
+  .ecran { container-type: inline-size; }
+  .decor { position: absolute; inset: 0; overflow: hidden; filter: blur(1.2px); }
+  .decor div { position: absolute; box-sizing: border-box; overflow: hidden; white-space: nowrap; font-family: Arial, sans-serif; font-weight: bold; }
   .zone-interdite {
     position: absolute;
     border: 2px solid rgba(224, 0, 27, 0.9);
@@ -182,8 +186,8 @@
         <h2>Contenu</h2>
         <label class="inline"><input type="checkbox" id="actif" checked> <b>Message affiché</b></label>
         <div>
-          <label class="inline"><input type="radio" name="mode" value="texte" checked> Texte</label>
-          <label class="inline"><input type="radio" name="mode" value="image"> Image seule (PNG)</label>
+          <label class="inline"><input type="radio" name="mode" value="texte" checked> Texte (retail)</label>
+          <label class="inline"><input type="radio" name="mode" value="image"> Image seule (promo)</label>
         </div>
 
         <!-- Image seule -->
@@ -193,6 +197,9 @@
           <input type="file" id="fichierImageSeule" accept="image/png,image/jpeg,image/gif" title="Envoyer une nouvelle image">
           <label for="largeur">Largeur <span class="valeur" id="vLargeur"></span></label>
           <input type="range" id="largeur" min="10" max="100" step="1" value="35">
+          <label for="horizontal">Position horizontale <span class="valeur" id="vHorizontal"></span></label>
+          <input type="range" id="horizontal" min="0" max="100" step="1" value="50">
+          <div class="aide">0 % = collée à gauche · 50 % = centrée · 100 % = collée à droite.</div>
           <div class="info"><b>Limites :</b> PNG (fond transparent conseillé), JPG ou GIF · 1 Mo max · 1920 × 1080 px max, 1920 × 400 px conseillé pour un bandeau.</div>
         </div>
 
@@ -312,6 +319,7 @@
         <span class="aide">Les zones hachurées en rouge contiennent des informations de course : le message ne peut pas les recouvrir.</span>
       </div>
       <div class="ecran" id="ecran">
+        <div id="decor" class="decor"></div>
         <div id="zones"></div>
         <iframe id="apercu" src="overlay.html?apercu=1" title="Aperçu de l'overlay"></iframe>
       </div>
@@ -332,9 +340,58 @@
   // Coordonnées en % de l'écran : x1,y1 = coin haut gauche ; x2,y2 = coin bas droit.
   // Ajuster ici si une zone est mal placée.
   // =====================================================================
+  // Petit outil pour dessiner un rectangle du décor (coordonnées en % de l'écran)
+  function R(x1, y1, x2, y2, style, texte = '') {
+    return `<div style="left:${x1}%;top:${y1}%;width:${x2 - x1}%;height:${y2 - y1}%;${style}">${texte}</div>`;
+  }
+  const T = (taille) => `font-size:${taille}cqw;line-height:1;display:flex;align-items:center;padding:0 0.6cqw;`;
+
+  // Partants SIS : 6 lignes avec pastille numérotée
+  function partantsSIS() {
+    const couleurs = ['#e53935', '#1e40d8', '#ffffff', '#111111', '#f57c00', '#222'];
+    let h = '';
+    for (let i = 0; i < 6; i++) {
+      const y = 16 + i * 9.2;
+      const barre = i === 4 ? '#ff8c1a' : '#d7ef3c';
+      h += R(64, y, 95, y + 4.6, `background:${barre};border-radius:0 0.4cqw 0 0;`, '');
+      h += R(64, y + 4.6, 95, y + 7.6, 'background:#111;', '');
+      h += R(81, y + 0.6, 87, y + 4, `${T(1.1)}color:#111;justify-content:center;`, '★★');
+      h += R(88, y + 4.8, 95, y + 7.4, `background:${barre};${T(1.1)}color:#111;justify-content:center;`, '5.00');
+      h += R(61.5, y + 0.3, 64.5, y + 5.6, `background:${couleurs[i]};border:0.25cqw solid #fff;border-radius:50%;`, '');
+    }
+    return h;
+  }
+  // Cases des cotes PMU
+  function casesPMU() {
+    let h = '';
+    for (let i = 0; i < 18; i++) {
+      const x = 12 + i * 3.9;
+      h += R(x, 84.5, x + 3.7, 89.5, 'background:#fff;', '');
+      h += R(x, 90, x + 3.7, 95, 'background:#e9ecf2;', '');
+    }
+    return h;
+  }
+
+  // =====================================================================
+  // Flux : décor dessiné en code (d'après les captures) et zones interdites.
+  // Coordonnées des zones en % de l'écran : x1,y1 = coin haut gauche ; x2,y2 = coin bas droit.
+  // Ajuster ici si une zone est mal placée.
+  // =====================================================================
   const FLUX = {
     pip1: {
-      nom: 'PIP1 SIS', fond: 'fond-pip1-sis.jpg',
+      nom: 'PIP1 SIS',
+      decor:
+        R(0, 0, 100, 100, 'background:linear-gradient(155deg,#c8ab80 0%,#b99a6c 38%,#6f9a3e 46%,#5f8a35 70%,#6c9640 100%);') +
+        R(17, 20, 31, 34, 'background:#d9d9d9;transform:skewY(12deg);opacity:.8;') +
+        R(56, 0, 58.5, 100, 'background:#8a8f94;') +
+        R(0, 3.5, 46, 11.5, `background:#0d0d0d;${T(2.6)}color:#fff;`, '11:49 Romford') +
+        R(0, 11.5, 30, 15.5, `background:#fff;${T(1)}color:#111;`, 'RACING POST') +
+        R(20, 11.5, 22.5, 15.5, 'background:#f57c00;') + R(23, 11.5, 25.5, 15.5, 'background:#1e40d8;') + R(26, 11.5, 28.5, 15.5, 'background:#e53935;') +
+        R(73, 3.5, 85, 10, `background:#d7ef3c;${T(1.8)}color:#111;justify-content:center;`, '00:54') +
+        R(85.5, 3.5, 93.5, 10, `background:#0d0d0d;${T(1.8)}color:#fff;justify-content:center;`, 'LIVE') +
+        partantsSIS() +
+        R(0, 89, 100, 94.5, 'background:repeating-linear-gradient(90deg,#d7ef3c 0 21%,#111 21% 22%);') +
+        R(0, 89, 12, 94.5, `background:#c6e02c;${T(1.2)}color:#111;justify-content:center;`, 'Next'),
       zones: [
         { nom: 'Titre de la course', x1: 0, y1: 3, x2: 47, y2: 17 },
         { nom: 'Chrono / LIVE', x1: 72, y1: 2, x2: 99, y2: 12 },
@@ -343,7 +400,18 @@
       ],
     },
     pip2: {
-      nom: 'PIP2 PMU', fond: 'fond-pip2-pmu.jpg',
+      nom: 'PIP2 PMU',
+      decor:
+        R(0, 0, 100, 100, 'background:linear-gradient(180deg,#1d2a24 0%,#2e4a30 22%,#5d8a3a 34%,#b08758 40%,#c49a68 72%,#5d8a3a 77%);') +
+        R(0, 5, 20, 10, `background:#1b1f3b;${T(1.5)}color:#fff;`, '<span style="background:#e0001b;padding:0 0.4cqw;margin-right:0.6cqw">R4 C8</span>HIPPODROME') +
+        R(59.5, 2.5, 91, 33, 'background:#2c323d;border:0.15cqw solid #555;') +
+        R(91, 2.5, 100, 33, 'background:#eef3f8;') +
+        R(0, 78.5, 100, 100, 'background:#1b1f3b;') +
+        R(0, 78.5, 30, 83.5, `background:#e0001b;${T(1.4)}color:#fff;padding-left:1.5cqw;`, 'COTES DU MATIN') +
+        R(0, 84.5, 11, 95, `background:#e0001b;${T(1.1)}color:#fff;padding-left:1cqw;`, 'DÉPART') +
+        casesPMU() +
+        R(85, 84, 100, 95, `background:#fff;${T(1)}color:#1b6b34;justify-content:center;`, 'Simple Gagnant') +
+        R(0, 95.3, 100, 100, `background:#3a1fa0;${T(1)}color:#fff;padding-left:12cqw;`, 'COUPLÉ GAGNANT …'),
       zones: [
         { nom: 'Titre de la course', x1: 0, y1: 4, x2: 21, y2: 16 },
         { nom: 'Incrustation et tableau', x1: 59, y1: 2, x2: 100, y2: 34 },
@@ -351,13 +419,39 @@
       ],
     },
     pip3: {
-      nom: 'PIP3 Marbles', fond: 'fond-pip3-marbles.jpg',
+      nom: 'PIP3 Marbles',
+      decor:
+        R(0, 0, 100, 100, 'background:linear-gradient(180deg,#1a2a1e 0%,#24382a 14%,#2b3240 30%,#3a4150 60%);') +
+        R(0, 6, 82, 72, 'background:radial-gradient(ellipse at 40% 40%,#b39a7c 0%,#8f765a 45%,#6e5843 100%);border-radius:0 30% 10% 0;') +
+        R(0, 28, 40, 84, 'background:linear-gradient(180deg,#d9cdb2,#bfb294);border-top:0.6cqw solid #e8dfc9;') +
+        R(1, 31, 19, 56, 'background:#cfc2a5;border:0.3cqw solid #e6dcc4;') +
+        R(20, 31, 38, 56, 'background:#cfc2a5;border:0.3cqw solid #e6dcc4;') +
+        R(1, 60, 19, 84, 'background:#cfc2a5;border:0.3cqw solid #e6dcc4;') +
+        R(20, 60, 38, 84, 'background:#cfc2a5;border:0.3cqw solid #e6dcc4;') +
+        R(66, 63, 75, 74, 'background:#d8d0be;') +
+        R(62, 18, 77, 34, 'background:#efeee9;') +
+        R(77, 14, 100, 33, `background:#f2541b;border-radius:2cqw 0 0 0;${T(3.6)}color:#fff;padding-left:2cqw;`, 'Ladbro') +
+        R(87, 33, 100, 46, 'background:repeating-linear-gradient(0deg,#2c4f8f 0 0.8cqw,#5a7fc0 0.8cqw 1.6cqw);') +
+        R(82, 47, 100, 56, `background:#e0001b;${T(1.8)}color:#fff;padding-left:1cqw;`, 'Ladbrokes.be') +
+        R(10, 72, 160, 140, 'background:#3d3f42;border-radius:50% 0 0 0;border-top:0.5cqw solid #d8d8d8;'),
       zones: [
         { nom: 'Piste des billes (à confirmer)', x1: 0, y1: 80, x2: 100, y2: 100 },
       ],
     },
     pip4: {
-      nom: 'PIP4 UKRA Racing', fond: 'fond-pip4-ukra.jpg',
+      nom: 'PIP4 UKRA Racing',
+      decor:
+        R(0, 0, 100, 100, 'background:#000;') +
+        R(0, 3, 55, 57, 'background:linear-gradient(180deg,#0b0b0b 0%,#161310 30%,#2a2015 34%,#c9a46a 38%,#a8844f 48%,#2a2015 52%,#0d0b09 70%);') +
+        R(0, 20, 55, 22, 'background:#b9a98e;') +
+        R(13.5, 18, 20.5, 52, 'background:#111;opacity:.85;') +
+        R(1, 3.5, 8, 8, `${T(1.6)}color:#fff;`, '<span style="color:#e0405a;margin-right:0.5cqw">●</span>LIVE') +
+        R(25, 3.5, 35, 6.5, `background:#d81e2c;${T(0.9)}color:#fff;justify-content:center;`, 'REPLAY') +
+        R(35, 3.5, 55, 6.5, `background:#14a24a;${T(1.1)}color:#fff;justify-content:center;`, '17:37 Newcastle') +
+        R(37, 6.5, 55, 9.5, `background:#0e7a37;${T(1)}color:#fff;justify-content:center;`, '11-11  480m') +
+        R(0, 52.5, 55, 56, `background:#0a1a10;border-top:0.2cqw solid #1f8f4a;${T(0.8)}color:#9fd8b0;`, 'UPCOMING EVENTS · 17:43 Swindon · 17:49 Crayford · 17:56 Newcastle') +
+        R(42, 43, 98, 98, 'background:repeating-linear-gradient(115deg,#0c3a1d 0 3cqw,#0f4a25 3cqw 6cqw);') +
+        R(55, 68, 92, 90, 'background:radial-gradient(ellipse at 50% 60%,#1b6a36 0%,transparent 70%);'),
       zones: [
         { nom: 'Vidéo et prochains départs', x1: 0, y1: 2, x2: 56, y2: 58 },
         { nom: 'Visuel animé', x1: 42, y1: 43, x2: 98, y2: 98 },
@@ -580,6 +674,7 @@
       hauteur: Number($('hauteur').value),
       image: $('imageSeule').value,
       largeur: Number($('largeur').value),
+      horizontal: Number($('horizontal').value),
       messages: $('messages').value.split('\n').map((s) => s.trim()).filter(Boolean),
       animation: $('animation').value,
       duree: Number($('duree').value),
@@ -607,6 +702,7 @@
     if (h === undefined && c.marge !== undefined) h = c.position === 'haut' ? 100 - c.marge : c.marge;
     valeur('hauteur', h);
     valeur('largeur', c.largeur);
+    valeur('horizontal', c.horizontal);
     $('messages').value = (c.messages || []).join('\n');
     valeur('animation', c.animation);
     valeur('duree', c.duree);
@@ -637,6 +733,7 @@
     $('blocFond').classList.toggle('grise', $('fondTransparent').checked);
     $('blocOptionsImage').classList.toggle('grise', !$('imageAccolee').value);
     $('vLargeur').textContent = `(${$('largeur').value} %)`;
+    $('vHorizontal').textContent = `(${$('horizontal').value} %)`;
     $('vDuree').textContent = `(${$('duree').value} s)`;
     $('vVitesse').textContent = `(${$('vitesse').value} s)`;
     $('vTaille').textContent = `(${$('taille').value} px, soit ${Math.round($('taille').value * 1.5)} px réels)`;
@@ -660,7 +757,7 @@
   }
   function dessinerZones() {
     const f = FLUX[$('flux').value];
-    $('ecran').style.backgroundImage = `url("${f.fond}")`;
+    $('decor').innerHTML = f.decor;
     const conteneur = $('zones');
     conteneur.innerHTML = '';
     f.zones.forEach((z, i) => {
@@ -791,7 +888,7 @@
   (function demarrer() {
     remplirFlux();
     remplirFormulaire({
-      actif: true, mode: 'texte', hauteur: 25, largeur: 35,
+      actif: true, mode: 'texte', hauteur: 25, largeur: 35, horizontal: 50,
       messages: ['Joyeux Noël', 'Vrolijk Kerstfeest', 'Merry Christmas'],
       animation: 'alternance', duree: 5, vitesse: 20, taille: 32,
       couleurTexte: '#ffffff', couleurContour: '#000000', epaisseurContour: 0,
