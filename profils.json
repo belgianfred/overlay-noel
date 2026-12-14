@@ -67,6 +67,40 @@
         "maj": "2026-12-14T23:45:28.307Z"
       },
       "maj": "2026-12-14T23:45:28.719Z"
+    },
+    {
+      "nom": "PIP2 PMU – Image seule – Promo Amerique",
+      "flux": "pip2",
+      "type": "Image seule",
+      "libelle": "Promo Amerique",
+      "config": {
+        "actif": true,
+        "mode": "image",
+        "hauteur": 43,
+        "image": "images/20261215-004555-promofr.png",
+        "largeur": 62,
+        "horizontal": 50,
+        "messages": [
+          "Joyeux Noël",
+          "Vrolijk Kerstfeest",
+          "Merry Christmas"
+        ],
+        "animation": "alternance",
+        "duree": 5,
+        "vitesse": 20,
+        "taille": 67,
+        "couleurTexte": "#ffffff",
+        "couleurContour": "#000000",
+        "epaisseurContour": 1,
+        "fondTransparent": true,
+        "couleurFond": "#e0001b",
+        "opaciteFond": 85,
+        "imageAccolee": "images/20261215-000022-portrait-caricatural-du-pere-noel-barbu.png",
+        "imageCote": "gauche",
+        "imageFond": "texte",
+        "maj": "2026-12-14T23:46:28.643Z"
+      },
+      "maj": "2026-12-14T23:46:31.608Z"
     }
   ]
 }
