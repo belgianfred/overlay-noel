@@ -63,6 +63,38 @@
         "maj": "2026-12-14T23:12:05.246Z"
       },
       "maj": "2026-12-14T23:12:06.738Z"
+    },
+    {
+      "nom": "PIP3 Marbles – Texte + image – power ramp bonus 5000",
+      "flux": "pip3",
+      "type": "Texte + image",
+      "libelle": "power ramp bonus 5000",
+      "config": {
+        "actif": true,
+        "mode": "texte",
+        "hauteur": 2,
+        "image": "",
+        "largeur": 35,
+        "horizontal": 50,
+        "messages": [
+          "Power Ramp Bonus 5000%"
+        ],
+        "animation": "defilant",
+        "duree": 5,
+        "vitesse": 20,
+        "taille": 42,
+        "couleurTexte": "#ffffff",
+        "couleurContour": "#000000",
+        "epaisseurContour": 2,
+        "fondTransparent": false,
+        "couleurFond": "#1e7812",
+        "opaciteFond": 85,
+        "imageAccolee": "images/20261215-000526-pari-malin-en-billets-de-100-euros-1-.png",
+        "imageCote": "gauche",
+        "imageFond": "texte",
+        "maj": "2026-12-14T23:28:23.986Z"
+      },
+      "maj": "2026-12-14T23:28:24.243Z"
     }
   ]
 }
