@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnostic overlay</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+    background-color: rgba(0, 0, 0, 0) !important;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  /* Panneau de résultats, centré, fond semi-transparent */
+  #panneau {
+    position: fixed;
+    top: 12%;
+    left: 50%;
+    width: 50%;
+    -webkit-transform: translateX(-50%);
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    border: 2px solid #e0001b;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  #panneau h1 { margin: 0 0 8px 0; font-size: 20px; color: #ffcc00; }
+  .ligne b { display: inline-block; min-width: 230px; color: #9fd3ff; }
+  .ok  { color: #6cff6c; }
+  .ko  { color: #ff6c6c; }
+  #ua  { font-size: 12px; word-break: break-all; color: #dddddd; }
+
+  /* Sans JavaScript, ce texte reste affiché */
+  .js-non { color: #ff6c6c; }
+
+  /* Test d'un bandeau défilant (animation CSS seule) */
+  #bandeau {
+    position: fixed;
+    bottom: 30%;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+    background: rgba(224, 0, 27, 0.85);
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: bold;
+    white-space: nowrap;
+    padding: 6px 0;
+  }
+  #bandeau span {
+    display: inline-block;
+    padding-left: 100%;
+    -webkit-animation: defile 20s linear infinite;
+    animation: defile 20s linear infinite;
+  }
+  @-webkit-keyframes defile {
+    from { -webkit-transform: translateX(0); }
+    to   { -webkit-transform: translateX(-100%); }
+  }
+  @keyframes defile {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-100%); }
+  }
+</style>
+</head>
+<body>
+  <div id="panneau">
+    <h1>Diagnostic overlay – boîtier de test</h1>
+    <div class="ligne"><b>JavaScript :</b> <span id="js" class="js-non">NON (le reste ne sera pas rempli)</span></div>
+    <div class="ligne"><b>Heure du boîtier :</b> <span id="heure">–</span></div>
+    <div class="ligne"><b>Page chargée à :</b> <span id="charge">–</span></div>
+    <div class="ligne"><b>Taille de la zone d'affichage :</b> <span id="taille">–</span></div>
+    <div class="ligne"><b>Connexion réseau :</b> <span id="reseau">–</span></div>
+    <div class="ligne"><b>CSS Flexbox / Grid / variables :</b> <span id="css">–</span></div>
+    <div class="ligne"><b>Message à distance (message.json) :</b> <span id="message">–</span></div>
+    <div class="ligne"><b>Dernière lecture du message :</b> <span id="lecture">–</span></div>
+    <div class="ligne"><b>Navigateur (User-Agent) :</b></div>
+    <div id="ua">–</div>
+  </div>
+
+  <div id="bandeau"><span>Test de bandeau défilant – si ce texte défile de façon fluide, les animations CSS fonctionnent.</span></div>
+
+<script>
+  // Écrit volontairement en JavaScript ancien (pas de fonctions fléchées,
+  // pas de fetch) pour fonctionner sur un navigateur Android ancien.
+  function el(id) { return document.getElementById(id); }
+  function deux(n) { return (n < 10 ? '0' : '') + n; }
+  function heureTexte(d) {
+    return deux(d.getHours()) + ':' + deux(d.getMinutes()) + ':' + deux(d.getSeconds());
+  }
+  function oui(id, texte) { el(id).className = 'ok'; el(id).innerHTML = texte; }
+  function non(id, texte) { el(id).className = 'ko'; el(id).innerHTML = texte; }
+
+  oui('js', 'OUI');
+  el('charge').innerHTML = heureTexte(new Date());
+  el('ua').innerHTML = navigator.userAgent;
+
+  // Horloge : vérifie que les minuteries tournent et que l'heure est juste
+  function horloge() { el('heure').innerHTML = heureTexte(new Date()); }
+  horloge();
+  setInterval(horloge, 1000);
+
+  // Taille réelle de la zone d'affichage
+  function taille() {
+    el('taille').innerHTML = window.innerWidth + ' × ' + window.innerHeight +
+      ' px (ratio pixels : ' + (window.devicePixelRatio || 1) + ')';
+  }
+  taille();
+  window.onresize = taille;
+
+  // Réseau
+  if (navigator.onLine === false) { non('reseau', 'hors ligne'); }
+  else { oui('reseau', 'en ligne'); }
+
+  // Fonctions CSS
+  var flex = false, grid = false, vars = false;
+  if (window.CSS && CSS.supports) {
+    flex = CSS.supports('display', 'flex');
+    grid = CSS.supports('display', 'grid');
+    vars = CSS.supports('--a', '0');
+  }
+  el('css').innerHTML =
+    (flex ? '<span class="ok">Flex OUI</span>' : '<span class="ko">Flex NON</span>') + ' / ' +
+    (grid ? '<span class="ok">Grid OUI</span>' : '<span class="ko">Grid NON</span>') + ' / ' +
+    (vars ? '<span class="ok">Variables OUI</span>' : '<span class="ko">Variables NON</span>');
+
+  // Message à distance : relit message.json toutes les 30 secondes.
+  // Le paramètre ?t=... évite de relire une ancienne version en cache.
+  function lireMessage() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'message.json?t=' + new Date().getTime(), true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) { return; }
+      el('lecture').innerHTML = heureTexte(new Date());
+      if (xhr.status === 200) {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          oui('message', data.texte);
+        } catch (e) {
+          non('message', 'fichier lu mais illisible (JSON invalide)');
+        }
+      } else {
+        non('message', 'échec de lecture (code ' + xhr.status + ')');
+      }
+    };
+    xhr.send();
+  }
+  lireMessage();
+  setInterval(lireMessage, 30000);
+</script>
+</body>
+</html>
