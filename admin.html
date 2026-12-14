@@ -436,22 +436,10 @@
     },
     pip3: {
       nom: 'PIP3 Marbles',
-      decor:
-        R(0, 0, 100, 100, 'background:linear-gradient(180deg,#1a2a1e 0%,#24382a 14%,#2b3240 30%,#3a4150 60%);') +
-        R(0, 6, 82, 72, 'background:radial-gradient(ellipse at 40% 40%,#b39a7c 0%,#8f765a 45%,#6e5843 100%);border-radius:0 30% 10% 0;') +
-        R(0, 28, 40, 84, 'background:linear-gradient(180deg,#d9cdb2,#bfb294);border-top:0.6cqw solid #e8dfc9;') +
-        R(1, 31, 19, 56, 'background:#cfc2a5;border:0.3cqw solid #e6dcc4;') +
-        R(20, 31, 38, 56, 'background:#cfc2a5;border:0.3cqw solid #e6dcc4;') +
-        R(1, 60, 19, 84, 'background:#cfc2a5;border:0.3cqw solid #e6dcc4;') +
-        R(20, 60, 38, 84, 'background:#cfc2a5;border:0.3cqw solid #e6dcc4;') +
-        R(66, 63, 75, 74, 'background:#d8d0be;') +
-        R(62, 18, 77, 34, 'background:#efeee9;') +
-        R(77, 14, 100, 33, `background:#f2541b;border-radius:2cqw 0 0 0;${T(3.6)}color:#fff;padding-left:2cqw;`, 'Ladbro') +
-        R(87, 33, 100, 46, 'background:repeating-linear-gradient(0deg,#2c4f8f 0 0.8cqw,#5a7fc0 0.8cqw 1.6cqw);') +
-        R(82, 47, 100, 56, `background:#e0001b;${T(1.8)}color:#fff;padding-left:1cqw;`, 'Ladbrokes.be') +
-        R(10, 72, 160, 140, 'background:#3d3f42;border-radius:50% 0 0 0;border-top:0.5cqw solid #d8d8d8;'),
+      decor: R(0, 0, 100, 100, 'background:radial-gradient(ellipse at 50% 50%,#9b9da1 0%,#7d7f83 60%,#6a6c70 100%);'),
+      // Zones autorisées : bandes de 1/5 en haut, en bas, à gauche et à droite.
       zones: [
-        { nom: 'Piste des billes (à confirmer)', x1: 0, y1: 80, x2: 100, y2: 100 },
+        { nom: 'Centre de l\'écran', x1: 20, y1: 20, x2: 80, y2: 80 },
       ],
     },
     pip4: {
@@ -938,8 +926,10 @@
     const libelle = $('nomProfil').value.trim();
     if (!libelle) { statut('ko', 'Donne un nom au profil avant de l\'enregistrer.'); $('nomProfil').focus(); return; }
     const cle = $('flux').value;
-    const nom = `${FLUX[cle].nom} – ${libelle}`;
     const config = configDepuisFormulaire();
+    // Type de contenu intégré au nom du profil
+    const type = config.mode === 'image' ? 'Image seule' : (config.imageAccolee ? 'Texte + image' : 'Texte');
+    const nom = `${FLUX[cle].nom} – ${type} – ${libelle}`;
     try {
       statut('attente', 'Enregistrement du profil…');
       await envoyerImages(config);
@@ -949,7 +939,7 @@
         statut('attente', 'Enregistrement annulé.');
         return;
       }
-      const profil = { nom, flux: cle, libelle, config, maj: new Date().toISOString() };
+      const profil = { nom, flux: cle, type, libelle, config, maj: new Date().toISOString() };
       if (existant >= 0) profils[existant] = profil; else profils.push(profil);
       await ecrireProfils(profils, `${existant >= 0 ? 'Mise à jour' : 'Création'} du profil ${nom}`);
       etat.profils = profils;
