@@ -39,6 +39,7 @@
     min-height: 40px;
   }
   header h1 { font-size: 15px; margin: 0; font-weight: 600; white-space: nowrap; }
+  header .signature { font-style: italic; font-size: 12px; color: #c7cbd4; white-space: nowrap; }
   #connexionBadge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #555; white-space: nowrap; }
   #connexionBadge.ok { background: var(--vert); }
   #statut {
@@ -117,7 +118,24 @@
 
   /* ---- Aperçu ---- */
   .barre-profils { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--bord); }
-  .barre-profils select { flex: 1 1 auto; min-width: 0; }
+  .choix-profil { position: relative; flex: 1 1 auto; min-width: 0; }
+  .bouton-profils {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    text-align: left; padding: 4px 8px; background: #fff; overflow: hidden;
+  }
+  .bouton-profils #libelleProfil { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bouton-profils .fleche { color: var(--doux); }
+  .panneau-profils {
+    position: absolute; z-index: 20; top: 100%; left: 0; right: 0; margin-top: 2px;
+    max-height: 320px; overflow: auto; background: #fff;
+    border: 1px solid var(--bord); border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  }
+  .panneau-profils .groupe-flux { font-weight: 700; padding: 6px 10px 2px; color: var(--texte); }
+  .panneau-profils .element { padding: 4px 10px 4px 22px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .panneau-profils .element:hover, .panneau-profils .element.choisi { background: #e8eefc; }
+  .panneau-profils .vide { padding: 6px 10px; color: var(--doux); }
+  .type-contenu { font-style: italic; font-weight: 600; color: #4a5468; }
+  .flux-gras { font-weight: 700; }
   .barre-profils b, .barre-flux b { white-space: nowrap; }
   .barre-flux input { flex: 1 1 auto; min-width: 0; width: auto; }
   .barre-flux { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
@@ -176,6 +194,7 @@
 <body>
 <header>
   <h1>Messages overlay – agences</h1>
+  <span class="signature">Imaginé par F.Lancelle</span>
   <span id="connexionBadge">Non connecté</span>
   <span id="statut"></span>
 </header>
@@ -324,7 +343,11 @@
     <div class="carte">
       <div class="barre-profils">
         <b>Profils :</b>
-        <select id="listeProfils"></select>
+        <select id="listeProfils" class="cache"></select>
+        <div class="choix-profil" id="choixProfil">
+          <button type="button" id="boutonProfils" class="bouton-profils"><span id="libelleProfil">— Aucun profil enregistré —</span><span class="fleche">▾</span></button>
+          <div class="panneau-profils cache" id="panneauProfils"></div>
+        </div>
         <button id="btnChargerProfil" disabled>Afficher</button>
         <button id="btnSupprimerProfil" disabled>Supprimer</button>
       </div>
@@ -898,30 +921,76 @@
       statut('ko', 'Profils : ' + e.message);
     }
   }
+  // Libellés d'un profil : type de contenu et titre (anciens profils : nom sans le flux)
+  function partiesProfil(p) {
+    const f = FLUX[p.flux];
+    const sansFlux = f && p.nom.startsWith(f.nom + ' – ') ? p.nom.slice(f.nom.length + 3) : p.nom;
+    if (p.type && p.libelle) return { type: p.type, titre: p.libelle };
+    return { type: '', titre: sansFlux };
+  }
+  function echapper(t) {
+    return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+  function htmlProfil(p, avecFlux) {
+    const { type, titre } = partiesProfil(p);
+    const flux = avecFlux && FLUX[p.flux] ? `<span class="flux-gras">${echapper(FLUX[p.flux].nom)}</span> – ` : '';
+    return flux + (type ? `<span class="type-contenu">${echapper(type)}</span> – ` : '') + echapper(titre);
+  }
   function majListeProfils(selection) {
     const s = $('listeProfils');
     const voulu = selection !== undefined ? selection : s.value;
-    s.innerHTML = '';
-    const vide = document.createElement('option');
-    vide.value = '';
-    vide.textContent = etat.profils.length ? '— Choisir un profil —' : '— Aucun profil enregistré —';
-    s.appendChild(vide);
+    // Liste native cachée : garde la valeur choisie
+    s.innerHTML = '<option value=""></option>';
+    etat.profils.forEach((p) => {
+      const o = document.createElement('option');
+      o.value = p.nom;
+      o.textContent = p.nom;
+      s.appendChild(o);
+    });
+    s.value = etat.profils.some((p) => p.nom === voulu) ? voulu : '';
+
+    // Liste affichée : flux en gras, type de contenu en italique, titre en normal
+    const panneau = $('panneauProfils');
+    panneau.innerHTML = '';
+    if (!etat.profils.length) {
+      panneau.innerHTML = '<div class="vide">Aucun profil enregistré</div>';
+    }
     Object.entries(FLUX).forEach(([cle, f]) => {
       const liste = etat.profils.filter((p) => p.flux === cle).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
       if (!liste.length) return;
-      const groupe = document.createElement('optgroup');
-      groupe.label = f.nom;
+      const titre = document.createElement('div');
+      titre.className = 'groupe-flux';
+      titre.textContent = f.nom;
+      panneau.appendChild(titre);
       liste.forEach((p) => {
-        const o = document.createElement('option');
-        o.value = p.nom;
-        o.textContent = p.nom;
-        groupe.appendChild(o);
+        const el = document.createElement('div');
+        el.className = 'element' + (p.nom === s.value ? ' choisi' : '');
+        el.innerHTML = htmlProfil(p, false);
+        el.title = p.nom;
+        el.addEventListener('click', () => {
+          s.value = p.nom;
+          fermerPanneauProfils();
+          majListeProfils();
+        });
+        panneau.appendChild(el);
       });
-      s.appendChild(groupe);
     });
-    s.value = etat.profils.some((p) => p.nom === voulu) ? voulu : '';
+    const choisi = etat.profils.find((p) => p.nom === s.value);
+    $('libelleProfil').innerHTML = choisi
+      ? htmlProfil(choisi, true)
+      : (etat.profils.length ? '— Choisir un profil —' : '— Aucun profil enregistré —');
     majBoutons();
   }
+  function fermerPanneauProfils() { $('panneauProfils').classList.add('cache'); }
+  $('boutonProfils').addEventListener('click', (e) => {
+    e.stopPropagation();
+    $('panneauProfils').classList.toggle('cache');
+  });
+  document.addEventListener('click', (e) => {
+    if (!$('choixProfil').contains(e.target)) fermerPanneauProfils();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermerPanneauProfils(); });
+
   function afficherProfil() {
     const p = etat.profils.find((x) => x.nom === $('listeProfils').value);
     if (!p) return;
