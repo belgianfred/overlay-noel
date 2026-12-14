@@ -32,6 +32,39 @@
         "maj": "2026-12-14T23:02:09.415Z"
       },
       "maj": "2026-12-14T23:02:11.855Z"
+    },
+    {
+      "nom": "PIP2 PMU – Image - SSBT Pb General",
+      "flux": "pip2",
+      "libelle": "Image - SSBT Pb General",
+      "config": {
+        "actif": true,
+        "mode": "image",
+        "hauteur": 43,
+        "image": "images/20261215-000313-probleme-general-des-ssbt.png",
+        "largeur": 63,
+        "horizontal": 50,
+        "messages": [
+          "Joyeux Noël",
+          "Vrolijk Kerstfeest",
+          "Merry Christmas"
+        ],
+        "animation": "defilant",
+        "duree": 5,
+        "vitesse": 20,
+        "taille": 63,
+        "couleurTexte": "#ffffff",
+        "couleurContour": "#000000",
+        "epaisseurContour": 2,
+        "fondTransparent": false,
+        "couleurFond": "#e0001b",
+        "opaciteFond": 85,
+        "imageAccolee": "images/20261215-000022-portrait-caricatural-du-pere-noel-barbu.png",
+        "imageCote": "gauche",
+        "imageFond": "texte",
+        "maj": "2026-12-14T23:04:04.522Z"
+      },
+      "maj": "2026-12-14T23:04:06.944Z"
     }
   ]
 }
