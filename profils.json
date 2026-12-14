@@ -101,6 +101,40 @@
         "maj": "2026-12-14T23:46:28.643Z"
       },
       "maj": "2026-12-14T23:46:31.608Z"
+    },
+    {
+      "nom": "PIP2 PMU – Texte + image – Promo Korsworth",
+      "flux": "pip2",
+      "type": "Texte + image",
+      "libelle": "Promo Korsworth",
+      "config": {
+        "actif": true,
+        "mode": "texte",
+        "hauteur": 43,
+        "image": "images/20261215-004555-promofr.png",
+        "largeur": 62,
+        "horizontal": 50,
+        "messages": [
+          "Promotion Korsworth",
+          "Promotie Korsworth",
+          "Bonus Korsworth"
+        ],
+        "animation": "alternance",
+        "duree": 5,
+        "vitesse": 20,
+        "taille": 67,
+        "couleurTexte": "#ffffff",
+        "couleurContour": "#000000",
+        "epaisseurContour": 2,
+        "fondTransparent": true,
+        "couleurFond": "#e0001b",
+        "opaciteFond": 85,
+        "imageAccolee": "images/20261215-005348-levrier-de-course-aux-couleurs-britanniques-1-.png",
+        "imageCote": "gauche",
+        "imageFond": "texte",
+        "maj": "2026-12-14T23:54:35.639Z"
+      },
+      "maj": "2026-12-14T23:54:38.119Z"
     }
   ]
 }
