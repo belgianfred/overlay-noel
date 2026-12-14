@@ -1,39 +1,6 @@
 {
   "profils": [
     {
-      "nom": "PIP2 PMU – Texte et Image - Defilant image gauche - Noel 3 langues",
-      "flux": "pip2",
-      "libelle": "Texte et Image - Defilant image gauche - Noel 3 langues",
-      "config": {
-        "actif": true,
-        "mode": "texte",
-        "hauteur": 34,
-        "image": "",
-        "largeur": 35,
-        "horizontal": 50,
-        "messages": [
-          "Joyeux Noël",
-          "Vrolijk Kerstfeest",
-          "Merry Christmas"
-        ],
-        "animation": "defilant",
-        "duree": 5,
-        "vitesse": 20,
-        "taille": 63,
-        "couleurTexte": "#ffffff",
-        "couleurContour": "#000000",
-        "epaisseurContour": 2,
-        "fondTransparent": false,
-        "couleurFond": "#e0001b",
-        "opaciteFond": 85,
-        "imageAccolee": "images/20261215-000022-portrait-caricatural-du-pere-noel-barbu.png",
-        "imageCote": "gauche",
-        "imageFond": "texte",
-        "maj": "2026-12-14T23:02:09.415Z"
-      },
-      "maj": "2026-12-14T23:02:11.855Z"
-    },
-    {
       "nom": "PIP3 Marbles – Texte + image – power ramp bonus 5000",
       "flux": "pip3",
       "type": "Texte + image",
