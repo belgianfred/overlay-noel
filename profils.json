@@ -8,7 +8,7 @@
       "config": {
         "actif": true,
         "mode": "texte",
-        "hauteur": 20,
+        "hauteur": 28,
         "image": "",
         "largeur": 35,
         "horizontal": 50,
@@ -17,7 +17,7 @@
           "Vrolijk Kerstfeest",
           "Merry Christmas"
         ],
-        "animation": "alternance",
+        "animation": "defilant",
         "duree": 5,
         "vitesse": 20,
         "taille": 32,
@@ -30,9 +30,9 @@
         "imageAccolee": "",
         "imageCote": "gauche",
         "imageFond": "texte",
-        "maj": "2026-12-14T23:44:50.890Z"
+        "maj": "2026-12-14T23:55:17.168Z"
       },
-      "maj": "2026-12-14T23:44:51.285Z"
+      "maj": "2026-12-14T23:55:18.841Z"
     },
     {
       "nom": "PIP2 PMU – Texte + image – noel2",
