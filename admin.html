@@ -544,6 +544,7 @@
     if (methode === 'GET') url += `?ref=${encodeURIComponent(p.branche)}`;
     return fetch(url, {
       method: methode,
+      cache: 'no-store', // toujours relire la version actuelle, jamais une copie en cache
       headers: {
         'Authorization': `Bearer ${p.jeton}`,
         'Accept': 'application/vnd.github+json',
@@ -558,15 +559,27 @@
     if (!r.ok) throw new Error(`lecture de ${chemin} impossible (code ${r.status})`);
     return (await r.json()).sha;
   }
+  // Dernière empreinte (sha) connue de chaque fichier écrit pendant cette session
+  etat.shas = {};
   async function ecrireFichier(chemin, base64, message) {
-    const sha = await shaDe(chemin);
-    const corps = { message, content: base64, branch: params().branche };
-    if (sha) corps.sha = sha;
-    const r = await gh(chemin, 'PUT', corps);
+    const envoyer = async (sha) => {
+      const corps = { message, content: base64, branch: params().branche };
+      if (sha) corps.sha = sha;
+      return gh(chemin, 'PUT', corps);
+    };
+    let sha = etat.shas[chemin] !== undefined ? etat.shas[chemin] : await shaDe(chemin);
+    let r = await envoyer(sha);
+    if (r.status === 409) {
+      // Empreinte périmée (fichier modifié entre-temps) : on relit et on réessaie une fois
+      sha = await shaDe(chemin);
+      r = await envoyer(sha);
+    }
     if (!r.ok) {
       const detail = await r.json().catch(() => ({}));
       throw new Error(`écriture de ${chemin} refusée (code ${r.status}${detail.message ? ' : ' + detail.message : ''})`);
     }
+    const resultat = await r.json().catch(() => ({}));
+    if (resultat.content && resultat.content.sha) etat.shas[chemin] = resultat.content.sha;
   }
 
   // ---------- Connexion ----------
