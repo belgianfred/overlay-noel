@@ -65,6 +65,39 @@
         "maj": "2026-12-14T23:04:04.522Z"
       },
       "maj": "2026-12-14T23:04:06.944Z"
+    },
+    {
+      "nom": "PIP2 PMU – Image et Texte -Image  Gauche - Promo Deauvilles 24/12/26",
+      "flux": "pip2",
+      "libelle": "Image et Texte -Image  Gauche - Promo Deauvilles 24/12/26",
+      "config": {
+        "actif": true,
+        "mode": "texte",
+        "hauteur": 29,
+        "image": "images/20261215-000313-probleme-general-des-ssbt.png",
+        "largeur": 63,
+        "horizontal": 50,
+        "messages": [
+          "Promo Deauville -50%",
+          "Promo Deauville -50%",
+          "Promo Deauville -50%"
+        ],
+        "animation": "defilant",
+        "duree": 5,
+        "vitesse": 20,
+        "taille": 68,
+        "couleurTexte": "#ffffff",
+        "couleurContour": "#000000",
+        "epaisseurContour": 2,
+        "fondTransparent": false,
+        "couleurFond": "#e0001b",
+        "opaciteFond": 85,
+        "imageAccolee": "images/20261215-000526-pari-malin-en-billets-de-100-euros-1-.png",
+        "imageCote": "gauche",
+        "imageFond": "texte",
+        "maj": "2026-12-14T23:06:47.776Z"
+      },
+      "maj": "2026-12-14T23:06:50.234Z"
     }
   ]
 }
