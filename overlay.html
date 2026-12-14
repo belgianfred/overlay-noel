@@ -9,7 +9,8 @@
   - Lit config.json toutes les 30 secondes et affiche le message décrit.
   - Écrit en JavaScript ancien (ES5) pour le navigateur des boîtiers (Chrome 83).
   - Avec ?apercu=1 dans l'adresse, il ne lit plus config.json : il affiche
-    ce que lui envoie la page admin.html (aperçu avant publication).
+    ce que lui envoie la page admin.html et lui renvoie la surface occupée
+    par le message (pour la vérification des zones interdites).
 -->
 <style>
   html, body {
@@ -27,60 +28,29 @@
     left: 0;
     width: 100%;
     text-align: center;
+    line-height: 1.2;
+    font-weight: bold;
   }
   #zone.cache { display: none; }
 
-  /* Mode « image seule » */
-  .img-seule {
-    display: inline-block;
-    height: auto;
-    vertical-align: bottom;
-  }
+  .img-seule { display: inline-block; height: auto; vertical-align: bottom; }
 
-  /* Mode texte fixe ou en alternance : boîte centrée */
-  .boite {
+  /* Groupe image + texte (fixe ou alternance) */
+  .groupe { display: inline-block; white-space: nowrap; border-radius: 0.3em; }
+  .groupe img { height: 1.6em; width: auto; vertical-align: middle; }
+  .groupe .txt {
     display: inline-block;
+    vertical-align: middle;
     padding: 0.3em 0.8em;
     border-radius: 0.3em;
-    white-space: nowrap;
-    font-weight: bold;
-    line-height: 1.2;
-  }
-  .boite img {
-    height: 1.6em;
-    width: auto;
-    vertical-align: middle;
-    margin-right: 0.5em;
-  }
-  .boite .txt {
-    vertical-align: middle;
     -webkit-transition: opacity 0.5s;
     transition: opacity 0.5s;
   }
+  .groupe.avec-fond { padding: 0 0.3em; }
+  .groupe.avec-fond .txt { padding: 0.3em 0.5em; }
 
-  /* Mode texte défilant : bandeau sur toute la largeur */
-  .bandeau {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    font-weight: bold;
-    line-height: 1.2;
-    padding: 0.25em 0;
-    text-align: left;
-  }
-  .bandeau .logo {
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 100%;
-    padding: 0 0.4em;
-    z-index: 2;
-  }
-  .bandeau .logo img {
-    height: 100%;
-    width: auto;
-  }
+  /* Bandeau défilant */
+  .bandeau { position: relative; width: 100%; overflow: hidden; white-space: nowrap; padding: 0.25em 0; text-align: left; }
   .bandeau .defile {
     display: inline-block;
     padding-left: 100%;
@@ -91,6 +61,9 @@
     -webkit-animation-iteration-count: infinite;
     animation-iteration-count: infinite;
   }
+  .bandeau .segment { display: inline-block; vertical-align: middle; margin-right: 2.5em; }
+  .bandeau .segment img { height: 1.6em; width: auto; vertical-align: middle; }
+  .bandeau .segment .txt { display: inline-block; vertical-align: middle; padding: 0 0.4em; border-radius: 0.2em; }
   @-webkit-keyframes defile {
     from { -webkit-transform: translateX(0); }
     to   { -webkit-transform: translateX(-100%); }
@@ -109,6 +82,7 @@
   var imagesApercu = {};
   var minuterieAlternance = null;
   var dernierTexte = '';
+  var configActuelle = null;
 
   function el(id) { return document.getElementById(id); }
 
@@ -117,7 +91,6 @@
     return isNaN(n) ? defaut : n;
   }
 
-  // Couleur #rrggbb + opacité (0-100) -> rgba(...)
   function rgba(hex, opacite) {
     var h = (hex || '#000000').replace('#', '');
     if (h.length === 3) { h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; }
@@ -127,96 +100,131 @@
     return 'rgba(' + r + ',' + g + ',' + b + ',' + (nombre(opacite, 100) / 100) + ')';
   }
 
-  // En aperçu, une image pas encore publiée est fournie par admin.html
+  // Contour du texte : ombres décalées tout autour des lettres
+  function contour(epaisseur, couleur) {
+    var e = nombre(epaisseur, 0);
+    if (e <= 0) { return 'none'; }
+    var pas = e > 2 ? 16 : 8;
+    var ombres = [];
+    for (var i = 0; i < pas; i++) {
+      var a = (2 * Math.PI * i) / pas;
+      ombres.push((Math.cos(a) * e).toFixed(2) + 'px ' + (Math.sin(a) * e).toFixed(2) + 'px 0 ' + couleur);
+    }
+    return ombres.join(', ');
+  }
+
   function source(chemin) {
     if (modeApercu && imagesApercu[chemin]) { return imagesApercu[chemin]; }
     return chemin;
   }
 
   function arreterAlternance() {
-    if (minuterieAlternance) {
-      clearInterval(minuterieAlternance);
-      minuterieAlternance = null;
+    if (minuterieAlternance) { clearInterval(minuterieAlternance); minuterieAlternance = null; }
+  }
+
+  // Position verticale : 0 = collé en bas, 100 = collé en haut
+  function placer(zone, c) {
+    var h;
+    if (c.hauteur !== undefined) {
+      h = Math.max(0, Math.min(100, nombre(c.hauteur, 20)));
+    } else {
+      // ancien format (position + marge)
+      h = c.position === 'haut' ? 100 - nombre(c.marge, 10) : nombre(c.marge, 10);
     }
+    var inverse = 100 - h;
+    zone.style.bottom = '';
+    zone.style.top = inverse + '%';
+    zone.style.webkitTransform = 'translateY(-' + inverse + '%)';
+    zone.style.transform = 'translateY(-' + inverse + '%)';
+  }
+
+  function creerImage(chemin) {
+    var img = document.createElement('img');
+    img.onload = envoyerMesure;
+    img.src = source(chemin);
+    return img;
   }
 
   function afficher(c) {
     var zone = el('zone');
+    configActuelle = c;
     arreterAlternance();
     zone.innerHTML = '';
 
-    if (!c || !c.actif) { zone.className = 'cache'; return; }
+    if (!c || !c.actif) { zone.className = 'cache'; envoyerMesure(); return; }
     zone.className = '';
+    placer(zone, c);
 
-    var marge = nombre(c.marge, 10) + '%';
-    zone.style.top = '';
-    zone.style.bottom = '';
-    if (c.position === 'haut') { zone.style.top = marge; }
-    else { zone.style.bottom = marge; }
-
-    // ---- Mode image seule ----
+    // ---- Image seule ----
     if (c.mode === 'image') {
-      if (!c.image) { return; }
-      var img = document.createElement('img');
-      img.className = 'img-seule';
-      img.src = source(c.image);
-      img.style.width = nombre(c.largeur, 35) + '%';
-      zone.appendChild(img);
+      zone.style.fontSize = '';
+      if (c.image) {
+        var img = creerImage(c.image);
+        img.className = 'img-seule';
+        img.style.width = nombre(c.largeur, 35) + '%';
+        zone.appendChild(img);
+      }
+      envoyerMesure();
       return;
     }
 
-    // ---- Mode texte (avec image accolée facultative) ----
+    // ---- Texte ----
     var messages = (c.messages || []).filter(function (m) { return m && m.length; });
-    if (!messages.length) { return; }
+    if (!messages.length) { envoyerMesure(); return; }
 
     zone.style.fontSize = nombre(c.taille, 32) + 'px';
-    var couleurTexte = c.couleurTexte || '#ffffff';
-    var fond = rgba(c.couleurFond, c.opaciteFond);
+    zone.style.color = c.couleurTexte || '#ffffff';
+    zone.style.textShadow = contour(c.epaisseurContour, c.couleurContour || '#000000');
+
+    var fond = c.fondTransparent ? 'transparent' : rgba(c.couleurFond, c.opaciteFond);
+    var fondImage = c.imageFond !== 'transparent'; // true = l'image est sur le même fond que le texte
+    var aDroite = c.imageCote === 'droite';
 
     if (c.animation === 'defilant') {
       var bandeau = document.createElement('div');
       bandeau.className = 'bandeau';
-      bandeau.style.color = couleurTexte;
-      bandeau.style.background = fond;
-
-      if (c.imageAccolee) {
-        var logo = document.createElement('div');
-        logo.className = 'logo';
-        logo.style.background = rgba(c.couleurFond, 100);
-        var imgLogo = document.createElement('img');
-        imgLogo.src = source(c.imageAccolee);
-        logo.appendChild(imgLogo);
-        bandeau.appendChild(logo);
-      }
-
+      bandeau.style.background = (c.imageAccolee && !fondImage) ? 'transparent' : fond;
       var defile = document.createElement('span');
       defile.className = 'defile';
-      defile.textContent = messages.join('     •     ');
       var duree = nombre(c.vitesse, 20) + 's';
       defile.style.webkitAnimationDuration = duree;
       defile.style.animationDuration = duree;
+
+      for (var k = 0; k < messages.length; k++) {
+        var seg = document.createElement('span');
+        seg.className = 'segment';
+        var t = document.createElement('span');
+        t.className = 'txt';
+        t.textContent = messages[k];
+        if (c.imageAccolee && !fondImage) { t.style.background = fond; }
+        if (c.imageAccolee && !aDroite) { seg.appendChild(creerImage(c.imageAccolee)); }
+        seg.appendChild(t);
+        if (c.imageAccolee && aDroite) { seg.appendChild(creerImage(c.imageAccolee)); }
+        defile.appendChild(seg);
+      }
       bandeau.appendChild(defile);
       zone.appendChild(bandeau);
+      envoyerMesure();
       return;
     }
 
-    // Fixe ou alternance : boîte centrée
-    var boite = document.createElement('div');
-    boite.className = 'boite';
-    boite.style.color = couleurTexte;
-    boite.style.background = fond;
-
-    if (c.imageAccolee) {
-      var imgAcc = document.createElement('img');
-      imgAcc.src = source(c.imageAccolee);
-      boite.appendChild(imgAcc);
-    }
-
+    // Fixe ou alternance
+    var groupe = document.createElement('div');
+    groupe.className = 'groupe';
     var texte = document.createElement('span');
     texte.className = 'txt';
     texte.textContent = messages[0];
-    boite.appendChild(texte);
-    zone.appendChild(boite);
+
+    if (c.imageAccolee && fondImage) {
+      groupe.className = 'groupe avec-fond';
+      groupe.style.background = fond;
+    } else {
+      texte.style.background = fond;
+    }
+    if (c.imageAccolee && !aDroite) { groupe.appendChild(creerImage(c.imageAccolee)); }
+    groupe.appendChild(texte);
+    if (c.imageAccolee && aDroite) { groupe.appendChild(creerImage(c.imageAccolee)); }
+    zone.appendChild(groupe);
 
     if (c.animation === 'alternance' && messages.length > 1) {
       var i = 0;
@@ -229,6 +237,44 @@
         }, 500);
       }, nombre(c.duree, 5) * 1000);
     }
+    envoyerMesure();
+  }
+
+  // ---- Mesure de la surface occupée (aperçu uniquement) ----
+  // En alternance, on mesure chaque texte et on garde la plus grande surface.
+  function rectangleZone() {
+    var zone = el('zone');
+    if (zone.className === 'cache' || !zone.firstChild) { return null; }
+    var r = zone.firstChild.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) { return null; }
+    return { x1: r.left, y1: r.top, x2: r.right, y2: r.bottom };
+  }
+  function envoyerMesure() {
+    if (!modeApercu || !window.parent) { return; }
+    var rect = null;
+    var c = configActuelle;
+    var texte = document.querySelector('#zone .groupe .txt');
+    if (c && c.animation === 'alternance' && texte && c.messages && c.messages.length > 1) {
+      var original = texte.textContent;
+      for (var i = 0; i < c.messages.length; i++) {
+        if (!c.messages[i]) { continue; }
+        texte.textContent = c.messages[i];
+        var r = rectangleZone();
+        if (r) {
+          rect = rect ? { x1: Math.min(rect.x1, r.x1), y1: Math.min(rect.y1, r.y1),
+                          x2: Math.max(rect.x2, r.x2), y2: Math.max(rect.y2, r.y2) } : r;
+        }
+      }
+      texte.textContent = original;
+    } else {
+      rect = rectangleZone();
+    }
+    var L = window.innerWidth, H = window.innerHeight;
+    var pct = rect ? {
+      x1: Math.max(0, rect.x1 / L * 100), y1: Math.max(0, rect.y1 / H * 100),
+      x2: Math.min(100, rect.x2 / L * 100), y2: Math.min(100, rect.y2 / H * 100)
+    } : null;
+    window.parent.postMessage({ type: 'mesure', rect: pct }, '*');
   }
 
   // ---- Lecture de config.json (mode normal) ----
@@ -237,14 +283,12 @@
     xhr.open('GET', 'config.json?t=' + new Date().getTime(), true);
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4 || xhr.status !== 200) { return; }
-      if (xhr.responseText === dernierTexte) { return; } // rien n'a changé
+      if (xhr.responseText === dernierTexte) { return; }
       try {
         var c = JSON.parse(xhr.responseText);
         dernierTexte = xhr.responseText;
         afficher(c);
-      } catch (e) {
-        // Fichier illisible : on garde l'affichage actuel
-      }
+      } catch (e) { /* fichier illisible : on garde l'affichage actuel */ }
     };
     xhr.send();
   }

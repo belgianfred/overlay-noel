@@ -12,124 +12,139 @@
     --bord: #d9dce1;
     --texte: #1f2430;
     --doux: #667085;
+    --vert: #1b7a3d;
   }
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
     margin: 0;
     font-family: "Segoe UI", Arial, Helvetica, sans-serif;
     background: var(--fond);
     color: var(--texte);
-    font-size: 14px;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
+
+  /* ---- En-tête (statut toujours visible) ---- */
   header {
+    flex: 0 0 auto;
     background: var(--texte);
     color: #fff;
-    padding: 12px 24px;
+    padding: 6px 16px;
     display: flex;
     align-items: center;
     gap: 12px;
+    min-height: 40px;
   }
-  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
-  header .pastille { background: var(--rouge); border-radius: 4px; padding: 2px 8px; font-size: 12px; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; white-space: nowrap; }
+  #connexionBadge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #555; white-space: nowrap; }
+  #connexionBadge.ok { background: var(--vert); }
+  #statut {
+    margin-left: auto;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #statut.ok { background: #e7f7ec; color: #1b6b34; }
+  #statut.ko { background: #fdecec; color: #a11a1a; }
+  #statut.attente { background: #eef2fb; color: #2b4a8b; }
+
+  /* ---- Corps ---- */
   main {
+    flex: 1 1 auto;
+    min-height: 0;
     display: grid;
-    grid-template-columns: minmax(360px, 440px) 1fr;
-    gap: 20px;
-    padding: 20px 24px;
-    align-items: start;
+    grid-template-columns: minmax(520px, 600px) 1fr;
+    gap: 12px;
+    padding: 10px 12px;
   }
-  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .colonne { min-height: 0; overflow: auto; }
+  .formulaire {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-content: start;
+  }
   .carte {
     background: var(--carte);
     border: 1px solid var(--bord);
-    border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 16px;
+    border-radius: 6px;
+    padding: 8px 10px 10px;
   }
-  .carte h2 { font-size: 15px; margin: 0 0 12px 0; }
-  label { display: block; font-weight: 600; margin: 10px 0 4px; }
-  label.inline { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; margin: 4px 12px 4px 0; }
+  .carte h2 { font-size: 13px; margin: 0 0 4px 0; text-transform: uppercase; letter-spacing: 0.03em; color: var(--doux); }
+  .pleine { grid-column: 1 / -1; }
+  label { display: block; font-weight: 600; margin: 7px 0 2px; }
+  label.inline { display: inline-flex; align-items: center; gap: 5px; font-weight: 400; margin: 3px 10px 3px 0; }
   input[type=text], input[type=password], select, textarea {
     width: 100%;
-    padding: 7px 9px;
+    padding: 4px 7px;
     border: 1px solid var(--bord);
-    border-radius: 5px;
+    border-radius: 4px;
     font: inherit;
     background: #fff;
   }
-  textarea { min-height: 80px; resize: vertical; }
-  input[type=range] { width: 100%; }
-  .ligne { display: flex; gap: 10px; }
-  .ligne > div { flex: 1; }
+  textarea { height: 62px; resize: vertical; }
+  input[type=range] { width: 100%; margin: 0; }
+  input[type=color] { width: 100%; height: 26px; padding: 1px; border: 1px solid var(--bord); border-radius: 4px; background: #fff; }
+  input[type=file] { font-size: 11px; width: 100%; }
+  .ligne { display: flex; gap: 8px; }
+  .ligne > div { flex: 1; min-width: 0; }
   .valeur { font-weight: 400; color: var(--doux); }
-  .aide { color: var(--doux); font-size: 12px; margin-top: 4px; }
-  .info {
-    background: #fff8e1;
-    border: 1px solid #f3d27a;
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 12px;
-    line-height: 1.5;
-    margin-top: 8px;
-  }
-  .boutons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .aide { color: var(--doux); font-size: 11px; margin-top: 2px; }
+  .info { background: #fff8e1; border: 1px solid #f3d27a; border-radius: 4px; padding: 4px 7px; font-size: 11px; line-height: 1.4; margin-top: 6px; }
+  .transparent-box { margin-top: 6px; padding: 5px 7px; border: 1px dashed var(--doux); border-radius: 4px; background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
+  .transparent-box label { margin: 0; font-weight: 600; }
+  .grise { opacity: 0.4; pointer-events: none; }
+  .cache { display: none !important; }
   button {
     font: inherit;
-    padding: 8px 14px;
-    border-radius: 5px;
+    padding: 6px 12px;
+    border-radius: 4px;
     border: 1px solid var(--bord);
     background: #fff;
     cursor: pointer;
   }
   button.principal { background: var(--rouge); border-color: var(--rouge); color: #fff; font-weight: 600; }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  #statut {
-    margin-top: 10px;
-    padding: 8px 10px;
-    border-radius: 5px;
-    font-size: 13px;
-    display: none;
-  }
-  #statut.ok { display: block; background: #e7f7ec; color: #1b6b34; }
-  #statut.ko { display: block; background: #fdecec; color: #a11a1a; }
-  #statut.attente { display: block; background: #eef2fb; color: #2b4a8b; }
-  .cache { display: none !important; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  details summary { cursor: pointer; font-weight: 600; }
+  details[open] summary { margin-bottom: 4px; }
 
   /* ---- Aperçu ---- */
+  .barre-flux { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .barre-flux select { width: auto; }
   .ecran {
     position: relative;
     width: 100%;
+    max-width: min(calc((100vh - 230px) * 16 / 9), 960px);
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: 6px;
-    border: 6px solid #111;
-    background: #222;
+    border: 4px solid #111;
+    border-radius: 4px;
+    background: #222 center / cover no-repeat;
   }
-  .ecran .simulation {
+  .zone-interdite {
     position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(180deg, #1c2533 0%, #2b3a4f 28%, #3f5a3a 30%, #5c7d3c 42%, #8a6a45 44%, #a07c52 78%, #5c7d3c 80%, #4b6b32 100%);
+    border: 2px solid rgba(224, 0, 27, 0.9);
+    background: repeating-linear-gradient(45deg, rgba(224, 0, 27, 0.28) 0 8px, rgba(224, 0, 27, 0.12) 8px 16px);
+    color: #fff;
+    font: bold 11px Arial;
+    padding: 2px 4px;
+    text-shadow: 0 0 3px #000, 0 0 3px #000;
+    overflow: hidden;
+    pointer-events: none;
   }
-  .simulation .titre {
-    position: absolute; top: 4%; left: 2%;
-    background: #1b1f3b; color: #fff; font: bold 1.4vw Arial; padding: 0.3% 1%;
-    border-left: 0.6vw solid var(--rouge);
+  .zone-interdite.conflit {
+    background: repeating-linear-gradient(45deg, rgba(224, 0, 27, 0.65) 0 8px, rgba(224, 0, 27, 0.4) 8px 16px);
+    border-color: #ff2;
+    animation: clignote 0.8s steps(2) infinite;
   }
-  .simulation .incrust {
-    position: absolute; top: 3%; right: 2%; width: 30%; height: 30%;
-    background: #3b4250; border: 2px solid #555; color: #bbb;
-    font: 1vw Arial; display: flex; align-items: center; justify-content: center;
-  }
-  .simulation .cotes {
-    position: absolute; left: 2%; right: 2%; bottom: 3%; height: 14%;
-    background:
-      linear-gradient(180deg, #1b1f3b 0 33%, transparent 33%),
-      repeating-linear-gradient(90deg, #fff 0 4.6%, #dfe3ea 4.6% 4.8%);
-    border-top: 3px solid var(--rouge);
-    display: flex; align-items: flex-start; justify-content: center;
-  }
-  .simulation .cotes span { color: #fff; font: bold 0.9vw Arial; margin-top: 0.4%; }
+  @keyframes clignote { 50% { border-color: #e0001b; } }
   .ecran iframe {
     position: absolute;
     top: 0;
@@ -140,216 +155,276 @@
     transform-origin: 0 0;
     background: transparent;
   }
-  .legende { color: var(--doux); font-size: 12px; margin-top: 8px; }
+  .compat { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+  .puce { font-size: 11px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--bord); background: #fff; }
+  .puce.ok { border-color: #9bd3ad; background: #e7f7ec; color: #1b6b34; }
+  .puce.ko { border-color: #f0a6a6; background: #fdecec; color: #a11a1a; }
+  #alerteZone { margin-top: 6px; padding: 5px 8px; border-radius: 4px; font-size: 12px; }
+  #alerteZone.ok { background: #e7f7ec; color: #1b6b34; }
+  #alerteZone.ko { background: #fdecec; color: #a11a1a; font-weight: 600; }
+  .actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Gestion des messages – Overlay agences</h1>
-  <span class="pastille">Démo</span>
+  <h1>Messages overlay – agences</h1>
+  <span id="connexionBadge">Non connecté</span>
+  <span id="statut"></span>
 </header>
 
 <main>
-  <!-- ============ Colonne de gauche : formulaire ============ -->
-  <section>
-    <div class="carte">
-      <h2>1. Connexion à GitHub</h2>
-      <div class="ligne">
+  <!-- ================= Formulaire ================= -->
+  <section class="colonne">
+    <div class="formulaire">
+
+      <!-- ---------- Contenu ---------- -->
+      <div class="carte">
+        <h2>Contenu</h2>
+        <label class="inline"><input type="checkbox" id="actif" checked> <b>Message affiché</b></label>
         <div>
-          <label for="proprio">Propriétaire</label>
-          <input type="text" id="proprio" value="belgianfred">
-        </div>
-        <div>
-          <label for="depot">Dépôt</label>
-          <input type="text" id="depot" value="overlay-noel">
-        </div>
-        <div>
-          <label for="branche">Branche</label>
-          <input type="text" id="branche" value="main">
-        </div>
-      </div>
-      <label for="jeton">Jeton d'accès GitHub</label>
-      <input type="password" id="jeton" placeholder="github_pat_..." autocomplete="off">
-      <label class="inline"><input type="checkbox" id="memoriser"> Mémoriser le jeton sur ce PC</label>
-      <div class="aide">Le jeton reste dans ce navigateur. Il n'est jamais enregistré dans le dépôt.</div>
-      <div class="boutons">
-        <button id="btnConnexion" class="principal">Se connecter et charger le message actuel</button>
-        <button id="btnOublier">Oublier le jeton</button>
-      </div>
-    </div>
-
-    <div class="carte">
-      <h2>2. Message</h2>
-      <label class="inline"><input type="checkbox" id="actif" checked> Message affiché sur les écrans</label>
-
-      <label>Type de message</label>
-      <label class="inline"><input type="radio" name="mode" value="texte" checked> Texte (+ image facultative)</label>
-      <label class="inline"><input type="radio" name="mode" value="image"> Image seule (PNG préparé)</label>
-
-      <!-- ---- Image seule ---- -->
-      <div id="blocImage">
-        <label for="imageSeule">Image</label>
-        <select id="imageSeule"></select>
-        <label for="fichierImageSeule">… ou envoyer une nouvelle image</label>
-        <input type="file" id="fichierImageSeule" accept="image/png,image/jpeg,image/gif">
-        <label for="largeur">Largeur à l'écran <span class="valeur" id="vLargeur"></span></label>
-        <input type="range" id="largeur" min="10" max="100" step="1" value="35">
-        <div class="info">
-          <b>Image seule – limites :</b><br>
-          • Formats : PNG (conseillé, fond transparent), JPG, GIF<br>
-          • Poids : 1 Mo maximum (refusé au-delà)<br>
-          • Dimensions : 1920 × 1080 px maximum ; conseillé 1920 × 400 px ou moins pour un bandeau<br>
-          • L'écran fait 1920 × 1080 px : une image à 50 % de largeur occupe 960 px
-        </div>
-      </div>
-
-      <!-- ---- Texte ---- -->
-      <div id="blocTexte">
-        <label for="messages">Texte(s) – une ligne par message ou par langue</label>
-        <textarea id="messages"></textarea>
-        <div class="aide">Plusieurs lignes : elles alternent (mode Alternance) ou se suivent (mode Défilant).</div>
-
-        <label for="animation">Animation</label>
-        <select id="animation">
-          <option value="fixe">Fixe (première ligne seulement)</option>
-          <option value="alternance">Alternance des lignes</option>
-          <option value="defilant">Bandeau défilant</option>
-        </select>
-
-        <div id="blocDuree">
-          <label for="duree">Durée par message <span class="valeur" id="vDuree"></span></label>
-          <input type="range" id="duree" min="2" max="20" step="1" value="5">
-        </div>
-        <div id="blocVitesse">
-          <label for="vitesse">Durée d'un passage complet <span class="valeur" id="vVitesse"></span></label>
-          <input type="range" id="vitesse" min="5" max="60" step="1" value="20">
-          <div class="aide">Plus la durée est longue, plus le texte défile lentement.</div>
+          <label class="inline"><input type="radio" name="mode" value="texte" checked> Texte</label>
+          <label class="inline"><input type="radio" name="mode" value="image"> Image seule (PNG)</label>
         </div>
 
-        <label for="taille">Taille du texte <span class="valeur" id="vTaille"></span></label>
-        <input type="range" id="taille" min="16" max="72" step="1" value="32">
+        <!-- Image seule -->
+        <div id="blocImage">
+          <label for="imageSeule">Image</label>
+          <select id="imageSeule"></select>
+          <input type="file" id="fichierImageSeule" accept="image/png,image/jpeg,image/gif" title="Envoyer une nouvelle image">
+          <label for="largeur">Largeur <span class="valeur" id="vLargeur"></span></label>
+          <input type="range" id="largeur" min="10" max="100" step="1" value="35">
+          <div class="info"><b>Limites :</b> PNG (fond transparent conseillé), JPG ou GIF · 1 Mo max · 1920 × 1080 px max, 1920 × 400 px conseillé pour un bandeau.</div>
+        </div>
 
-        <div class="ligne">
-          <div>
-            <label for="couleurTexte">Couleur du texte</label>
-            <input type="color" id="couleurTexte" value="#ffffff">
+        <!-- Texte -->
+        <div id="blocTexte">
+          <label for="messages">Texte(s) – une ligne par langue</label>
+          <textarea id="messages"></textarea>
+          <div class="ligne">
+            <div>
+              <label for="animation">Animation</label>
+              <select id="animation">
+                <option value="fixe">Fixe (1re ligne)</option>
+                <option value="alternance">Alternance</option>
+                <option value="defilant">Défilant</option>
+              </select>
+            </div>
+            <div id="blocDuree">
+              <label for="duree">Par message <span class="valeur" id="vDuree"></span></label>
+              <input type="range" id="duree" min="2" max="20" step="1" value="5">
+            </div>
+            <div id="blocVitesse">
+              <label for="vitesse">Passage <span class="valeur" id="vVitesse"></span></label>
+              <input type="range" id="vitesse" min="5" max="60" step="1" value="20">
+            </div>
           </div>
-          <div>
-            <label for="couleurFond">Couleur du fond</label>
-            <input type="color" id="couleurFond" value="#e0001b">
+
+          <label for="imageAccolee">Image accolée au texte (facultatif)</label>
+          <select id="imageAccolee"></select>
+          <input type="file" id="fichierImageAccolee" accept="image/png,image/jpeg,image/gif" title="Envoyer une nouvelle image">
+          <div class="ligne" id="blocOptionsImage">
+            <div>
+              <label for="imageCote">Côté</label>
+              <select id="imageCote">
+                <option value="gauche">À gauche du texte</option>
+                <option value="droite">À droite du texte</option>
+              </select>
+            </div>
+            <div>
+              <label for="imageFond">Fond derrière l'image</label>
+              <select id="imageFond">
+                <option value="texte">Même fond que le texte</option>
+                <option value="transparent">Transparent</option>
+              </select>
+            </div>
+          </div>
+          <div class="info"><b>Limites :</b> PNG (fond transparent conseillé), JPG ou GIF · 1 Mo max · redimensionnée à la hauteur du texte · carré 400 × 400 px max conseillé.</div>
+        </div>
+      </div>
+
+      <!-- ---------- Style et position ---------- -->
+      <div class="carte">
+        <h2>Style et position</h2>
+        <div id="blocStyle">
+          <label for="taille">Taille du texte <span class="valeur" id="vTaille"></span></label>
+          <input type="range" id="taille" min="16" max="72" step="1" value="32">
+          <div class="ligne">
+            <div>
+              <label for="couleurTexte">Police</label>
+              <input type="color" id="couleurTexte" value="#ffffff">
+            </div>
+            <div>
+              <label for="couleurContour">Contour</label>
+              <input type="color" id="couleurContour" value="#000000">
+            </div>
+          </div>
+          <label for="epaisseurContour">Épaisseur du contour <span class="valeur" id="vContour"></span></label>
+          <input type="range" id="epaisseurContour" min="0" max="6" step="0.5" value="0">
+
+          <div class="transparent-box">
+            <label class="inline"><input type="checkbox" id="fondTransparent"> Fond transparent (texte seul sur la vidéo)</label>
+          </div>
+          <div id="blocFond" class="ligne">
+            <div>
+              <label for="couleurFond">Fond</label>
+              <input type="color" id="couleurFond" value="#e0001b">
+            </div>
+            <div>
+              <label for="opaciteFond">Opacité <span class="valeur" id="vOpacite"></span></label>
+              <input type="range" id="opaciteFond" min="0" max="100" step="5" value="85">
+            </div>
           </div>
         </div>
-        <label for="opaciteFond">Opacité du fond <span class="valeur" id="vOpacite"></span></label>
-        <input type="range" id="opaciteFond" min="0" max="100" step="5" value="85">
 
-        <label for="imageAccolee">Image accolée au texte (facultatif)</label>
-        <select id="imageAccolee"></select>
-        <label for="fichierImageAccolee">… ou envoyer une nouvelle image</label>
-        <input type="file" id="fichierImageAccolee" accept="image/png,image/jpeg,image/gif">
-        <div class="info">
-          <b>Image accolée – limites :</b><br>
-          • Formats : PNG (conseillé, fond transparent), JPG, GIF<br>
-          • Poids : 1 Mo maximum (refusé au-delà)<br>
-          • Affichée à gauche du texte, à la hauteur du texte (redimensionnée automatiquement)<br>
-          • Conseillé : format carré, 400 × 400 px maximum (logo, pictogramme, personnage)
+        <label for="hauteur">Position verticale <span class="valeur" id="vHauteur"></span></label>
+        <input type="range" id="hauteur" min="0" max="100" step="1" value="25">
+        <div class="aide">0 % = collé en bas · 100 % = collé en haut.</div>
+      </div>
+
+      <!-- ---------- Connexion GitHub (en bas) ---------- -->
+      <details class="carte pleine" id="blocConnexion" open>
+        <summary>Connexion GitHub</summary>
+        <div class="ligne" style="align-items:center">
+          <div style="flex:3"><input type="password" id="jeton" placeholder="Jeton d'accès : github_pat_..." autocomplete="off" aria-label="Jeton d'accès"></div>
+          <div style="flex:0 0 auto"><button id="btnConnexion" class="principal">Se connecter</button></div>
+          <div style="flex:0 0 auto"><label class="inline"><input type="checkbox" id="memoriser"> Mémoriser</label></div>
+          <div style="flex:0 0 auto"><button id="btnOublier">Oublier</button></div>
         </div>
-      </div>
-
-      <label>Position</label>
-      <div class="ligne">
-        <div>
-          <select id="position">
-            <option value="bas">En bas</option>
-            <option value="haut">En haut</option>
-          </select>
-        </div>
-      </div>
-      <label for="marge">Distance au bord <span class="valeur" id="vMarge"></span></label>
-      <input type="range" id="marge" min="0" max="50" step="1" value="20">
-      <div class="aide">En bas, 18 % à 20 % laisse le bandeau des cotes visible.</div>
-    </div>
-
-    <div class="carte">
-      <h2>3. Publication</h2>
-      <div class="boutons">
-        <button id="btnPublier" class="principal" disabled>Publier sur les écrans</button>
-        <button id="btnMasquer" disabled>Masquer le message</button>
-      </div>
-      <div id="statut"></div>
-      <div class="aide">Après publication, comptez 1 à 3 minutes avant l'affichage sur les boîtiers (publication GitHub Pages, puis relecture toutes les 30 secondes).</div>
+        <details style="margin-top:4px">
+          <summary class="aide">Dépôt utilisé (à modifier seulement si le dépôt change)</summary>
+          <div class="ligne">
+            <div><label for="proprio">Propriétaire</label><input type="text" id="proprio" value="belgianfred"></div>
+            <div><label for="depot">Dépôt</label><input type="text" id="depot" value="overlay-noel"></div>
+            <div><label for="branche">Branche</label><input type="text" id="branche" value="main"></div>
+          </div>
+        </details>
+        <div class="aide">Le jeton reste dans ce navigateur, il n'est jamais enregistré dans le dépôt.</div>
+      </details>
     </div>
   </section>
 
-  <!-- ============ Colonne de droite : aperçu ============ -->
-  <section>
+  <!-- ================= Aperçu ================= -->
+  <section class="colonne">
     <div class="carte">
-      <h2>Aperçu (écran 1920 × 1080 simulé)</h2>
+      <div class="barre-flux">
+        <b>Flux :</b>
+        <select id="flux"></select>
+        <span class="aide">Les zones hachurées en rouge contiennent des informations de course : le message ne peut pas les recouvrir.</span>
+      </div>
       <div class="ecran" id="ecran">
-        <div class="simulation">
-          <div class="titre">R4 C8 HIPPODROME</div>
-          <div class="incrust">Incrustation</div>
-          <div class="cotes"><span>BANDEAU DES COTES – zone à ne pas couvrir</span></div>
-        </div>
+        <div id="zones"></div>
         <iframe id="apercu" src="overlay.html?apercu=1" title="Aperçu de l'overlay"></iframe>
       </div>
-      <div class="legende">L'aperçu utilise exactement la même page que les boîtiers (overlay.html). Le fond est une simulation.</div>
+      <div id="alerteZone"></div>
+      <div class="compat"><span class="aide">Compatibilité :</span><span id="puces"></span></div>
+      <div class="actions">
+        <button id="btnPublier" class="principal" disabled>Publier sur les écrans</button>
+        <button id="btnMasquer" disabled>Masquer le message</button>
+        <span class="aide">Affichage sur les boîtiers 1 à 3 min après publication.</span>
+      </div>
     </div>
   </section>
 </main>
 
 <script>
+  // =====================================================================
+  // Flux et zones interdites.
+  // Coordonnées en % de l'écran : x1,y1 = coin haut gauche ; x2,y2 = coin bas droit.
+  // Ajuster ici si une zone est mal placée.
+  // =====================================================================
+  const FLUX = {
+    pip1: {
+      nom: 'PIP1 SIS', fond: 'fond-pip1-sis.jpg',
+      zones: [
+        { nom: 'Titre de la course', x1: 0, y1: 3, x2: 47, y2: 17 },
+        { nom: 'Chrono / LIVE', x1: 72, y1: 2, x2: 99, y2: 12 },
+        { nom: 'Liste des partants', x1: 60, y1: 15, x2: 96, y2: 71 },
+        { nom: 'Barre des prochaines courses', x1: 0, y1: 87, x2: 100, y2: 97 },
+      ],
+    },
+    pip2: {
+      nom: 'PIP2 PMU', fond: 'fond-pip2-pmu.jpg',
+      zones: [
+        { nom: 'Titre de la course', x1: 0, y1: 4, x2: 21, y2: 16 },
+        { nom: 'Incrustation et tableau', x1: 59, y1: 2, x2: 100, y2: 34 },
+        { nom: 'Bandeau des cotes', x1: 0, y1: 78, x2: 100, y2: 100 },
+      ],
+    },
+    pip3: {
+      nom: 'PIP3 Marbles', fond: 'fond-pip3-marbles.jpg',
+      zones: [
+        { nom: 'Piste des billes (à confirmer)', x1: 0, y1: 80, x2: 100, y2: 100 },
+      ],
+    },
+    pip4: {
+      nom: 'PIP4 UKRA Racing', fond: 'fond-pip4-ukra.jpg',
+      zones: [
+        { nom: 'Vidéo et prochains départs', x1: 0, y1: 2, x2: 56, y2: 58 },
+        { nom: 'Visuel animé', x1: 42, y1: 43, x2: 98, y2: 98 },
+      ],
+    },
+  };
+
   const $ = (id) => document.getElementById(id);
   const MAX_OCTETS = 1024 * 1024;
   const CHEMIN_CONFIG = 'config.json';
   const DOSSIER_IMAGES = 'images';
+  const TOLERANCE = 0.3; // % de chevauchement toléré
 
   const etat = {
     connecte: false,
-    imagesDepot: [],          // chemins déjà présents dans le dépôt
-    imagesEnAttente: {},      // chemin -> { dataURL, base64 } (pas encore envoyées)
+    imagesDepot: [],
+    imagesEnAttente: {},   // chemin -> { dataURL, base64 }
+    rect: null,            // surface occupée par le message (en %)
+    conflitFluxActuel: false,
   };
-
-  // ---------- Stockage du jeton ----------
-  function lireStockage(cle) {
-    try { return localStorage.getItem(cle) || sessionStorage.getItem(cle) || ''; } catch (e) { return ''; }
-  }
-  function ecrireJeton(jeton, memoriser) {
-    try {
-      localStorage.removeItem('overlay_jeton');
-      sessionStorage.removeItem('overlay_jeton');
-      (memoriser ? localStorage : sessionStorage).setItem('overlay_jeton', jeton);
-    } catch (e) { /* stockage indisponible : on garde le jeton en mémoire seulement */ }
-  }
-  function oublierJeton() {
-    try { localStorage.removeItem('overlay_jeton'); sessionStorage.removeItem('overlay_jeton'); } catch (e) {}
-    $('jeton').value = '';
-    etat.connecte = false;
-    majBoutons();
-    statut('attente', 'Jeton oublié sur ce PC.');
-  }
 
   // ---------- Statut ----------
   function statut(type, texte) {
     const s = $('statut');
     s.className = type;
     s.textContent = texte;
+    s.title = texte;
   }
   function majBoutons() {
-    $('btnPublier').disabled = !etat.connecte;
+    const actif = $('actif').checked;
+    $('btnPublier').disabled = !etat.connecte || (actif && etat.conflitFluxActuel);
     $('btnMasquer').disabled = !etat.connecte;
+    const b = $('connexionBadge');
+    b.textContent = etat.connecte ? 'Connecté à GitHub' : 'Non connecté';
+    b.className = etat.connecte ? 'ok' : '';
+  }
+
+  // ---------- Jeton ----------
+  function lireJeton() {
+    try { return localStorage.getItem('overlay_jeton') || sessionStorage.getItem('overlay_jeton') || ''; } catch (e) { return ''; }
+  }
+  function ecrireJeton(jeton, memoriser) {
+    try {
+      localStorage.removeItem('overlay_jeton');
+      sessionStorage.removeItem('overlay_jeton');
+      (memoriser ? localStorage : sessionStorage).setItem('overlay_jeton', jeton);
+    } catch (e) { /* stockage indisponible */ }
+  }
+  function oublierJeton() {
+    try { localStorage.removeItem('overlay_jeton'); sessionStorage.removeItem('overlay_jeton'); } catch (e) {}
+    $('jeton').value = '';
+    $('memoriser').checked = false;
+    etat.connecte = false;
+    majBoutons();
+    $('blocConnexion').open = true;
+    statut('attente', 'Jeton oublié sur ce PC.');
   }
 
   // ---------- Encodage ----------
   function b64DepuisTexte(texte) {
-    const octets = new TextEncoder().encode(texte);
     let binaire = '';
-    octets.forEach((o) => { binaire += String.fromCharCode(o); });
+    new TextEncoder().encode(texte).forEach((o) => { binaire += String.fromCharCode(o); });
     return btoa(binaire);
   }
   function texteDepuisB64(b64) {
     const binaire = atob(b64.replace(/\n/g, ''));
-    const octets = Uint8Array.from(binaire, (c) => c.charCodeAt(0));
-    return new TextDecoder().decode(octets);
+    return new TextDecoder().decode(Uint8Array.from(binaire, (c) => c.charCodeAt(0)));
   }
 
   // ---------- API GitHub ----------
@@ -395,13 +470,13 @@
   // ---------- Connexion ----------
   async function connexion() {
     const p = params();
-    if (!p.jeton) { statut('ko', 'Saisis d\'abord ton jeton GitHub.'); return; }
+    if (!p.jeton) { statut('ko', 'Saisis d\'abord ton jeton GitHub (en bas à gauche).'); $('blocConnexion').open = true; return; }
     statut('attente', 'Connexion à GitHub…');
     try {
       const r = await gh(CHEMIN_CONFIG);
       if (r.status === 401) throw new Error('jeton refusé par GitHub (invalide ou expiré)');
       if (r.status === 404) {
-        statut('ok', 'Connecté. config.json n\'existe pas encore : il sera créé à la première publication.');
+        statut('ok', 'Connecté. config.json sera créé à la première publication.');
       } else if (!r.ok) {
         throw new Error(`code ${r.status}`);
       } else {
@@ -411,11 +486,14 @@
       }
       ecrireJeton(p.jeton, $('memoriser').checked);
       etat.connecte = true;
+      $('blocConnexion').open = false;
       majBoutons();
       await chargerImagesDepot();
+      apercu();
     } catch (e) {
       etat.connecte = false;
       majBoutons();
+      $('blocConnexion').open = true;
       statut('ko', 'Échec de connexion : ' + e.message);
     }
   }
@@ -431,34 +509,28 @@
     majListesImages();
   }
 
-  // ---------- Listes d'images ----------
+  // ---------- Images ----------
   function majListesImages() {
     ['imageSeule', 'imageAccolee'].forEach((id) => {
       const select = $(id);
-      const valeur = select.value || select.dataset.voulu || '';
+      const valeur = select.dataset.voulu !== undefined ? select.dataset.voulu : select.value;
       select.innerHTML = '';
       const aucune = document.createElement('option');
       aucune.value = '';
       aucune.textContent = '— Aucune —';
       select.appendChild(aucune);
       const chemins = [...new Set([...etat.imagesDepot, ...Object.keys(etat.imagesEnAttente)])];
+      if (valeur && !chemins.includes(valeur)) chemins.push(valeur);
       chemins.forEach((chemin) => {
         const o = document.createElement('option');
         o.value = chemin;
         o.textContent = chemin.replace(DOSSIER_IMAGES + '/', '') + (etat.imagesEnAttente[chemin] ? ' (pas encore envoyée)' : '');
         select.appendChild(o);
       });
-      if (valeur && !chemins.includes(valeur)) {
-        const o = document.createElement('option');
-        o.value = valeur;
-        o.textContent = valeur.replace(DOSSIER_IMAGES + '/', '');
-        select.appendChild(o);
-      }
-      select.value = valeur;
+      select.value = valeur || '';
       delete select.dataset.voulu;
     });
   }
-
   function nomPropre(nom) {
     return nom.normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^a-zA-Z0-9._-]/g, '-').replace(/-+/g, '-').toLowerCase();
@@ -468,19 +540,12 @@
     const z = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
   }
-
   function choisirFichier(input, selectId, limites) {
     const f = input.files[0];
     input.value = '';
     if (!f) return;
-    if (!/^image\/(png|jpeg|gif)$/.test(f.type)) {
-      statut('ko', `Format refusé (${f.type || 'inconnu'}). Utilise PNG, JPG ou GIF.`);
-      return;
-    }
-    if (f.size > MAX_OCTETS) {
-      statut('ko', `Image refusée : ${(f.size / 1024 / 1024).toFixed(2)} Mo, le maximum est 1 Mo.`);
-      return;
-    }
+    if (!/^image\/(png|jpeg|gif)$/.test(f.type)) { statut('ko', `Format refusé (${f.type || 'inconnu'}) : PNG, JPG ou GIF uniquement.`); return; }
+    if (f.size > MAX_OCTETS) { statut('ko', `Image refusée : ${(f.size / 1024 / 1024).toFixed(2)} Mo, maximum 1 Mo.`); return; }
     const lecteur = new FileReader();
     lecteur.onload = () => {
       const dataURL = lecteur.result;
@@ -490,10 +555,10 @@
         etat.imagesEnAttente[chemin] = { dataURL, base64: dataURL.split(',')[1] };
         majListesImages();
         $(selectId).value = chemin;
-        let texte = `Image prête (${img.width} × ${img.height} px, ${Math.round(f.size / 1024)} Ko). Elle sera envoyée à la publication.`;
+        let texte = `Image prête (${img.width} × ${img.height} px, ${Math.round(f.size / 1024)} Ko), envoyée à la publication.`;
         let type = 'ok';
         if (img.width > limites.l || img.height > limites.h) {
-          texte += ` Attention : plus grande que le maximum conseillé (${limites.l} × ${limites.h} px).`;
+          texte += ` Attention : dépasse le maximum conseillé (${limites.l} × ${limites.h} px).`;
           type = 'attente';
         }
         statut(type, texte);
@@ -506,41 +571,55 @@
   }
 
   // ---------- Formulaire <-> configuration ----------
+  function modeChoisi() { return document.querySelector('input[name=mode]:checked').value; }
+
   function configDepuisFormulaire() {
     return {
       actif: $('actif').checked,
-      mode: document.querySelector('input[name=mode]:checked').value,
-      position: $('position').value,
-      marge: Number($('marge').value),
+      mode: modeChoisi(),
+      hauteur: Number($('hauteur').value),
       image: $('imageSeule').value,
       largeur: Number($('largeur').value),
       messages: $('messages').value.split('\n').map((s) => s.trim()).filter(Boolean),
       animation: $('animation').value,
+      duree: Number($('duree').value),
+      vitesse: Number($('vitesse').value),
       taille: Number($('taille').value),
       couleurTexte: $('couleurTexte').value,
+      couleurContour: $('couleurContour').value,
+      epaisseurContour: Number($('epaisseurContour').value),
+      fondTransparent: $('fondTransparent').checked,
       couleurFond: $('couleurFond').value,
       opaciteFond: Number($('opaciteFond').value),
-      vitesse: Number($('vitesse').value),
-      duree: Number($('duree').value),
       imageAccolee: $('imageAccolee').value,
+      imageCote: $('imageCote').value,
+      imageFond: $('imageFond').value,
       maj: new Date().toISOString(),
     };
   }
 
   function remplirFormulaire(c) {
+    const valeur = (id, v) => { if (v !== undefined && v !== null && v !== '') $(id).value = v; };
     $('actif').checked = !!c.actif;
     document.querySelector(`input[name=mode][value=${c.mode === 'image' ? 'image' : 'texte'}]`).checked = true;
-    $('position').value = c.position === 'haut' ? 'haut' : 'bas';
-    if (c.marge != null) $('marge').value = c.marge;
-    if (c.largeur != null) $('largeur').value = c.largeur;
+    // Ancien format (position + marge) converti en position verticale
+    let h = c.hauteur;
+    if (h === undefined && c.marge !== undefined) h = c.position === 'haut' ? 100 - c.marge : c.marge;
+    valeur('hauteur', h);
+    valeur('largeur', c.largeur);
     $('messages').value = (c.messages || []).join('\n');
-    if (c.animation) $('animation').value = c.animation;
-    if (c.taille != null) $('taille').value = c.taille;
-    if (c.couleurTexte) $('couleurTexte').value = c.couleurTexte;
-    if (c.couleurFond) $('couleurFond').value = c.couleurFond;
-    if (c.opaciteFond != null) $('opaciteFond').value = c.opaciteFond;
-    if (c.vitesse != null) $('vitesse').value = c.vitesse;
-    if (c.duree != null) $('duree').value = c.duree;
+    valeur('animation', c.animation);
+    valeur('duree', c.duree);
+    valeur('vitesse', c.vitesse);
+    valeur('taille', c.taille);
+    valeur('couleurTexte', c.couleurTexte);
+    valeur('couleurContour', c.couleurContour);
+    valeur('epaisseurContour', c.epaisseurContour);
+    $('fondTransparent').checked = !!c.fondTransparent;
+    valeur('couleurFond', c.couleurFond);
+    valeur('opaciteFond', c.opaciteFond);
+    valeur('imageCote', c.imageCote);
+    valeur('imageFond', c.imageFond);
     $('imageSeule').dataset.voulu = c.image || '';
     $('imageAccolee').dataset.voulu = c.imageAccolee || '';
     majListesImages();
@@ -548,18 +627,96 @@
   }
 
   function majAffichage() {
-    const mode = document.querySelector('input[name=mode]:checked').value;
+    const mode = modeChoisi();
     $('blocImage').classList.toggle('cache', mode !== 'image');
     $('blocTexte').classList.toggle('cache', mode !== 'texte');
+    $('blocStyle').classList.toggle('grise', mode !== 'texte');
     const anim = $('animation').value;
     $('blocDuree').classList.toggle('cache', anim !== 'alternance');
     $('blocVitesse').classList.toggle('cache', anim !== 'defilant');
-    $('vLargeur').textContent = `(${$('largeur').value} % de l'écran)`;
+    $('blocFond').classList.toggle('grise', $('fondTransparent').checked);
+    $('blocOptionsImage').classList.toggle('grise', !$('imageAccolee').value);
+    $('vLargeur').textContent = `(${$('largeur').value} %)`;
     $('vDuree').textContent = `(${$('duree').value} s)`;
     $('vVitesse').textContent = `(${$('vitesse').value} s)`;
-    $('vTaille').textContent = `(${$('taille').value} px sur 1280 × 720, soit ${Math.round($('taille').value * 1.5)} px réels)`;
+    $('vTaille').textContent = `(${$('taille').value} px, soit ${Math.round($('taille').value * 1.5)} px réels)`;
+    $('vContour').textContent = Number($('epaisseurContour').value) ? `(${$('epaisseurContour').value} px)` : '(aucun)';
     $('vOpacite').textContent = `(${$('opaciteFond').value} %)`;
-    $('vMarge').textContent = `(${$('marge').value} % de la hauteur)`;
+    $('vHauteur').textContent = `(${$('hauteur').value} %)`;
+  }
+
+  // ---------- Flux et zones ----------
+  function remplirFlux() {
+    const s = $('flux');
+    Object.entries(FLUX).forEach(([cle, f]) => {
+      const o = document.createElement('option');
+      o.value = cle;
+      o.textContent = f.nom;
+      s.appendChild(o);
+    });
+    let choix = 'pip2';
+    try { choix = localStorage.getItem('overlay_flux') || 'pip2'; } catch (e) {}
+    s.value = FLUX[choix] ? choix : 'pip2';
+  }
+  function dessinerZones() {
+    const f = FLUX[$('flux').value];
+    $('ecran').style.backgroundImage = `url("${f.fond}")`;
+    const conteneur = $('zones');
+    conteneur.innerHTML = '';
+    f.zones.forEach((z, i) => {
+      const d = document.createElement('div');
+      d.className = 'zone-interdite';
+      d.id = 'zone-' + i;
+      d.style.left = z.x1 + '%';
+      d.style.top = z.y1 + '%';
+      d.style.width = (z.x2 - z.x1) + '%';
+      d.style.height = (z.y2 - z.y1) + '%';
+      d.textContent = 'Zone interdite : ' + z.nom;
+      conteneur.appendChild(d);
+    });
+    verifierZones();
+  }
+  function chevauche(r, z) {
+    const l = Math.min(r.x2, z.x2) - Math.max(r.x1, z.x1);
+    const h = Math.min(r.y2, z.y2) - Math.max(r.y1, z.y1);
+    return l > TOLERANCE && h > TOLERANCE;
+  }
+  function verifierZones() {
+    const actif = $('actif').checked;
+    const r = etat.rect;
+    const cle = $('flux').value;
+    const puces = $('puces');
+    puces.innerHTML = '';
+    let conflitsActuels = [];
+
+    Object.entries(FLUX).forEach(([k, f]) => {
+      const conflits = (actif && r) ? f.zones.filter((z) => chevauche(r, z)) : [];
+      const p = document.createElement('span');
+      p.className = 'puce ' + (conflits.length ? 'ko' : 'ok');
+      p.textContent = (conflits.length ? '✗ ' : '✓ ') + f.nom;
+      p.title = conflits.length ? 'Recouvre : ' + conflits.map((z) => z.nom).join(', ') : 'Aucune zone recouverte';
+      puces.appendChild(p);
+      if (k === cle) conflitsActuels = conflits;
+    });
+
+    FLUX[cle].zones.forEach((z, i) => {
+      const d = $('zone-' + i);
+      if (d) d.classList.toggle('conflit', conflitsActuels.includes(z));
+    });
+
+    etat.conflitFluxActuel = conflitsActuels.length > 0;
+    const a = $('alerteZone');
+    if (!actif) {
+      a.className = 'ok';
+      a.textContent = 'Message masqué : rien ne sera affiché sur les écrans.';
+    } else if (etat.conflitFluxActuel) {
+      a.className = 'ko';
+      a.textContent = `Publication bloquée : le message recouvre « ${conflitsActuels.map((z) => z.nom).join(' », « ')} » sur ${FLUX[cle].nom}. Déplace-le ou réduis-le.`;
+    } else {
+      a.className = 'ok';
+      a.textContent = `Aucune zone interdite recouverte sur ${FLUX[cle].nom}.`;
+    }
+    majBoutons();
   }
 
   // ---------- Aperçu ----------
@@ -573,40 +730,39 @@
     }
   }
   function ajusterApercu() {
-    const ecran = $('ecran');
-    const echelle = ecran.clientWidth / 1280;
-    $('apercu').style.transform = `scale(${echelle})`;
+    $('apercu').style.transform = `scale(${$('ecran').clientWidth / 1280})`;
   }
-  window.addEventListener('message', (e) => { if (e.data && e.data.type === 'pret') apercu(); });
+  window.addEventListener('message', (e) => {
+    if (!e.data) return;
+    if (e.data.type === 'pret') apercu();
+    if (e.data.type === 'mesure') { etat.rect = e.data.rect; verifierZones(); }
+  });
   new ResizeObserver(ajusterApercu).observe($('ecran'));
 
   // ---------- Publication ----------
   async function publier() {
     const config = configDepuisFormulaire();
-    if (config.mode === 'image' && !config.image && config.actif) {
-      statut('ko', 'Choisis ou envoie une image avant de publier.'); return;
-    }
-    if (config.mode === 'texte' && !config.messages.length && config.actif) {
-      statut('ko', 'Saisis au moins un texte avant de publier.'); return;
+    if (config.actif) {
+      if (config.mode === 'image' && !config.image) { statut('ko', 'Choisis ou envoie une image avant de publier.'); return; }
+      if (config.mode === 'texte' && !config.messages.length) { statut('ko', 'Saisis au moins un texte avant de publier.'); return; }
+      if (etat.conflitFluxActuel) { statut('ko', 'Publication bloquée : le message recouvre une zone interdite.'); return; }
     }
     $('btnPublier').disabled = true;
     $('btnMasquer').disabled = true;
     try {
-      // 1. Envoi des nouvelles images utilisées par ce message
-      const utilisees = [config.image, config.imageAccolee].filter((c) => c && etat.imagesEnAttente[c]);
+      const utilisees = [config.mode === 'image' ? config.image : config.imageAccolee]
+        .filter((c) => c && etat.imagesEnAttente[c]);
       for (const chemin of utilisees) {
         statut('attente', `Envoi de ${chemin}…`);
         await ecrireFichier(chemin, etat.imagesEnAttente[chemin].base64, `Ajout de l'image ${chemin}`);
         delete etat.imagesEnAttente[chemin];
         if (!etat.imagesDepot.includes(chemin)) etat.imagesDepot.push(chemin);
       }
-      // 2. Envoi de la configuration
       statut('attente', 'Publication du message…');
       const texte = JSON.stringify(config, null, 2) + '\n';
       await ecrireFichier(CHEMIN_CONFIG, b64DepuisTexte(texte), config.actif ? 'Mise à jour du message overlay' : 'Message overlay masqué');
       majListesImages();
-      const heure = new Date().toLocaleTimeString('fr-BE');
-      statut('ok', `${config.actif ? 'Message publié' : 'Message masqué'} à ${heure}. Affichage sur les boîtiers dans 1 à 3 minutes.`);
+      statut('ok', `${config.actif ? 'Message publié' : 'Message masqué'} à ${new Date().toLocaleTimeString('fr-BE')}. Visible sur les boîtiers dans 1 à 3 minutes.`);
     } catch (e) {
       statut('ko', 'Échec de publication : ' + e.message);
     } finally {
@@ -621,27 +777,36 @@
   $('btnMasquer').addEventListener('click', () => { $('actif').checked = false; apercu(); publier(); });
   $('fichierImageSeule').addEventListener('change', (e) => choisirFichier(e.target, 'imageSeule', { l: 1920, h: 1080 }));
   $('fichierImageAccolee').addEventListener('change', (e) => choisirFichier(e.target, 'imageAccolee', { l: 400, h: 400 }));
-  document.querySelectorAll('input, select, textarea').forEach((champ) => {
-    if (champ.type === 'file' || ['proprio', 'depot', 'branche', 'jeton', 'memoriser'].includes(champ.id)) return;
+  $('flux').addEventListener('change', () => {
+    try { localStorage.setItem('overlay_flux', $('flux').value); } catch (e) {}
+    dessinerZones();
+  });
+  document.querySelectorAll('main input, main select, main textarea').forEach((champ) => {
+    if (champ.type === 'file' || ['proprio', 'depot', 'branche', 'jeton', 'memoriser', 'flux'].includes(champ.id)) return;
     champ.addEventListener('input', apercu);
     champ.addEventListener('change', apercu);
   });
 
   // ---------- Démarrage ----------
   (function demarrer() {
-    const jeton = lireStockage('overlay_jeton');
+    remplirFlux();
+    remplirFormulaire({
+      actif: true, mode: 'texte', hauteur: 25, largeur: 35,
+      messages: ['Joyeux Noël', 'Vrolijk Kerstfeest', 'Merry Christmas'],
+      animation: 'alternance', duree: 5, vitesse: 20, taille: 32,
+      couleurTexte: '#ffffff', couleurContour: '#000000', epaisseurContour: 0,
+      fondTransparent: false, couleurFond: '#e0001b', opaciteFond: 85,
+      imageCote: 'gauche', imageFond: 'texte',
+    });
+    dessinerZones();
+    ajusterApercu();
+    apercu();
+    const jeton = lireJeton();
     if (jeton) {
       $('jeton').value = jeton;
       try { $('memoriser').checked = !!localStorage.getItem('overlay_jeton'); } catch (e) {}
+      connexion(); // reconnexion automatique si le jeton est mémorisé
     }
-    remplirFormulaire({
-      actif: true, mode: 'texte', position: 'bas', marge: 20, largeur: 35,
-      messages: ['Joyeux Noël', 'Vrolijk Kerstfeest', 'Merry Christmas'],
-      animation: 'alternance', taille: 32, couleurTexte: '#ffffff', couleurFond: '#e0001b',
-      opaciteFond: 85, vitesse: 20, duree: 5,
-    });
-    ajusterApercu();
-    apercu();
   })();
 </script>
 </body>
