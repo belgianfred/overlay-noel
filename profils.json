@@ -34,37 +34,6 @@
       "maj": "2026-12-14T23:02:11.855Z"
     },
     {
-      "nom": "PIP2 PMU – Texte - pb general ssbt",
-      "flux": "pip2",
-      "libelle": "Texte - pb general ssbt",
-      "config": {
-        "actif": true,
-        "mode": "texte",
-        "hauteur": 34,
-        "image": "",
-        "largeur": 35,
-        "horizontal": 50,
-        "messages": [
-          "Probleme général Selfbet, ne pas redémarrer les terminaux svp"
-        ],
-        "animation": "fixe",
-        "duree": 5,
-        "vitesse": 20,
-        "taille": 38,
-        "couleurTexte": "#ffffff",
-        "couleurContour": "#000000",
-        "epaisseurContour": 2,
-        "fondTransparent": false,
-        "couleurFond": "#fb0925",
-        "opaciteFond": 85,
-        "imageAccolee": "",
-        "imageCote": "gauche",
-        "imageFond": "texte",
-        "maj": "2026-12-14T23:12:05.246Z"
-      },
-      "maj": "2026-12-14T23:12:06.738Z"
-    },
-    {
       "nom": "PIP3 Marbles – Texte + image – power ramp bonus 5000",
       "flux": "pip3",
       "type": "Texte + image",
