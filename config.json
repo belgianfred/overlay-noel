@@ -1,0 +1,22 @@
+{
+  "actif": true,
+  "mode": "texte",
+  "position": "bas",
+  "marge": 20,
+  "image": "",
+  "largeur": 35,
+  "messages": [
+    "Joyeux Noël",
+    "Vrolijk Kerstfeest",
+    "Merry Christmas"
+  ],
+  "animation": "alternance",
+  "taille": 32,
+  "couleurTexte": "#ffffff",
+  "couleurFond": "#e0001b",
+  "opaciteFond": 85,
+  "vitesse": 20,
+  "duree": 5,
+  "imageAccolee": "",
+  "maj": "2026-12-14T21:00:00.000Z"
+}

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestion des messages – Overlay agences</title>
+<style>
+  :root {
+    --rouge: #e0001b;
+    --fond: #f4f5f7;
+    --carte: #ffffff;
+    --bord: #d9dce1;
+    --texte: #1f2430;
+    --doux: #667085;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+    font-size: 14px;
+  }
+  header {
+    background: var(--texte);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header .pastille { background: var(--rouge); border-radius: 4px; padding: 2px 8px; font-size: 12px; }
+  main {
+    display: grid;
+    grid-template-columns: minmax(360px, 440px) 1fr;
+    gap: 20px;
+    padding: 20px 24px;
+    align-items: start;
+  }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .carte {
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .carte h2 { font-size: 15px; margin: 0 0 12px 0; }
+  label { display: block; font-weight: 600; margin: 10px 0 4px; }
+  label.inline { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; margin: 4px 12px 4px 0; }
+  input[type=text], input[type=password], select, textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--bord);
+    border-radius: 5px;
+    font: inherit;
+    background: #fff;
+  }
+  textarea { min-height: 80px; resize: vertical; }
+  input[type=range] { width: 100%; }
+  .ligne { display: flex; gap: 10px; }
+  .ligne > div { flex: 1; }
+  .valeur { font-weight: 400; color: var(--doux); }
+  .aide { color: var(--doux); font-size: 12px; margin-top: 4px; }
+  .info {
+    background: #fff8e1;
+    border: 1px solid #f3d27a;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 8px;
+  }
+  .boutons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  button {
+    font: inherit;
+    padding: 8px 14px;
+    border-radius: 5px;
+    border: 1px solid var(--bord);
+    background: #fff;
+    cursor: pointer;
+  }
+  button.principal { background: var(--rouge); border-color: var(--rouge); color: #fff; font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  #statut {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 5px;
+    font-size: 13px;
+    display: none;
+  }
+  #statut.ok { display: block; background: #e7f7ec; color: #1b6b34; }
+  #statut.ko { display: block; background: #fdecec; color: #a11a1a; }
+  #statut.attente { display: block; background: #eef2fb; color: #2b4a8b; }
+  .cache { display: none !important; }
+
+  /* ---- Aperçu ---- */
+  .ecran {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 6px solid #111;
+    background: #222;
+  }
+  .ecran .simulation {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, #1c2533 0%, #2b3a4f 28%, #3f5a3a 30%, #5c7d3c 42%, #8a6a45 44%, #a07c52 78%, #5c7d3c 80%, #4b6b32 100%);
+  }
+  .simulation .titre {
+    position: absolute; top: 4%; left: 2%;
+    background: #1b1f3b; color: #fff; font: bold 1.4vw Arial; padding: 0.3% 1%;
+    border-left: 0.6vw solid var(--rouge);
+  }
+  .simulation .incrust {
+    position: absolute; top: 3%; right: 2%; width: 30%; height: 30%;
+    background: #3b4250; border: 2px solid #555; color: #bbb;
+    font: 1vw Arial; display: flex; align-items: center; justify-content: center;
+  }
+  .simulation .cotes {
+    position: absolute; left: 2%; right: 2%; bottom: 3%; height: 14%;
+    background:
+      linear-gradient(180deg, #1b1f3b 0 33%, transparent 33%),
+      repeating-linear-gradient(90deg, #fff 0 4.6%, #dfe3ea 4.6% 4.8%);
+    border-top: 3px solid var(--rouge);
+    display: flex; align-items: flex-start; justify-content: center;
+  }
+  .simulation .cotes span { color: #fff; font: bold 0.9vw Arial; margin-top: 0.4%; }
+  .ecran iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 720px;
+    border: 0;
+    transform-origin: 0 0;
+    background: transparent;
+  }
+  .legende { color: var(--doux); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gestion des messages – Overlay agences</h1>
+  <span class="pastille">Démo</span>
+</header>
+
+<main>
+  <!-- ============ Colonne de gauche : formulaire ============ -->
+  <section>
+    <div class="carte">
+      <h2>1. Connexion à GitHub</h2>
+      <div class="ligne">
+        <div>
+          <label for="proprio">Propriétaire</label>
+          <input type="text" id="proprio" value="belgianfred">
+        </div>
+        <div>
+          <label for="depot">Dépôt</label>
+          <input type="text" id="depot" value="overlay-noel">
+        </div>
+        <div>
+          <label for="branche">Branche</label>
+          <input type="text" id="branche" value="main">
+        </div>
+      </div>
+      <label for="jeton">Jeton d'accès GitHub</label>
+      <input type="password" id="jeton" placeholder="github_pat_..." autocomplete="off">
+      <label class="inline"><input type="checkbox" id="memoriser"> Mémoriser le jeton sur ce PC</label>
+      <div class="aide">Le jeton reste dans ce navigateur. Il n'est jamais enregistré dans le dépôt.</div>
+      <div class="boutons">
+        <button id="btnConnexion" class="principal">Se connecter et charger le message actuel</button>
+        <button id="btnOublier">Oublier le jeton</button>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2>2. Message</h2>
+      <label class="inline"><input type="checkbox" id="actif" checked> Message affiché sur les écrans</label>
+
+      <label>Type de message</label>
+      <label class="inline"><input type="radio" name="mode" value="texte" checked> Texte (+ image facultative)</label>
+      <label class="inline"><input type="radio" name="mode" value="image"> Image seule (PNG préparé)</label>
+
+      <!-- ---- Image seule ---- -->
+      <div id="blocImage">
+        <label for="imageSeule">Image</label>
+        <select id="imageSeule"></select>
+        <label for="fichierImageSeule">… ou envoyer une nouvelle image</label>
+        <input type="file" id="fichierImageSeule" accept="image/png,image/jpeg,image/gif">
+        <label for="largeur">Largeur à l'écran <span class="valeur" id="vLargeur"></span></label>
+        <input type="range" id="largeur" min="10" max="100" step="1" value="35">
+        <div class="info">
+          <b>Image seule – limites :</b><br>
+          • Formats : PNG (conseillé, fond transparent), JPG, GIF<br>
+          • Poids : 1 Mo maximum (refusé au-delà)<br>
+          • Dimensions : 1920 × 1080 px maximum ; conseillé 1920 × 400 px ou moins pour un bandeau<br>
+          • L'écran fait 1920 × 1080 px : une image à 50 % de largeur occupe 960 px
+        </div>
+      </div>
+
+      <!-- ---- Texte ---- -->
+      <div id="blocTexte">
+        <label for="messages">Texte(s) – une ligne par message ou par langue</label>
+        <textarea id="messages"></textarea>
+        <div class="aide">Plusieurs lignes : elles alternent (mode Alternance) ou se suivent (mode Défilant).</div>
+
+        <label for="animation">Animation</label>
+        <select id="animation">
+          <option value="fixe">Fixe (première ligne seulement)</option>
+          <option value="alternance">Alternance des lignes</option>
+          <option value="defilant">Bandeau défilant</option>
+        </select>
+
+        <div id="blocDuree">
+          <label for="duree">Durée par message <span class="valeur" id="vDuree"></span></label>
+          <input type="range" id="duree" min="2" max="20" step="1" value="5">
+        </div>
+        <div id="blocVitesse">
+          <label for="vitesse">Durée d'un passage complet <span class="valeur" id="vVitesse"></span></label>
+          <input type="range" id="vitesse" min="5" max="60" step="1" value="20">
+          <div class="aide">Plus la durée est longue, plus le texte défile lentement.</div>
+        </div>
+
+        <label for="taille">Taille du texte <span class="valeur" id="vTaille"></span></label>
+        <input type="range" id="taille" min="16" max="72" step="1" value="32">
+
+        <div class="ligne">
+          <div>
+            <label for="couleurTexte">Couleur du texte</label>
+            <input type="color" id="couleurTexte" value="#ffffff">
+          </div>
+          <div>
+            <label for="couleurFond">Couleur du fond</label>
+            <input type="color" id="couleurFond" value="#e0001b">
+          </div>
+        </div>
+        <label for="opaciteFond">Opacité du fond <span class="valeur" id="vOpacite"></span></label>
+        <input type="range" id="opaciteFond" min="0" max="100" step="5" value="85">
+
+        <label for="imageAccolee">Image accolée au texte (facultatif)</label>
+        <select id="imageAccolee"></select>
+        <label for="fichierImageAccolee">… ou envoyer une nouvelle image</label>
+        <input type="file" id="fichierImageAccolee" accept="image/png,image/jpeg,image/gif">
+        <div class="info">
+          <b>Image accolée – limites :</b><br>
+          • Formats : PNG (conseillé, fond transparent), JPG, GIF<br>
+          • Poids : 1 Mo maximum (refusé au-delà)<br>
+          • Affichée à gauche du texte, à la hauteur du texte (redimensionnée automatiquement)<br>
+          • Conseillé : format carré, 400 × 400 px maximum (logo, pictogramme, personnage)
+        </div>
+      </div>
+
+      <label>Position</label>
+      <div class="ligne">
+        <div>
+          <select id="position">
+            <option value="bas">En bas</option>
+            <option value="haut">En haut</option>
+          </select>
+        </div>
+      </div>
+      <label for="marge">Distance au bord <span class="valeur" id="vMarge"></span></label>
+      <input type="range" id="marge" min="0" max="50" step="1" value="20">
+      <div class="aide">En bas, 18 % à 20 % laisse le bandeau des cotes visible.</div>
+    </div>
+
+    <div class="carte">
+      <h2>3. Publication</h2>
+      <div class="boutons">
+        <button id="btnPublier" class="principal" disabled>Publier sur les écrans</button>
+        <button id="btnMasquer" disabled>Masquer le message</button>
+      </div>
+      <div id="statut"></div>
+      <div class="aide">Après publication, comptez 1 à 3 minutes avant l'affichage sur les boîtiers (publication GitHub Pages, puis relecture toutes les 30 secondes).</div>
+    </div>
+  </section>
+
+  <!-- ============ Colonne de droite : aperçu ============ -->
+  <section>
+    <div class="carte">
+      <h2>Aperçu (écran 1920 × 1080 simulé)</h2>
+      <div class="ecran" id="ecran">
+        <div class="simulation">
+          <div class="titre">R4 C8 HIPPODROME</div>
+          <div class="incrust">Incrustation</div>
+          <div class="cotes"><span>BANDEAU DES COTES – zone à ne pas couvrir</span></div>
+        </div>
+        <iframe id="apercu" src="overlay.html?apercu=1" title="Aperçu de l'overlay"></iframe>
+      </div>
+      <div class="legende">L'aperçu utilise exactement la même page que les boîtiers (overlay.html). Le fond est une simulation.</div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const MAX_OCTETS = 1024 * 1024;
+  const CHEMIN_CONFIG = 'config.json';
+  const DOSSIER_IMAGES = 'images';
+
+  const etat = {
+    connecte: false,
+    imagesDepot: [],          // chemins déjà présents dans le dépôt
+    imagesEnAttente: {},      // chemin -> { dataURL, base64 } (pas encore envoyées)
+  };
+
+  // ---------- Stockage du jeton ----------
+  function lireStockage(cle) {
+    try { return localStorage.getItem(cle) || sessionStorage.getItem(cle) || ''; } catch (e) { return ''; }
+  }
+  function ecrireJeton(jeton, memoriser) {
+    try {
+      localStorage.removeItem('overlay_jeton');
+      sessionStorage.removeItem('overlay_jeton');
+      (memoriser ? localStorage : sessionStorage).setItem('overlay_jeton', jeton);
+    } catch (e) { /* stockage indisponible : on garde le jeton en mémoire seulement */ }
+  }
+  function oublierJeton() {
+    try { localStorage.removeItem('overlay_jeton'); sessionStorage.removeItem('overlay_jeton'); } catch (e) {}
+    $('jeton').value = '';
+    etat.connecte = false;
+    majBoutons();
+    statut('attente', 'Jeton oublié sur ce PC.');
+  }
+
+  // ---------- Statut ----------
+  function statut(type, texte) {
+    const s = $('statut');
+    s.className = type;
+    s.textContent = texte;
+  }
+  function majBoutons() {
+    $('btnPublier').disabled = !etat.connecte;
+    $('btnMasquer').disabled = !etat.connecte;
+  }
+
+  // ---------- Encodage ----------
+  function b64DepuisTexte(texte) {
+    const octets = new TextEncoder().encode(texte);
+    let binaire = '';
+    octets.forEach((o) => { binaire += String.fromCharCode(o); });
+    return btoa(binaire);
+  }
+  function texteDepuisB64(b64) {
+    const binaire = atob(b64.replace(/\n/g, ''));
+    const octets = Uint8Array.from(binaire, (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(octets);
+  }
+
+  // ---------- API GitHub ----------
+  function params() {
+    return {
+      proprio: $('proprio').value.trim(),
+      depot: $('depot').value.trim(),
+      branche: $('branche').value.trim() || 'main',
+      jeton: $('jeton').value.trim(),
+    };
+  }
+  async function gh(chemin, methode = 'GET', corps = null) {
+    const p = params();
+    let url = `https://api.github.com/repos/${encodeURIComponent(p.proprio)}/${encodeURIComponent(p.depot)}/contents/${chemin.split('/').map(encodeURIComponent).join('/')}`;
+    if (methode === 'GET') url += `?ref=${encodeURIComponent(p.branche)}`;
+    return fetch(url, {
+      method: methode,
+      headers: {
+        'Authorization': `Bearer ${p.jeton}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      },
+      body: corps ? JSON.stringify(corps) : undefined,
+    });
+  }
+  async function shaDe(chemin) {
+    const r = await gh(chemin);
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`lecture de ${chemin} impossible (code ${r.status})`);
+    return (await r.json()).sha;
+  }
+  async function ecrireFichier(chemin, base64, message) {
+    const sha = await shaDe(chemin);
+    const corps = { message, content: base64, branch: params().branche };
+    if (sha) corps.sha = sha;
+    const r = await gh(chemin, 'PUT', corps);
+    if (!r.ok) {
+      const detail = await r.json().catch(() => ({}));
+      throw new Error(`écriture de ${chemin} refusée (code ${r.status}${detail.message ? ' : ' + detail.message : ''})`);
+    }
+  }
+
+  // ---------- Connexion ----------
+  async function connexion() {
+    const p = params();
+    if (!p.jeton) { statut('ko', 'Saisis d\'abord ton jeton GitHub.'); return; }
+    statut('attente', 'Connexion à GitHub…');
+    try {
+      const r = await gh(CHEMIN_CONFIG);
+      if (r.status === 401) throw new Error('jeton refusé par GitHub (invalide ou expiré)');
+      if (r.status === 404) {
+        statut('ok', 'Connecté. config.json n\'existe pas encore : il sera créé à la première publication.');
+      } else if (!r.ok) {
+        throw new Error(`code ${r.status}`);
+      } else {
+        const data = await r.json();
+        remplirFormulaire(JSON.parse(texteDepuisB64(data.content)));
+        statut('ok', 'Connecté. Message actuellement publié chargé dans le formulaire.');
+      }
+      ecrireJeton(p.jeton, $('memoriser').checked);
+      etat.connecte = true;
+      majBoutons();
+      await chargerImagesDepot();
+    } catch (e) {
+      etat.connecte = false;
+      majBoutons();
+      statut('ko', 'Échec de connexion : ' + e.message);
+    }
+  }
+
+  async function chargerImagesDepot() {
+    const r = await gh(DOSSIER_IMAGES);
+    if (r.status === 404) { etat.imagesDepot = []; majListesImages(); return; }
+    if (!r.ok) return;
+    const liste = await r.json();
+    etat.imagesDepot = liste
+      .filter((f) => f.type === 'file' && /\.(png|jpe?g|gif)$/i.test(f.name))
+      .map((f) => f.path);
+    majListesImages();
+  }
+
+  // ---------- Listes d'images ----------
+  function majListesImages() {
+    ['imageSeule', 'imageAccolee'].forEach((id) => {
+      const select = $(id);
+      const valeur = select.value || select.dataset.voulu || '';
+      select.innerHTML = '';
+      const aucune = document.createElement('option');
+      aucune.value = '';
+      aucune.textContent = '— Aucune —';
+      select.appendChild(aucune);
+      const chemins = [...new Set([...etat.imagesDepot, ...Object.keys(etat.imagesEnAttente)])];
+      chemins.forEach((chemin) => {
+        const o = document.createElement('option');
+        o.value = chemin;
+        o.textContent = chemin.replace(DOSSIER_IMAGES + '/', '') + (etat.imagesEnAttente[chemin] ? ' (pas encore envoyée)' : '');
+        select.appendChild(o);
+      });
+      if (valeur && !chemins.includes(valeur)) {
+        const o = document.createElement('option');
+        o.value = valeur;
+        o.textContent = valeur.replace(DOSSIER_IMAGES + '/', '');
+        select.appendChild(o);
+      }
+      select.value = valeur;
+      delete select.dataset.voulu;
+    });
+  }
+
+  function nomPropre(nom) {
+    return nom.normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-zA-Z0-9._-]/g, '-').replace(/-+/g, '-').toLowerCase();
+  }
+  function horodatage() {
+    const d = new Date();
+    const z = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+  }
+
+  function choisirFichier(input, selectId, limites) {
+    const f = input.files[0];
+    input.value = '';
+    if (!f) return;
+    if (!/^image\/(png|jpeg|gif)$/.test(f.type)) {
+      statut('ko', `Format refusé (${f.type || 'inconnu'}). Utilise PNG, JPG ou GIF.`);
+      return;
+    }
+    if (f.size > MAX_OCTETS) {
+      statut('ko', `Image refusée : ${(f.size / 1024 / 1024).toFixed(2)} Mo, le maximum est 1 Mo.`);
+      return;
+    }
+    const lecteur = new FileReader();
+    lecteur.onload = () => {
+      const dataURL = lecteur.result;
+      const img = new Image();
+      img.onload = () => {
+        const chemin = `${DOSSIER_IMAGES}/${horodatage()}-${nomPropre(f.name)}`;
+        etat.imagesEnAttente[chemin] = { dataURL, base64: dataURL.split(',')[1] };
+        majListesImages();
+        $(selectId).value = chemin;
+        let texte = `Image prête (${img.width} × ${img.height} px, ${Math.round(f.size / 1024)} Ko). Elle sera envoyée à la publication.`;
+        let type = 'ok';
+        if (img.width > limites.l || img.height > limites.h) {
+          texte += ` Attention : plus grande que le maximum conseillé (${limites.l} × ${limites.h} px).`;
+          type = 'attente';
+        }
+        statut(type, texte);
+        apercu();
+      };
+      img.onerror = () => statut('ko', 'Ce fichier ne peut pas être lu comme une image.');
+      img.src = dataURL;
+    };
+    lecteur.readAsDataURL(f);
+  }
+
+  // ---------- Formulaire <-> configuration ----------
+  function configDepuisFormulaire() {
+    return {
+      actif: $('actif').checked,
+      mode: document.querySelector('input[name=mode]:checked').value,
+      position: $('position').value,
+      marge: Number($('marge').value),
+      image: $('imageSeule').value,
+      largeur: Number($('largeur').value),
+      messages: $('messages').value.split('\n').map((s) => s.trim()).filter(Boolean),
+      animation: $('animation').value,
+      taille: Number($('taille').value),
+      couleurTexte: $('couleurTexte').value,
+      couleurFond: $('couleurFond').value,
+      opaciteFond: Number($('opaciteFond').value),
+      vitesse: Number($('vitesse').value),
+      duree: Number($('duree').value),
+      imageAccolee: $('imageAccolee').value,
+      maj: new Date().toISOString(),
+    };
+  }
+
+  function remplirFormulaire(c) {
+    $('actif').checked = !!c.actif;
+    document.querySelector(`input[name=mode][value=${c.mode === 'image' ? 'image' : 'texte'}]`).checked = true;
+    $('position').value = c.position === 'haut' ? 'haut' : 'bas';
+    if (c.marge != null) $('marge').value = c.marge;
+    if (c.largeur != null) $('largeur').value = c.largeur;
+    $('messages').value = (c.messages || []).join('\n');
+    if (c.animation) $('animation').value = c.animation;
+    if (c.taille != null) $('taille').value = c.taille;
+    if (c.couleurTexte) $('couleurTexte').value = c.couleurTexte;
+    if (c.couleurFond) $('couleurFond').value = c.couleurFond;
+    if (c.opaciteFond != null) $('opaciteFond').value = c.opaciteFond;
+    if (c.vitesse != null) $('vitesse').value = c.vitesse;
+    if (c.duree != null) $('duree').value = c.duree;
+    $('imageSeule').dataset.voulu = c.image || '';
+    $('imageAccolee').dataset.voulu = c.imageAccolee || '';
+    majListesImages();
+    majAffichage();
+  }
+
+  function majAffichage() {
+    const mode = document.querySelector('input[name=mode]:checked').value;
+    $('blocImage').classList.toggle('cache', mode !== 'image');
+    $('blocTexte').classList.toggle('cache', mode !== 'texte');
+    const anim = $('animation').value;
+    $('blocDuree').classList.toggle('cache', anim !== 'alternance');
+    $('blocVitesse').classList.toggle('cache', anim !== 'defilant');
+    $('vLargeur').textContent = `(${$('largeur').value} % de l'écran)`;
+    $('vDuree').textContent = `(${$('duree').value} s)`;
+    $('vVitesse').textContent = `(${$('vitesse').value} s)`;
+    $('vTaille').textContent = `(${$('taille').value} px sur 1280 × 720, soit ${Math.round($('taille').value * 1.5)} px réels)`;
+    $('vOpacite').textContent = `(${$('opaciteFond').value} %)`;
+    $('vMarge').textContent = `(${$('marge').value} % de la hauteur)`;
+  }
+
+  // ---------- Aperçu ----------
+  function apercu() {
+    majAffichage();
+    const images = {};
+    Object.entries(etat.imagesEnAttente).forEach(([chemin, i]) => { images[chemin] = i.dataURL; });
+    const cadre = $('apercu');
+    if (cadre.contentWindow) {
+      cadre.contentWindow.postMessage({ type: 'apercu', config: configDepuisFormulaire(), images }, '*');
+    }
+  }
+  function ajusterApercu() {
+    const ecran = $('ecran');
+    const echelle = ecran.clientWidth / 1280;
+    $('apercu').style.transform = `scale(${echelle})`;
+  }
+  window.addEventListener('message', (e) => { if (e.data && e.data.type === 'pret') apercu(); });
+  new ResizeObserver(ajusterApercu).observe($('ecran'));
+
+  // ---------- Publication ----------
+  async function publier() {
+    const config = configDepuisFormulaire();
+    if (config.mode === 'image' && !config.image && config.actif) {
+      statut('ko', 'Choisis ou envoie une image avant de publier.'); return;
+    }
+    if (config.mode === 'texte' && !config.messages.length && config.actif) {
+      statut('ko', 'Saisis au moins un texte avant de publier.'); return;
+    }
+    $('btnPublier').disabled = true;
+    $('btnMasquer').disabled = true;
+    try {
+      // 1. Envoi des nouvelles images utilisées par ce message
+      const utilisees = [config.image, config.imageAccolee].filter((c) => c && etat.imagesEnAttente[c]);
+      for (const chemin of utilisees) {
+        statut('attente', `Envoi de ${chemin}…`);
+        await ecrireFichier(chemin, etat.imagesEnAttente[chemin].base64, `Ajout de l'image ${chemin}`);
+        delete etat.imagesEnAttente[chemin];
+        if (!etat.imagesDepot.includes(chemin)) etat.imagesDepot.push(chemin);
+      }
+      // 2. Envoi de la configuration
+      statut('attente', 'Publication du message…');
+      const texte = JSON.stringify(config, null, 2) + '\n';
+      await ecrireFichier(CHEMIN_CONFIG, b64DepuisTexte(texte), config.actif ? 'Mise à jour du message overlay' : 'Message overlay masqué');
+      majListesImages();
+      const heure = new Date().toLocaleTimeString('fr-BE');
+      statut('ok', `${config.actif ? 'Message publié' : 'Message masqué'} à ${heure}. Affichage sur les boîtiers dans 1 à 3 minutes.`);
+    } catch (e) {
+      statut('ko', 'Échec de publication : ' + e.message);
+    } finally {
+      majBoutons();
+    }
+  }
+
+  // ---------- Événements ----------
+  $('btnConnexion').addEventListener('click', connexion);
+  $('btnOublier').addEventListener('click', oublierJeton);
+  $('btnPublier').addEventListener('click', publier);
+  $('btnMasquer').addEventListener('click', () => { $('actif').checked = false; apercu(); publier(); });
+  $('fichierImageSeule').addEventListener('change', (e) => choisirFichier(e.target, 'imageSeule', { l: 1920, h: 1080 }));
+  $('fichierImageAccolee').addEventListener('change', (e) => choisirFichier(e.target, 'imageAccolee', { l: 400, h: 400 }));
+  document.querySelectorAll('input, select, textarea').forEach((champ) => {
+    if (champ.type === 'file' || ['proprio', 'depot', 'branche', 'jeton', 'memoriser'].includes(champ.id)) return;
+    champ.addEventListener('input', apercu);
+    champ.addEventListener('change', apercu);
+  });
+
+  // ---------- Démarrage ----------
+  (function demarrer() {
+    const jeton = lireStockage('overlay_jeton');
+    if (jeton) {
+      $('jeton').value = jeton;
+      try { $('memoriser').checked = !!localStorage.getItem('overlay_jeton'); } catch (e) {}
+    }
+    remplirFormulaire({
+      actif: true, mode: 'texte', position: 'bas', marge: 20, largeur: 35,
+      messages: ['Joyeux Noël', 'Vrolijk Kerstfeest', 'Merry Christmas'],
+      animation: 'alternance', taille: 32, couleurTexte: '#ffffff', couleurFond: '#e0001b',
+      opaciteFond: 85, vitesse: 20, duree: 5,
+    });
+    ajusterApercu();
+    apercu();
+  })();
+</script>
+</body>
+</html>

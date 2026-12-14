@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay</title>
+<!--
+  Lecteur d'overlay pour les boîtiers.
+  - Lit config.json toutes les 30 secondes et affiche le message décrit.
+  - Écrit en JavaScript ancien (ES5) pour le navigateur des boîtiers (Chrome 83).
+  - Avec ?apercu=1 dans l'adresse, il ne lit plus config.json : il affiche
+    ce que lui envoie la page admin.html (aperçu avant publication).
+-->
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+    background-color: rgba(0, 0, 0, 0) !important;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  #zone {
+    position: fixed;
+    left: 0;
+    width: 100%;
+    text-align: center;
+  }
+  #zone.cache { display: none; }
+
+  /* Mode « image seule » */
+  .img-seule {
+    display: inline-block;
+    height: auto;
+    vertical-align: bottom;
+  }
+
+  /* Mode texte fixe ou en alternance : boîte centrée */
+  .boite {
+    display: inline-block;
+    padding: 0.3em 0.8em;
+    border-radius: 0.3em;
+    white-space: nowrap;
+    font-weight: bold;
+    line-height: 1.2;
+  }
+  .boite img {
+    height: 1.6em;
+    width: auto;
+    vertical-align: middle;
+    margin-right: 0.5em;
+  }
+  .boite .txt {
+    vertical-align: middle;
+    -webkit-transition: opacity 0.5s;
+    transition: opacity 0.5s;
+  }
+
+  /* Mode texte défilant : bandeau sur toute la largeur */
+  .bandeau {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    font-weight: bold;
+    line-height: 1.2;
+    padding: 0.25em 0;
+    text-align: left;
+  }
+  .bandeau .logo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    padding: 0 0.4em;
+    z-index: 2;
+  }
+  .bandeau .logo img {
+    height: 100%;
+    width: auto;
+  }
+  .bandeau .defile {
+    display: inline-block;
+    padding-left: 100%;
+    -webkit-animation-name: defile;
+    animation-name: defile;
+    -webkit-animation-timing-function: linear;
+    animation-timing-function: linear;
+    -webkit-animation-iteration-count: infinite;
+    animation-iteration-count: infinite;
+  }
+  @-webkit-keyframes defile {
+    from { -webkit-transform: translateX(0); }
+    to   { -webkit-transform: translateX(-100%); }
+  }
+  @keyframes defile {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-100%); }
+  }
+</style>
+</head>
+<body>
+<div id="zone" class="cache"></div>
+
+<script>
+  var modeApercu = window.location.search.indexOf('apercu') !== -1;
+  var imagesApercu = {};
+  var minuterieAlternance = null;
+  var dernierTexte = '';
+
+  function el(id) { return document.getElementById(id); }
+
+  function nombre(v, defaut) {
+    var n = parseFloat(v);
+    return isNaN(n) ? defaut : n;
+  }
+
+  // Couleur #rrggbb + opacité (0-100) -> rgba(...)
+  function rgba(hex, opacite) {
+    var h = (hex || '#000000').replace('#', '');
+    if (h.length === 3) { h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; }
+    var r = parseInt(h.substr(0, 2), 16) || 0;
+    var g = parseInt(h.substr(2, 2), 16) || 0;
+    var b = parseInt(h.substr(4, 2), 16) || 0;
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + (nombre(opacite, 100) / 100) + ')';
+  }
+
+  // En aperçu, une image pas encore publiée est fournie par admin.html
+  function source(chemin) {
+    if (modeApercu && imagesApercu[chemin]) { return imagesApercu[chemin]; }
+    return chemin;
+  }
+
+  function arreterAlternance() {
+    if (minuterieAlternance) {
+      clearInterval(minuterieAlternance);
+      minuterieAlternance = null;
+    }
+  }
+
+  function afficher(c) {
+    var zone = el('zone');
+    arreterAlternance();
+    zone.innerHTML = '';
+
+    if (!c || !c.actif) { zone.className = 'cache'; return; }
+    zone.className = '';
+
+    var marge = nombre(c.marge, 10) + '%';
+    zone.style.top = '';
+    zone.style.bottom = '';
+    if (c.position === 'haut') { zone.style.top = marge; }
+    else { zone.style.bottom = marge; }
+
+    // ---- Mode image seule ----
+    if (c.mode === 'image') {
+      if (!c.image) { return; }
+      var img = document.createElement('img');
+      img.className = 'img-seule';
+      img.src = source(c.image);
+      img.style.width = nombre(c.largeur, 35) + '%';
+      zone.appendChild(img);
+      return;
+    }
+
+    // ---- Mode texte (avec image accolée facultative) ----
+    var messages = (c.messages || []).filter(function (m) { return m && m.length; });
+    if (!messages.length) { return; }
+
+    zone.style.fontSize = nombre(c.taille, 32) + 'px';
+    var couleurTexte = c.couleurTexte || '#ffffff';
+    var fond = rgba(c.couleurFond, c.opaciteFond);
+
+    if (c.animation === 'defilant') {
+      var bandeau = document.createElement('div');
+      bandeau.className = 'bandeau';
+      bandeau.style.color = couleurTexte;
+      bandeau.style.background = fond;
+
+      if (c.imageAccolee) {
+        var logo = document.createElement('div');
+        logo.className = 'logo';
+        logo.style.background = rgba(c.couleurFond, 100);
+        var imgLogo = document.createElement('img');
+        imgLogo.src = source(c.imageAccolee);
+        logo.appendChild(imgLogo);
+        bandeau.appendChild(logo);
+      }
+
+      var defile = document.createElement('span');
+      defile.className = 'defile';
+      defile.textContent = messages.join('     •     ');
+      var duree = nombre(c.vitesse, 20) + 's';
+      defile.style.webkitAnimationDuration = duree;
+      defile.style.animationDuration = duree;
+      bandeau.appendChild(defile);
+      zone.appendChild(bandeau);
+      return;
+    }
+
+    // Fixe ou alternance : boîte centrée
+    var boite = document.createElement('div');
+    boite.className = 'boite';
+    boite.style.color = couleurTexte;
+    boite.style.background = fond;
+
+    if (c.imageAccolee) {
+      var imgAcc = document.createElement('img');
+      imgAcc.src = source(c.imageAccolee);
+      boite.appendChild(imgAcc);
+    }
+
+    var texte = document.createElement('span');
+    texte.className = 'txt';
+    texte.textContent = messages[0];
+    boite.appendChild(texte);
+    zone.appendChild(boite);
+
+    if (c.animation === 'alternance' && messages.length > 1) {
+      var i = 0;
+      minuterieAlternance = setInterval(function () {
+        texte.style.opacity = 0;
+        setTimeout(function () {
+          i = (i + 1) % messages.length;
+          texte.textContent = messages[i];
+          texte.style.opacity = 1;
+        }, 500);
+      }, nombre(c.duree, 5) * 1000);
+    }
+  }
+
+  // ---- Lecture de config.json (mode normal) ----
+  function lireConfig() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'config.json?t=' + new Date().getTime(), true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4 || xhr.status !== 200) { return; }
+      if (xhr.responseText === dernierTexte) { return; } // rien n'a changé
+      try {
+        var c = JSON.parse(xhr.responseText);
+        dernierTexte = xhr.responseText;
+        afficher(c);
+      } catch (e) {
+        // Fichier illisible : on garde l'affichage actuel
+      }
+    };
+    xhr.send();
+  }
+
+  if (modeApercu) {
+    window.addEventListener('message', function (e) {
+      var d = e.data;
+      if (d && d.type === 'apercu') {
+        imagesApercu = d.images || {};
+        afficher(d.config);
+      }
+    });
+    if (window.parent) { window.parent.postMessage({ type: 'pret' }, '*'); }
+  } else {
+    lireConfig();
+    setInterval(lireConfig, 30000);
+  }
+</script>
+</body>
+</html>
