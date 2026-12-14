@@ -1,22 +1,27 @@
 {
-  "actif": true,
-  "mode": "texte",
-  "position": "bas",
-  "marge": 20,
-  "image": "",
-  "largeur": 35,
+  "actif": false,
+  "mode": "image",
+  "hauteur": 43,
+  "image": "images/20261215-005604-probleme-general-des-ssbt.png",
+  "largeur": 62,
+  "horizontal": 50,
   "messages": [
-    "Joyeux Noël",
-    "Vrolijk Kerstfeest",
-    "Merry Christmas"
+    "Promotion Korsworth",
+    "Promotie Korsworth",
+    "Bonus Korsworth"
   ],
   "animation": "alternance",
-  "taille": 32,
+  "duree": 5,
+  "vitesse": 20,
+  "taille": 67,
   "couleurTexte": "#ffffff",
+  "couleurContour": "#000000",
+  "epaisseurContour": 2,
+  "fondTransparent": true,
   "couleurFond": "#e0001b",
   "opaciteFond": 85,
-  "vitesse": 20,
-  "duree": 5,
-  "imageAccolee": "",
-  "maj": "2026-12-14T21:00:00.000Z"
+  "imageAccolee": "images/20261215-005348-levrier-de-course-aux-couleurs-britanniques-1-.png",
+  "imageCote": "gauche",
+  "imageFond": "texte",
+  "maj": "2026-12-14T23:56:29.376Z"
 }
