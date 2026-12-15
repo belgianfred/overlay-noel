@@ -1,0 +1,30 @@
+{
+  "description": "Règles de l'automatiseur : déclencheur → profil, écrans, durée (secondes, 0 = jusqu'au rétablissement).",
+  "regles": {
+    "marbles-powerramp": {
+      "profil": "PIP3 Marbles – Composition – Trigger Power Ramp 10sec",
+      "cible": "pip3",
+      "duree": 0
+    },
+    "marbles-annulee": {
+      "profil": "PIP3 Marbles – Composition – Trigger Canceled Race 15sec",
+      "cible": "pip3",
+      "duree": 0
+    },
+    "marbles-arrivee": {
+      "profil": "PIP3 Marbles – Composition – Trigger Arrival 8sec",
+      "cible": "pip3",
+      "duree": 0
+    },
+    "marbles-foot": {
+      "profil": "PIP3 Marbles – Composition – Trigger Foot Result Marbles 8sec",
+      "cible": "pip3",
+      "duree": 0
+    },
+    "kopernic-down": {
+      "profil": "PIP2 PMU – Composition – Trigger SSBT Kopernic 5sec pdt 20sec",
+      "cible": "pip2",
+      "duree": 0
+    }
+  }
+}
