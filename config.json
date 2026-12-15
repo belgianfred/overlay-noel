@@ -1,5 +1,5 @@
 {
-  "actif": true,
+  "actif": false,
   "mode": "image",
   "hauteur": 40,
   "image": "images/20261215-121600-affrontement.png",
@@ -24,5 +24,5 @@
   "imageCote": "gauche",
   "imageFond": "texte",
   "ignorerZones": true,
-  "maj": "2026-12-15T11:16:08.097Z"
+  "maj": "2026-12-15T11:26:41.036Z"
 }
