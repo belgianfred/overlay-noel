@@ -203,7 +203,7 @@
         "ignorerZones": true,
         "affichage": {
           "mode": "unefois",
-          "duree": 10,
+          "duree": 20,
           "intervalle": 8
         },
         "composition": {
@@ -211,8 +211,8 @@
           "elements": [
             {
               "type": "image",
-              "x": 50.2,
-              "y": 81.9,
+              "x": 50.5,
+              "y": 77.8,
               "entree": "bas",
               "effet": "pulsation",
               "dureeAffichage": 5,
@@ -220,16 +220,16 @@
               "images": [
                 "images/20261215-174720-power-ramp.png"
               ],
-              "largeur": 55.2,
+              "largeur": 74.7,
               "duree": 5,
               "transition": "fondu"
             }
           ]
         },
         "son": null,
-        "maj": "2026-12-15T16:50:29.735Z"
+        "maj": "2026-12-15T18:59:24.039Z"
       },
-      "maj": "2026-12-15T16:50:32.594Z"
+      "maj": "2026-12-15T18:59:27.200Z"
     },
     {
       "nom": "PIP3 Marbles – Composition – Trigger Canceled Race 15sec",
