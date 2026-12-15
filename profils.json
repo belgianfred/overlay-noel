@@ -365,6 +365,7 @@
         "image": "",
         "largeur": 35,
         "horizontal": 50,
+        "horizontalTexte": 50,
         "messages": [
           "Joyeux Noël",
           "Vrolijk Kerstfeest",
@@ -394,25 +395,25 @@
           "elements": [
             {
               "type": "image",
-              "x": 50.3,
-              "y": 73.5,
+              "x": 49.8,
+              "y": 70.4,
               "entree": "rebond",
-              "effet": "pulsation",
+              "effet": "flottement",
               "dureeAffichage": 5,
               "toujours": false,
               "images": [
                 "images/20261215-175409-marbles-foot.png"
               ],
-              "largeur": 70.9,
+              "largeur": 85.4,
               "duree": 5,
               "transition": "fondu"
             }
           ]
         },
         "son": null,
-        "maj": "2026-12-15T16:54:59.463Z"
+        "maj": "2026-12-15T20:36:20.981Z"
       },
-      "maj": "2026-12-15T16:55:02.009Z"
+      "maj": "2026-12-15T20:36:24.711Z"
     },
     {
       "nom": "PIP2 PMU – Composition – Trigger SSBT Kopernic 5sec pdt 20sec",
