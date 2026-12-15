@@ -17,7 +17,8 @@
     ? ['configs/' + siteParam + '-' + fluxParam.toLowerCase() + '.json', 'configs/site-' + siteParam + '.json', fichierConfig]
     : [fichierConfig];
   var imagesApercu = {};
-  var minuteries = [];        // toutes les minuteries en cours (alternances, diaporamas, son)
+  var minuteries = [];        // minuteries du contenu affiché (alternances, diaporamas, séquences, son)
+  var minuteriesCycle = [];   // minuteries du réglage « Affichage » (une fois, répétition)
   var sonActuel = null;
   var dernierTexte = '';
   var configActuelle = null;
@@ -348,7 +349,8 @@
       } catch (e) {}
     }
     jouer();
-    if (s.mode === 'intervalle') {
+    // Si le message ne s'affiche pas en permanence, le son est joué à chaque apparition seulement
+    if (s.mode === 'intervalle' && modeAffichage(c) === 'permanent') {
       minuteries.push(setInterval(jouer, borne(nombre(s.intervalle, 10), 1, 1440) * 60000));
     }
   }
@@ -356,8 +358,15 @@
   // ---------------------------------------------------------------
   // Affichage général
   // ---------------------------------------------------------------
-  function afficher(c) {
-    configActuelle = c;
+  // Réglage « Affichage » du message : permanent, une seule fois, ou toutes les X minutes.
+  // Il ne dépend que du moment où le boîtier commence à afficher le message (pas de l'heure du boîtier).
+  function modeAffichage(c) {
+    var m = c && c.affichage && c.affichage.mode;
+    return (m === 'unefois' || m === 'repetition') ? m : 'permanent';
+  }
+
+  // Efface le contenu affiché (sans toucher au cycle d'affichage)
+  function viderContenu() {
     toutArreter();
     var zone = el('zone');
     var compo = el('compo');
@@ -366,13 +375,37 @@
     zone.className = 'cache';
     compo.innerHTML = '';
     compo.className = 'cache';
-
-    if (c && c.actif) {
-      if (c.mode === 'composition') { afficherComposition(c); }
-      else { afficherSimple(c); }
-      gererSon(c);
-    }
+  }
+  // Construit et montre le contenu (relance les animations d'entrée et le son)
+  function montrerContenu(c) {
+    viderContenu();
+    if (c.mode === 'composition') { afficherComposition(c); }
+    else { afficherSimple(c); }
+    gererSon(c);
     envoyerMesure();
+  }
+
+  function afficher(c) {
+    configActuelle = c;
+    for (var i = 0; i < minuteriesCycle.length; i++) { clearInterval(minuteriesCycle[i]); clearTimeout(minuteriesCycle[i]); }
+    minuteriesCycle = [];
+    viderContenu();
+    if (!c || !c.actif) { envoyerMesure(); return; }
+
+    var mode = modeAffichage(c);
+    // Dans l'aperçu de la page de gestion, le message reste visible pour pouvoir le régler
+    if (modeApercu || mode === 'permanent') { montrerContenu(c); return; }
+
+    var duree = borne(nombre(c.affichage.duree, 25), 1, 3600) * 1000;
+    function apparition() {
+      montrerContenu(c);
+      minuteriesCycle.push(setTimeout(viderContenu, duree));
+    }
+    apparition();
+    if (mode === 'repetition') {
+      var intervalle = borne(nombre(c.affichage.intervalle, 8), 1, 1440) * 60000;
+      minuteriesCycle.push(setInterval(apparition, Math.max(intervalle, duree + 1000)));
+    }
   }
 
   // ---------------------------------------------------------------

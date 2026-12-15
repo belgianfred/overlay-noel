@@ -82,7 +82,7 @@
   .pleine { grid-column: 1 / -1; }
   label { display: block; font-weight: 600; margin: 7px 0 2px; }
   label.inline { display: inline-flex; align-items: center; gap: 5px; font-weight: 400; margin: 3px 10px 3px 0; }
-  input[type=text], input[type=password], select, textarea {
+  input[type=text], input[type=password], input[type=number], select, textarea {
     width: 100%;
     padding: 4px 7px;
     border: 1px solid var(--bord);
@@ -113,6 +113,10 @@
   .chip button { border: 0; background: none; padding: 0; cursor: pointer; color: #a11a1a; }
   .adresse-overlay { font-size: 11px; color: var(--doux); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .adresse-overlay code { background: #f1f3f6; padding: 1px 4px; border-radius: 3px; color: var(--texte); }
+  .ligne-affichage { display: flex; align-items: center; gap: 6px; margin: 2px 0 4px; flex-wrap: wrap; }
+  .ligne-affichage label { margin: 0; }
+  .ligne-affichage select { width: auto; }
+  .ligne-affichage input[type=number] { width: 58px; }
   .ligne-fichier { display: flex; gap: 6px; align-items: center; margin-top: 3px; }
   .ligne-fichier input[type=file] { flex: 1 1 auto; min-width: 0; }
   button.petit { padding: 2px 8px; font-size: 11px; white-space: nowrap; flex: 0 0 auto; }
@@ -260,7 +264,18 @@
       <!-- ---------- Contenu ---------- -->
       <div class="carte carte-message">
         <h2>Contenu</h2>
-        <label class="inline"><input type="checkbox" id="actif" checked> <b>Message affiché</b></label>
+        <div class="ligne-affichage">
+          <label class="inline" style="margin:0"><input type="checkbox" id="actif" checked> <b>Message affiché</b></label>
+          <select id="affichageMode" title="Comment le message apparaît à l'écran" style="flex:1;min-width:0">
+            <option value="permanent">en permanence</option>
+            <option value="unefois">une seule fois</option>
+            <option value="repetition">à intervalle régulier</option>
+          </select>
+        </div>
+        <div class="ligne-affichage" id="ligneCycle">
+          <span id="blocAffIntervalle">toutes les <input type="number" id="affichageIntervalle" min="1" max="1440" step="1" value="8"> min,</span>
+          <span id="blocAffDuree">pendant <input type="number" id="affichageDuree" min="1" max="3600" step="1" value="25"> s</span>
+        </div>
         <div>
           <label class="inline"><input type="radio" name="mode" value="texte" checked> Texte (retail)</label>
           <label class="inline"><input type="radio" name="mode" value="image"> Image seule (promo)</label>
@@ -327,6 +342,7 @@
           </div>
           <label for="sonVolume">Volume <span class="valeur" id="vVolume"></span></label>
           <input type="range" id="sonVolume" min="0" max="100" step="5" value="80">
+          <div class="aide cache" id="noteSonAffichage">Le message n'est pas permanent : le son est joué à chaque apparition.</div>
           <div class="info"><b>Son :</b> MP3 uniquement · 1 Mo et 30 s maximum (refusé au-delà) · avertissement au-delà de 15 s · joué seulement sur les boîtiers du flux choisi, jamais dans l'aperçu.</div>
         </div>
 
@@ -951,6 +967,11 @@
       imageCote: $('imageCote').value,
       imageFond: $('imageFond').value,
       ignorerZones: $('ignorerZones').checked,
+      affichage: {
+        mode: $('affichageMode').value,
+        duree: Math.max(1, Number($('affichageDuree').value) || 25),
+        intervalle: Math.max(1, Number($('affichageIntervalle').value) || 8),
+      },
       composition: { enchainement: $('enchainement').value, elements: JSON.parse(JSON.stringify(etat.compo.elements)) },
       son: modeChoisi() === 'composition' && $('sonFichier').value ? {
         fichier: $('sonFichier').value,
@@ -991,6 +1012,10 @@
     valeur('epaisseurContour', c.epaisseurContour);
     $('fondTransparent').checked = !!c.fondTransparent;
     $('ignorerZones').checked = !!c.ignorerZones;
+    const aff = c.affichage || {};
+    $('affichageMode').value = ['unefois', 'repetition'].includes(aff.mode) ? aff.mode : 'permanent';
+    $('affichageDuree').value = aff.duree || 25;
+    $('affichageIntervalle').value = aff.intervalle || 8;
     valeur('couleurFond', c.couleurFond);
     valeur('opaciteFond', c.opaciteFond);
     valeur('imageCote', c.imageCote);
@@ -1013,7 +1038,14 @@
     $('blocElement').classList.toggle('cache', !compo);
     $('blocHauteur').classList.toggle('cache', compo);
     $('blocStyle').classList.toggle('grise', mode !== 'texte');
-    $('blocIntervalle').classList.toggle('grise', $('sonMode').value !== 'intervalle');
+    const affMode = $('affichageMode').value;
+    $('ligneCycle').classList.toggle('cache', affMode === 'permanent');
+    $('blocAffDuree').classList.toggle('cache', affMode === 'permanent');
+    $('blocAffIntervalle').classList.toggle('cache', affMode !== 'repetition');
+    // Message non permanent : le son suit les apparitions du message
+    $('sonMode').disabled = affMode !== 'permanent';
+    $('noteSonAffichage').classList.toggle('cache', affMode === 'permanent');
+    $('blocIntervalle').classList.toggle('grise', $('sonMode').value !== 'intervalle' || affMode !== 'permanent');
     $('vIntervalle').textContent = `(${$('sonIntervalle').value} min)`;
     $('vVolume').textContent = `(${$('sonVolume').value} %)`;
     $('btnEcouter').disabled = !$('sonFichier').value;
@@ -1809,7 +1841,7 @@
       { id: 'marbles-powerramp', libelle: 'Power ramp : bille blanche OK + bille blanche arrivée = bonus OK' },
       { id: 'marbles-annulee', libelle: 'Course annulée' },
       { id: 'marbles-arrivee', libelle: 'Arrivée : billes blanche, verte et mauve' },
-      { id: 'marbles-foot', libelle: 'Match de foot : Belgique 3, Brésil 1' },
+      { id: 'marbles-foot', libelle: 'Match de foot : Belgique 3, Brésil 0' },
     ] },
     { categorie: 'Serveur Kopernic', items: [
       { id: 'kopernic-down', libelle: 'Serveur Kopernic down (LPOS + SSBT)' },
