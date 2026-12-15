@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test son et vidéo – boîtier</title>
+<!--
+  Page de test pour le boîtier de test uniquement.
+  Teste si le navigateur du boîtier peut jouer du son et de la vidéo
+  sans que personne ne touche l'écran (lecture automatique).
+  Écrit en JavaScript ancien (ES5) pour Chrome 83.
+  Fichier nécessaire à côté : test-media.mp4 (vidéo de 6 s avec un bip au début).
+-->
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: transparent !important; background-color: rgba(0, 0, 0, 0) !important;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  #panneau {
+    position: fixed; top: 6%; left: 50%; width: 56%;
+    -webkit-transform: translateX(-50%); transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.78); color: #fff;
+    border: 2px solid #e0001b; border-radius: 8px;
+    padding: 10px 16px; font-size: 15px; line-height: 1.5;
+  }
+  #panneau h1 { margin: 0 0 6px 0; font-size: 19px; color: #ffcc00; }
+  .ligne b { display: inline-block; min-width: 290px; color: #9fd3ff; }
+  .ok { color: #6cff6c; }
+  .ko { color: #ff6c6c; }
+  .att { color: #ffd36c; }
+  .note { font-size: 12px; color: #ddd; margin-top: 6px; }
+  .js-non { color: #ff6c6c; }
+  #videos {
+    position: fixed; bottom: 30%; left: 3%;
+  }
+  #videos div { display: inline-block; margin-right: 12px; text-align: center; color: #fff; font-size: 12px; background: rgba(0,0,0,0.6); padding: 4px; border-radius: 4px; }
+  #videos video { display: block; width: 240px; height: 135px; background: #000; }
+</style>
+</head>
+<body>
+  <div id="panneau">
+    <h1>Test son et vidéo – boîtier de test</h1>
+    <div class="ligne"><b>JavaScript :</b> <span id="js" class="js-non">NON</span></div>
+    <div class="ligne"><b>1. Son généré (Web Audio) :</b> <span id="t1">–</span></div>
+    <div class="ligne"><b>2. Son depuis un fichier (élément audio) :</b> <span id="t2">–</span></div>
+    <div class="ligne"><b>3. Vidéo muette en lecture automatique :</b> <span id="t3">–</span></div>
+    <div class="ligne"><b>4. Vidéo avec son en lecture automatique :</b> <span id="t4">–</span></div>
+    <div class="ligne"><b>Nouvel essai des sons dans :</b> <span id="compte">–</span> (essai n° <span id="essai">0</span>)</div>
+    <div class="note">
+      À écouter : un bip aigu (test 1) puis un bip grave (test 2) toutes les 30 secondes, et un bip au début de chaque boucle de la vidéo 4.
+      Noter si le son de la course baisse, se coupe ou se mélange pendant les bips.
+    </div>
+  </div>
+
+  <div id="videos">
+    <div>Test 3 – muette<video id="v3" src="test-media.mp4" muted loop playsinline preload="auto"></video></div>
+    <div>Test 4 – avec son<video id="v4" src="test-media.mp4" loop playsinline preload="auto"></video></div>
+  </div>
+
+<script>
+  function el(id) { return document.getElementById(id); }
+  function ecrire(id, classe, texte) { el(id).className = classe; el(id).innerHTML = texte; }
+  function nomErreur(e) { return (e && (e.name || e.message)) ? (e.name || e.message) : 'inconnue'; }
+
+  ecrire('js', 'ok', 'OUI');
+
+  var VOLUME = 0.4;   // volume des bips (0 à 1)
+  var PERIODE = 30;   // secondes entre deux essais des sons
+
+  // ---------- Test 1 : son généré avec Web Audio ----------
+  var contexte = null;
+  function test1() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { ecrire('t1', 'ko', 'NON (Web Audio absent)'); return; }
+    try {
+      if (!contexte) { contexte = new AC(); }
+    } catch (e) { ecrire('t1', 'ko', 'NON (erreur : ' + nomErreur(e) + ')'); return; }
+
+    function jouer() {
+      var osc = contexte.createOscillator();
+      var gain = contexte.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.value = VOLUME;
+      osc.connect(gain);
+      gain.connect(contexte.destination);
+      var t = contexte.currentTime;
+      osc.start(t);
+      osc.stop(t + 0.6);
+      ecrire('t1', 'ok', 'OUI – bip aigu joué (état : ' + contexte.state + ')');
+    }
+
+    if (contexte.state === 'running') { jouer(); return; }
+    var p = contexte.resume ? contexte.resume() : null;
+    if (p && p.then) {
+      p.then(function () {
+        if (contexte.state === 'running') { jouer(); }
+        else { ecrire('t1', 'ko', 'BLOQUÉ (état : ' + contexte.state + ')'); }
+      }, function (e) { ecrire('t1', 'ko', 'BLOQUÉ (' + nomErreur(e) + ')'); });
+      // Si la promesse ne se résout pas, on le signale
+      setTimeout(function () {
+        if (contexte.state !== 'running') { ecrire('t1', 'ko', 'BLOQUÉ (état : ' + contexte.state + ')'); }
+      }, 1500);
+    } else {
+      ecrire('t1', contexte.state === 'running' ? 'ok' : 'ko', 'État : ' + contexte.state);
+    }
+  }
+
+  // ---------- Test 2 : son depuis un fichier (bip WAV fabriqué en mémoire) ----------
+  function creerBipWav() {
+    var frequence = 440, duree = 0.6, taux = 22050;
+    var n = Math.floor(duree * taux);
+    var tampon = new ArrayBuffer(44 + n * 2);
+    var v = new DataView(tampon);
+    function texte(pos, s) { for (var i = 0; i < s.length; i++) { v.setUint8(pos + i, s.charCodeAt(i)); } }
+    texte(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); texte(8, 'WAVE');
+    texte(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, taux, true); v.setUint32(28, taux * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    texte(36, 'data'); v.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) {
+      var enveloppe = Math.min(1, i / 300, (n - i) / 300);
+      v.setInt16(44 + i * 2, Math.sin(2 * Math.PI * frequence * i / taux) * 32767 * 0.8 * enveloppe, true);
+    }
+    return URL.createObjectURL(new Blob([tampon], { type: 'audio/wav' }));
+  }
+  var audio = new Audio(creerBipWav());
+  audio.volume = VOLUME;
+  function test2() {
+    try {
+      audio.currentTime = 0;
+      var p = audio.play();
+      if (p && p.then) {
+        p.then(function () { ecrire('t2', 'ok', 'OUI – bip grave joué'); },
+               function (e) { ecrire('t2', 'ko', 'BLOQUÉ (' + nomErreur(e) + ')'); });
+      } else {
+        ecrire('t2', 'att', 'Lancé (résultat non confirmé)');
+      }
+    } catch (e) { ecrire('t2', 'ko', 'NON (erreur : ' + nomErreur(e) + ')'); }
+  }
+
+  // ---------- Tests 3 et 4 : vidéos ----------
+  function testVideo(idVideo, idResultat) {
+    var v = el(idVideo);
+    v.onerror = function () {
+      var code = v.error ? v.error.code : '?';
+      ecrire(idResultat, 'ko', 'ERREUR de chargement (code ' + code + ') – test-media.mp4 présent ?');
+    };
+    var depart = null;
+    try {
+      var p = v.play();
+      if (p && p.then) {
+        p.then(function () {
+          depart = v.currentTime;
+          ecrire(idResultat, 'att', 'Lancée, vérification…');
+          // Vérifie que l'image avance réellement
+          setTimeout(function () {
+            if (v.currentTime > depart + 0.5 && !v.paused) {
+              ecrire(idResultat, 'ok', 'OUI – la vidéo tourne' + (v.muted ? ' (muette)' : ' (son actif)'));
+            } else {
+              ecrire(idResultat, 'ko', 'Lancée mais figée (temps : ' + v.currentTime.toFixed(1) + ' s)');
+            }
+          }, 2500);
+        }, function (e) {
+          ecrire(idResultat, 'ko', 'BLOQUÉE (' + nomErreur(e) + ')');
+        });
+      }
+    } catch (e) { ecrire(idResultat, 'ko', 'NON (erreur : ' + nomErreur(e) + ')'); }
+  }
+
+  // ---------- Déroulement ----------
+  var essai = 0, restant = 0;
+  function essaisSons() {
+    essai++;
+    el('essai').innerHTML = essai;
+    test1();
+    setTimeout(test2, 1200);
+    restant = PERIODE;
+  }
+
+  testVideo('v3', 't3');
+  testVideo('v4', 't4');
+  essaisSons();
+  setInterval(function () {
+    restant--;
+    el('compte').innerHTML = restant + ' s';
+    if (restant <= 0) { essaisSons(); }
+  }, 1000);
+</script>
+</body>
+</html>
