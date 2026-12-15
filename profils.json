@@ -413,6 +413,67 @@
         "maj": "2026-12-15T16:54:59.463Z"
       },
       "maj": "2026-12-15T16:55:02.009Z"
+    },
+    {
+      "nom": "PIP2 PMU – Composition – Trigger SSBT Kopernic 5sec pdt 20sec",
+      "flux": "pip2",
+      "type": "Composition",
+      "libelle": "Trigger SSBT Kopernic 5sec pdt 20sec",
+      "config": {
+        "actif": true,
+        "mode": "composition",
+        "hauteur": 25,
+        "image": "",
+        "largeur": 35,
+        "horizontal": 50,
+        "messages": [
+          "Joyeux Noël",
+          "Vrolijk Kerstfeest",
+          "Merry Christmas"
+        ],
+        "animation": "alternance",
+        "duree": 5,
+        "vitesse": 20,
+        "taille": 32,
+        "couleurTexte": "#ffffff",
+        "couleurContour": "#000000",
+        "epaisseurContour": 0,
+        "fondTransparent": false,
+        "couleurFond": "#e0001b",
+        "opaciteFond": 85,
+        "imageAccolee": "",
+        "imageCote": "gauche",
+        "imageFond": "texte",
+        "ignorerZones": true,
+        "affichage": {
+          "mode": "repetition",
+          "duree": 20,
+          "intervalle": 5
+        },
+        "composition": {
+          "enchainement": "ensemble",
+          "elements": [
+            {
+              "type": "image",
+              "x": 51.8,
+              "y": 54.6,
+              "entree": "aucune",
+              "effet": "aucun",
+              "dureeAffichage": 5,
+              "toujours": false,
+              "images": [
+                "images/20261215-175512-ssbt.png"
+              ],
+              "largeur": 96.4,
+              "duree": 5,
+              "transition": "fondu"
+            }
+          ]
+        },
+        "son": null,
+        "maj": "2026-12-15T16:56:39.897Z"
+      },
+      "maj": "2026-12-15T16:56:42.719Z"
     }
   ]
 }
