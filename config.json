@@ -1,9 +1,9 @@
 {
   "actif": true,
-  "mode": "texte",
+  "mode": "image",
   "hauteur": 40,
-  "image": "",
-  "largeur": 35,
+  "image": "images/20261215-115507-affrontement-explosif-liege-anderlecht-1-.png",
+  "largeur": 96,
   "horizontal": 50,
   "messages": [
     "Joyeux Noël",
@@ -23,6 +23,6 @@
   "imageAccolee": "images/20261215-000022-portrait-caricatural-du-pere-noel-barbu.png",
   "imageCote": "gauche",
   "imageFond": "texte",
-  "ignorerZones": false,
-  "maj": "2026-12-15T10:48:54.209Z"
+  "ignorerZones": true,
+  "maj": "2026-12-15T10:55:18.778Z"
 }
