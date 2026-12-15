@@ -26,7 +26,7 @@
   "imageFond": "texte",
   "ignorerZones": true,
   "affichage": {
-    "mode": "unefois",
+    "mode": "permanent",
     "duree": 20,
     "intervalle": 8
   },
@@ -36,20 +36,20 @@
       {
         "type": "image",
         "x": 50.5,
-        "y": 77.8,
-        "entree": "bas",
-        "effet": "pulsation",
+        "y": 49.6,
+        "entree": "fondu",
+        "effet": "aucun",
         "dureeAffichage": 5,
         "toujours": false,
         "images": [
-          "images/20261215-174720-power-ramp.png"
+          "images/20261215-222905-lg-input.gif"
         ],
-        "largeur": 74.7,
+        "largeur": 82,
         "duree": 5,
         "transition": "fondu"
       }
     ]
   },
   "son": null,
-  "maj": "2026-12-15T20:55:05.106Z"
+  "maj": "2026-12-15T21:30:56.100Z"
 }
