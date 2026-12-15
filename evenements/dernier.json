@@ -1,6 +1,6 @@
 {
-  "declencheur": "marbles-powerramp",
-  "libelle": "Power ramp : bille blanche OK + bille blanche arrivée = bonus OK",
-  "id": "1797357781146-9hvp5",
-  "horodatage": "2026-12-15T18:03:01.146Z"
+  "declencheur": "kopernic-down",
+  "libelle": "Serveur Kopernic down (LPOS + SSBT)",
+  "id": "1797357811017-gzkop",
+  "horodatage": "2026-12-15T18:03:31.017Z"
 }
