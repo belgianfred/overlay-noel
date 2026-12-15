@@ -1,0 +1,119 @@
+/* Styles communs des pages overlay (overlay.html, overlay-pip1.html…) */
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+    background-color: rgba(0, 0, 0, 0) !important;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  #zone {
+    position: fixed;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    line-height: 1.2;
+    font-weight: bold;
+  }
+  #zone.cache { display: none; }
+
+  .img-seule { display: inline-block; height: auto; vertical-align: bottom; }
+
+  /* Groupe image + texte (fixe ou alternance) */
+  .groupe { display: inline-block; white-space: nowrap; border-radius: 0.3em; }
+  .groupe img { height: 1.6em; width: auto; vertical-align: middle; }
+  .groupe .txt {
+    display: inline-block;
+    vertical-align: middle;
+    padding: 0.3em 0.8em;
+    border-radius: 0.3em;
+    -webkit-transition: opacity 0.5s;
+    transition: opacity 0.5s;
+  }
+  .groupe.avec-fond { padding: 0 0.3em; }
+  .groupe.avec-fond .txt { padding: 0.3em 0.5em; }
+
+  /* Bandeau défilant */
+  .bandeau { position: relative; width: 100%; overflow: hidden; white-space: nowrap; padding: 0.25em 0; text-align: left; }
+  .bandeau .defile {
+    display: inline-block;
+    padding-left: 100%;
+    -webkit-animation-name: defile;
+    animation-name: defile;
+    -webkit-animation-timing-function: linear;
+    animation-timing-function: linear;
+    -webkit-animation-iteration-count: infinite;
+    animation-iteration-count: infinite;
+  }
+  .bandeau .segment { display: inline-block; vertical-align: middle; margin-right: 2.5em; }
+  .bandeau .segment img { height: 1.6em; width: auto; vertical-align: middle; }
+  .bandeau .segment .txt { display: inline-block; vertical-align: middle; padding: 0 0.4em; border-radius: 0.2em; }
+  @-webkit-keyframes defile {
+    from { -webkit-transform: translateX(0); }
+    to   { -webkit-transform: translateX(-100%); }
+  }
+  @keyframes defile {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-100%); }
+  }
+  /* ---- Composition animée ---- */
+  #compo { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #compo.cache { display: none; }
+  .el-pos {
+    position: absolute;
+    -webkit-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+    font-weight: bold; line-height: 1.2; text-align: center; white-space: nowrap;
+  }
+  .el-pos img, .el-pos video { display: block; width: 100%; height: auto; }
+  .el-texte { display: inline-block; padding: 0.3em 0.8em; border-radius: 0.3em; transition: opacity 0.5s; }
+
+  /* Diaporama */
+  .diapo { position: relative; width: 100%; overflow: hidden; }
+  .diapo .diapo-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; }
+  .trans-fondu .diapo-img { opacity: 0; transition: opacity 0.8s; }
+  .trans-fondu .actif { opacity: 1; }
+  .trans-glissement .diapo-img { transform: translateX(100%); transition: transform 0.8s ease-in-out; }
+  .trans-glissement .actif { transform: translateX(0); }
+  .trans-glissement .sortie { transform: translateX(-100%); }
+  .trans-zoom .diapo-img { opacity: 0; transform: scale(0.8); transition: opacity 0.8s, transform 0.8s; }
+  .trans-zoom .actif { opacity: 1; transform: scale(1); }
+  .trans-zoom .sortie { opacity: 0; transform: scale(1.15); }
+
+  /* Animations d'entrée (une fois) */
+  .entree-fondu   { animation: e-fondu 1s ease-out both; }
+  .entree-gauche  { animation: e-gauche 1s ease-out both; }
+  .entree-droite  { animation: e-droite 1s ease-out both; }
+  .entree-haut    { animation: e-haut 1s ease-out both; }
+  .entree-bas     { animation: e-bas 1s ease-out both; }
+  .entree-zoom    { animation: e-zoom 0.9s ease-out both; }
+  .entree-rebond  { animation: e-rebond 1.1s ease-out both; }
+  @keyframes e-fondu  { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes e-gauche { from { transform: translateX(-100vw); } to { transform: translateX(0); } }
+  @keyframes e-droite { from { transform: translateX(100vw); } to { transform: translateX(0); } }
+  @keyframes e-haut   { from { transform: translateY(-100vh); } to { transform: translateY(0); } }
+  @keyframes e-bas    { from { transform: translateY(100vh); } to { transform: translateY(0); } }
+  @keyframes e-zoom   { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+  @keyframes e-rebond { 0% { transform: scale(0); } 60% { transform: scale(1.15); } 80% { transform: scale(0.95); } 100% { transform: scale(1); } }
+
+  /* Effets continus */
+  .effet-pulsation   { animation: f-pulsation 1.6s ease-in-out infinite alternate; }
+  .effet-balancement { animation: f-balancement 2.4s ease-in-out infinite alternate; }
+  .effet-flottement  { animation: f-flottement 2.4s ease-in-out infinite alternate; }
+  .effet-clignotement { animation: f-clignotement 1.2s ease-in-out infinite alternate; }
+  @keyframes f-pulsation   { from { transform: scale(1); } to { transform: scale(1.07); } }
+  @keyframes f-balancement { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  @keyframes f-flottement  { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+  @keyframes f-clignotement { from { opacity: 1; } to { opacity: 0.35; } }
+
+  /* Aperçu : éléments déplaçables */
+  .modifiable { pointer-events: auto; cursor: move; }
+  .modifiable:hover { outline: 1px dashed rgba(255, 255, 255, 0.7); }
+  .choisi { outline: 2px dashed #ffd400 !important; outline-offset: 3px; }
+  .poignee {
+    position: absolute; right: -9px; bottom: -9px; width: 16px; height: 16px;
+    background: #ffd400; border: 2px solid #000; cursor: nwse-resize; display: none;
+  }
+  .choisi .poignee { display: block; }

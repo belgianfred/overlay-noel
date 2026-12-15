@@ -68,7 +68,7 @@
   .colonne { min-height: 0; overflow: auto; }
   .formulaire {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: 10px;
     align-content: start;
   }
@@ -95,6 +95,24 @@
   input[type=color] { width: 100%; height: 26px; padding: 1px; border: 1px solid var(--bord); border-radius: 4px; background: #fff; }
   input[type=file] { font-size: 11px; width: 100%; }
   .ligne { display: flex; gap: 8px; }
+  .ligne-titre { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 4px 0; }
+  .ligne-titre span { display: flex; gap: 4px; }
+  .liste-elements { border: 1px solid var(--bord); border-radius: 4px; max-height: 150px; overflow: auto; background: #fafbfc; }
+  .el-ligne { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-bottom: 1px solid #eceef1; cursor: pointer; }
+  .el-ligne:last-child { border-bottom: 0; }
+  .el-ligne:hover { background: #eef2fb; }
+  .el-ligne.choisi { background: #e3e9fb; box-shadow: inset 3px 0 0 var(--rouge); }
+  .el-ligne .num { font-weight: 700; color: var(--doux); width: 16px; }
+  .el-ligne .type { font-weight: 600; }
+  .el-ligne .resume { flex: 1; min-width: 0; color: var(--doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .el-ligne button { padding: 0 6px; font-size: 11px; }
+  .vide-liste { padding: 8px; color: var(--doux); font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .chip { background: #eef2fb; border: 1px solid #c9d3ee; border-radius: 10px; padding: 1px 6px; font-size: 11px; display: inline-flex; gap: 4px; align-items: center; max-width: 100%; }
+  .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+  .chip button { border: 0; background: none; padding: 0; cursor: pointer; color: #a11a1a; }
+  .adresse-overlay { font-size: 11px; color: var(--doux); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .adresse-overlay code { background: #f1f3f6; padding: 1px 4px; border-radius: 3px; color: var(--texte); }
   .ligne-fichier { display: flex; gap: 6px; align-items: center; margin-top: 3px; }
   .ligne-fichier input[type=file] { flex: 1 1 auto; min-width: 0; }
   button.petit { padding: 2px 8px; font-size: 11px; white-space: nowrap; flex: 0 0 auto; }
@@ -146,7 +164,7 @@
   .ecran {
     position: relative;
     width: 100%;
-    max-width: min(calc((100vh - 298px) * 16 / 9), 960px);
+    max-width: min(calc((100vh - 336px) * 16 / 9), 960px);
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border: 4px solid #111;
@@ -216,6 +234,7 @@
         <div>
           <label class="inline"><input type="radio" name="mode" value="texte" checked> Texte (retail)</label>
           <label class="inline"><input type="radio" name="mode" value="image"> Image seule (promo)</label>
+          <label class="inline"><input type="radio" name="mode" value="composition"> Composition animée</label>
         </div>
 
         <!-- Image seule -->
@@ -233,6 +252,42 @@
           <div class="aide">0 % = collée à gauche · 50 % = centrée · 100 % = collée à droite.</div>
           <div id="emplacementHauteurImage"></div>
           <div class="info"><b>Limites :</b> PNG (fond transparent conseillé), JPG ou GIF · 1 Mo max · 1920 × 1080 px max, 1920 × 400 px conseillé pour un bandeau.</div>
+        </div>
+
+        <!-- Composition animée -->
+        <div id="blocCompo">
+          <div class="ligne-titre"><b>Éléments</b>
+            <span>
+              <button type="button" class="petit" data-ajout="image">+ Image</button>
+              <button type="button" class="petit" data-ajout="texte">+ Texte</button>
+              <button type="button" class="petit" data-ajout="video">+ Vidéo</button>
+            </span>
+          </div>
+          <div id="listeElements" class="liste-elements"></div>
+          <div class="aide">Clique un élément pour le régler. Dans l'aperçu : glisse-le pour le déplacer, tire le carré jaune pour l'agrandir. Le dernier de la liste passe au premier plan.</div>
+
+          <div class="ligne-titre" style="margin-top:8px"><b>Son</b> <button type="button" class="petit" id="btnEcouter">▶ Écouter</button></div>
+          <select id="sonFichier"></select>
+          <div class="ligne-fichier">
+            <input type="file" id="fichierSon" accept="audio/mpeg,.mp3" title="Envoyer un son MP3">
+            <button type="button" class="petit" data-supprimer="sonFichier" title="Supprimer du dépôt le son choisi ci-dessus">Supprimer le son</button>
+          </div>
+          <div class="ligne">
+            <div>
+              <label for="sonMode">Lecture</label>
+              <select id="sonMode">
+                <option value="une-fois">Une fois, à l'affichage</option>
+                <option value="intervalle">À intervalle régulier</option>
+              </select>
+            </div>
+            <div id="blocIntervalle">
+              <label for="sonIntervalle">Toutes les <span class="valeur" id="vIntervalle"></span></label>
+              <input type="range" id="sonIntervalle" min="1" max="60" step="1" value="10">
+            </div>
+          </div>
+          <label for="sonVolume">Volume <span class="valeur" id="vVolume"></span></label>
+          <input type="range" id="sonVolume" min="0" max="100" step="5" value="80">
+          <div class="info"><b>Son :</b> MP3 uniquement · 1 Mo et 30 s maximum (refusé au-delà) · avertissement au-delà de 15 s · joué seulement sur les boîtiers du flux choisi, jamais dans l'aperçu.</div>
         </div>
 
         <!-- Texte -->
@@ -287,6 +342,7 @@
       <!-- ---------- Style et position ---------- -->
       <div class="carte">
         <h2>Style et position</h2>
+        <div id="blocElement" class="cache"></div>
         <div id="blocStyle">
           <label for="taille">Taille du texte <span class="valeur" id="vTaille"></span></label>
           <input type="range" id="taille" min="16" max="72" step="1" value="32">
@@ -377,9 +433,11 @@
       <div id="alerteZone"></div>
       <label class="inline contournement"><input type="checkbox" id="ignorerZones"> Ignorer les zones interdites (écran unique, sans incrustation)</label>
       <div class="compat"><span class="aide">Compatibilité :</span><span id="puces"></span></div>
+      <div class="adresse-overlay">Adresse de l'overlay pour ce flux (à mettre dans le manager) : <code id="adresseOverlay"></code> <button type="button" class="petit" id="btnCopierAdresse">Copier</button></div>
       <div class="actions">
         <button id="btnPublier" class="principal" disabled>Publier sur les écrans</button>
         <button id="btnMasquer" disabled>Masquer le message</button>
+        <button id="btnChargerPublie" disabled title="Recharger dans le formulaire le message actuellement publié pour ce flux">Charger le message publié</button>
       </div>
     </div>
   </section>
@@ -500,7 +558,18 @@
 
   const $ = (id) => document.getElementById(id);
   const MAX_OCTETS = 1024 * 1024;
-  const CHEMIN_CONFIG = 'config.json';
+  const DOSSIER_MEDIAS = 'medias';
+  // Un message par flux : config-pip1.json, config-pip2.json…
+  function cheminConfig(cle) { return `config-${cle || $('flux').value}.json`; }
+  // Limites des fichiers envoyés
+  const LIMITES = {
+    image: { octets: 1024 * 1024, texte: '1 Mo' },
+    son:   { octets: 1024 * 1024, texte: '1 Mo', duree: 30, alerte: 15 },
+    video: { octets: 5 * 1024 * 1024, texte: '5 Mo', duree: 30, alerte: 20 },
+  };
+  const estImage = (c) => /\.(png|jpe?g|gif)$/i.test(c);
+  const estSon = (c) => /\.mp3$/i.test(c);
+  const estVideo = (c) => /\.mp4$/i.test(c);
   const DOSSIER_IMAGES = 'images';
   const TOLERANCE = 0.3; // % de chevauchement toléré
 
@@ -523,6 +592,7 @@
     const actif = $('actif').checked;
     $('btnPublier').disabled = !etat.connecte || (actif && etat.conflitFluxActuel && !$('ignorerZones').checked);
     $('btnMasquer').disabled = !etat.connecte;
+    $('btnChargerPublie').disabled = !etat.connecte;
     $('btnEnregistrerProfil').disabled = !etat.connecte;
     document.querySelectorAll('[data-supprimer]').forEach((b) => {
       const chemin = $(b.dataset.supprimer).value;
@@ -577,7 +647,7 @@
       jeton: $('jeton').value.trim(),
     };
   }
-  async function gh(chemin, methode = 'GET', corps = null) {
+  async function gh(chemin, methode = 'GET', corps = null, accept = 'application/vnd.github+json') {
     const p = params();
     let url = `https://api.github.com/repos/${encodeURIComponent(p.proprio)}/${encodeURIComponent(p.depot)}/contents/${chemin.split('/').map(encodeURIComponent).join('/')}`;
     if (methode === 'GET') url += `?ref=${encodeURIComponent(p.branche)}`;
@@ -586,14 +656,14 @@
       cache: 'no-store', // toujours relire la version actuelle, jamais une copie en cache
       headers: {
         'Authorization': `Bearer ${p.jeton}`,
-        'Accept': 'application/vnd.github+json',
+        'Accept': accept,
         'Content-Type': 'application/json',
       },
       body: corps ? JSON.stringify(corps) : undefined,
     });
   }
   async function shaDe(chemin) {
-    const r = await gh(chemin);
+    const r = await gh(chemin, 'GET', null, 'application/vnd.github.object+json');
     if (r.status === 404) return null;
     if (!r.ok) throw new Error(`lecture de ${chemin} impossible (code ${r.status})`);
     return (await r.json()).sha;
@@ -627,16 +697,16 @@
     if (!p.jeton) { statut('ko', 'Saisis d\'abord ton jeton GitHub (en bas à gauche).'); $('blocConnexion').open = true; return; }
     statut('attente', 'Connexion à GitHub…');
     try {
-      const r = await gh(CHEMIN_CONFIG);
+      const r = await gh(cheminConfig());
       if (r.status === 401) throw new Error('jeton refusé par GitHub (invalide ou expiré)');
       if (r.status === 404) {
-        statut('ok', 'Connecté. config.json sera créé à la première publication.');
+        statut('ok', `Connecté. Aucun message publié pour l'instant sur ${FLUX[$('flux').value].nom}.`);
       } else if (!r.ok) {
         throw new Error(`code ${r.status}`);
       } else {
         const data = await r.json();
         remplirFormulaire(JSON.parse(texteDepuisB64(data.content)));
-        statut('ok', 'Connecté. Message actuellement publié chargé dans le formulaire.');
+        statut('ok', `Connecté. Message publié sur ${FLUX[$('flux').value].nom} chargé dans le formulaire.`);
       }
       ecrireJeton(p.jeton, $('memoriser').checked);
       etat.connecte = true;
@@ -654,18 +724,37 @@
   }
 
   async function chargerImagesDepot() {
-    const r = await gh(DOSSIER_IMAGES);
-    if (r.status === 404) { etat.imagesDepot = []; majListesImages(); return; }
-    if (!r.ok) return;
-    const liste = await r.json();
-    etat.imagesDepot = liste
-      .filter((f) => f.type === 'file' && /\.(png|jpe?g|gif)$/i.test(f.name))
-      .map((f) => f.path);
+    const lister = async (dossier) => {
+      const r = await gh(dossier);
+      if (!r.ok) return [];
+      const liste = await r.json();
+      return Array.isArray(liste) ? liste.filter((f) => f.type === 'file').map((f) => f.path) : [];
+    };
+    const tous = [...await lister(DOSSIER_IMAGES), ...await lister(DOSSIER_MEDIAS)];
+    etat.imagesDepot = tous.filter((c) => estImage(c) || estSon(c) || estVideo(c));
     majListesImages();
   }
 
   // ---------- Images ----------
+  function fichiersDisponibles(filtre) {
+    return [...new Set([...etat.imagesDepot, ...Object.keys(etat.imagesEnAttente)])].filter(filtre);
+  }
+  function libelleFichier(chemin) {
+    return chemin.replace(/^(images|medias)\//, '') + (etat.imagesEnAttente[chemin] ? ' (pas encore envoyé)' : '');
+  }
+  function optionsFichiers(filtre, valeur, texteAucun = '— Aucune —') {
+    const chemins = fichiersDisponibles(filtre);
+    if (valeur && !chemins.includes(valeur)) chemins.push(valeur);
+    return `<option value="">${texteAucun}</option>` + chemins.map((c) =>
+      `<option value="${echapper(c)}"${c === valeur ? ' selected' : ''}>${echapper(libelleFichier(c))}</option>`).join('');
+  }
   function majListesImages() {
+    const son = $('sonFichier');
+    const valeurSon = son.dataset.voulu !== undefined ? son.dataset.voulu : son.value;
+    son.innerHTML = optionsFichiers(estSon, valeurSon, '— Aucun son —');
+    son.value = valeurSon || '';
+    delete son.dataset.voulu;
+    if (modeChoisi() === 'composition') renderPanneau();
     ['imageSeule', 'imageAccolee'].forEach((id) => {
       const select = $(id);
       const valeur = select.dataset.voulu !== undefined ? select.dataset.voulu : select.value;
@@ -674,7 +763,7 @@
       aucune.value = '';
       aucune.textContent = '— Aucune —';
       select.appendChild(aucune);
-      const chemins = [...new Set([...etat.imagesDepot, ...Object.keys(etat.imagesEnAttente)])];
+      const chemins = fichiersDisponibles(estImage);
       if (valeur && !chemins.includes(valeur)) chemins.push(valeur);
       chemins.forEach((chemin) => {
         const o = document.createElement('option');
@@ -696,34 +785,65 @@
     const z = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
   }
-  function choisirFichier(input, selectId, limites) {
+  // Vérifie un fichier choisi sur le PC, puis le garde en attente d'envoi.
+  // genre = 'image' | 'son' | 'video' ; quandPret(chemin) est appelé si le fichier est accepté.
+  function choisirMedia(input, genre, quandPret, dimensionsConseillees) {
     const f = input.files[0];
     input.value = '';
     if (!f) return;
-    if (!/^image\/(png|jpeg|gif)$/.test(f.type)) { statut('ko', `Format refusé (${f.type || 'inconnu'}) : PNG, JPG ou GIF uniquement.`); return; }
-    if (f.size > MAX_OCTETS) { statut('ko', `Image refusée : ${(f.size / 1024 / 1024).toFixed(2)} Mo, maximum 1 Mo.`); return; }
+    const lim = LIMITES[genre];
+    const formats = {
+      image: [/^image\/(png|jpeg|gif)$/, 'PNG, JPG ou GIF'],
+      son:   [/^audio\/(mpeg|mp3)$/, 'MP3'],
+      video: [/^video\/mp4$/, 'MP4'],
+    }[genre];
+    const formatOk = formats[0].test(f.type) || (genre === 'son' && /\.mp3$/i.test(f.name)) || (genre === 'video' && /\.mp4$/i.test(f.name));
+    if (!formatOk) { statut('ko', `Format refusé (${f.type || 'inconnu'}) : ${formats[1]} uniquement.`); return; }
+    if (f.size > lim.octets) { statut('ko', `Fichier refusé : ${(f.size / 1024 / 1024).toFixed(2)} Mo, maximum ${lim.texte}.`); return; }
+
     const lecteur = new FileReader();
     lecteur.onload = () => {
       const dataURL = lecteur.result;
-      const img = new Image();
-      img.onload = () => {
-        const chemin = `${DOSSIER_IMAGES}/${horodatage()}-${nomPropre(f.name)}`;
+      const accepter = (details, avertissement) => {
+        const dossier = genre === 'image' ? DOSSIER_IMAGES : DOSSIER_MEDIAS;
+        let nom = nomPropre(f.name);
+        if (genre === 'son' && !/\.mp3$/.test(nom)) nom += '.mp3';
+        if (genre === 'video' && !/\.mp4$/.test(nom)) nom += '.mp4';
+        const chemin = `${dossier}/${horodatage()}-${nom}`;
         etat.imagesEnAttente[chemin] = { dataURL, base64: dataURL.split(',')[1] };
         majListesImages();
-        $(selectId).value = chemin;
-        let texte = `Image prête (${img.width} × ${img.height} px, ${Math.round(f.size / 1024)} Ko), envoyée à la publication.`;
-        let type = 'ok';
-        if (img.width > limites.l || img.height > limites.h) {
-          texte += ` Attention : dépasse le maximum conseillé (${limites.l} × ${limites.h} px).`;
-          type = 'attente';
-        }
-        statut(type, texte);
+        quandPret(chemin);
+        statut(avertissement ? 'attente' : 'ok',
+          `Fichier prêt (${details}, ${Math.round(f.size / 1024)} Ko), envoyé à la publication ou à l'enregistrement du profil.` + (avertissement ? ' ' + avertissement : ''));
         apercu();
       };
-      img.onerror = () => statut('ko', 'Ce fichier ne peut pas être lu comme une image.');
-      img.src = dataURL;
+      if (genre === 'image') {
+        const img = new Image();
+        img.onload = () => {
+          const l = dimensionsConseillees || { l: 1920, h: 1080 };
+          const trop = img.width > l.l || img.height > l.h;
+          accepter(`${img.width} × ${img.height} px`, trop ? `Attention : dépasse le maximum conseillé (${l.l} × ${l.h} px).` : '');
+        };
+        img.onerror = () => statut('ko', 'Ce fichier ne peut pas être lu comme une image.');
+        img.src = dataURL;
+      } else {
+        const media = document.createElement(genre === 'son' ? 'audio' : 'video');
+        media.preload = 'metadata';
+        media.onloadedmetadata = () => {
+          const d = media.duration;
+          if (!isFinite(d)) { statut('ko', 'Durée illisible : ce fichier ne peut pas être utilisé.'); return; }
+          if (d > lim.duree) { statut('ko', `Fichier refusé : ${Math.round(d)} s, maximum ${lim.duree} s.`); return; }
+          const details = genre === 'video' ? `${media.videoWidth} × ${media.videoHeight} px, ${Math.round(d)} s` : `${Math.round(d)} s`;
+          accepter(details, d > lim.alerte ? `Attention : ${Math.round(d)} s, c'est long pour une agence (au-delà de ${lim.alerte} s conseillés).` : '');
+        };
+        media.onerror = () => statut('ko', 'Ce fichier ne peut pas être lu (format non pris en charge ?).');
+        media.src = dataURL;
+      }
     };
     lecteur.readAsDataURL(f);
+  }
+  function choisirFichier(input, selectId, limites) {
+    choisirMedia(input, 'image', (chemin) => { $(selectId).value = chemin; }, limites);
   }
 
   // ---------- Formulaire <-> configuration ----------
@@ -752,6 +872,13 @@
       imageCote: $('imageCote').value,
       imageFond: $('imageFond').value,
       ignorerZones: $('ignorerZones').checked,
+      composition: { elements: JSON.parse(JSON.stringify(etat.compo.elements)) },
+      son: modeChoisi() === 'composition' && $('sonFichier').value ? {
+        fichier: $('sonFichier').value,
+        mode: $('sonMode').value,
+        intervalle: Number($('sonIntervalle').value),
+        volume: Number($('sonVolume').value),
+      } : null,
       maj: new Date().toISOString(),
     };
   }
@@ -759,7 +886,15 @@
   function remplirFormulaire(c) {
     const valeur = (id, v) => { if (v !== undefined && v !== null && v !== '') $(id).value = v; };
     $('actif').checked = !!c.actif;
-    document.querySelector(`input[name=mode][value=${c.mode === 'image' ? 'image' : 'texte'}]`).checked = true;
+    const mode = ['image', 'composition'].includes(c.mode) ? c.mode : 'texte';
+    document.querySelector(`input[name=mode][value=${mode}]`).checked = true;
+    etat.compo.elements = (c.composition && Array.isArray(c.composition.elements)) ? JSON.parse(JSON.stringify(c.composition.elements)) : [];
+    etat.selection = etat.compo.elements.length ? 0 : -1;
+    const son = c.son || {};
+    $('sonFichier').dataset.voulu = son.fichier || '';
+    $('sonMode').value = son.mode === 'intervalle' ? 'intervalle' : 'une-fois';
+    if (son.intervalle) $('sonIntervalle').value = son.intervalle;
+    if (son.volume !== undefined) $('sonVolume').value = son.volume;
     // Ancien format (position + marge) converti en position verticale
     let h = c.hauteur;
     if (h === undefined && c.marge !== undefined) h = c.position === 'haut' ? 100 - c.marge : c.marge;
@@ -783,14 +918,25 @@
     $('imageSeule').dataset.voulu = c.image || '';
     $('imageAccolee').dataset.voulu = c.imageAccolee || '';
     majListesImages();
+    renderListe();
+    renderPanneau();
     majAffichage();
   }
 
   function majAffichage() {
     const mode = modeChoisi();
+    const compo = mode === 'composition';
     $('blocImage').classList.toggle('cache', mode !== 'image');
     $('blocTexte').classList.toggle('cache', mode !== 'texte');
+    $('blocCompo').classList.toggle('cache', !compo);
+    $('blocStyle').classList.toggle('cache', compo);
+    $('blocElement').classList.toggle('cache', !compo);
+    $('blocHauteur').classList.toggle('cache', compo);
     $('blocStyle').classList.toggle('grise', mode !== 'texte');
+    $('blocIntervalle').classList.toggle('grise', $('sonMode').value !== 'intervalle');
+    $('vIntervalle').textContent = `(${$('sonIntervalle').value} min)`;
+    $('vVolume').textContent = `(${$('sonVolume').value} %)`;
+    $('btnEcouter').disabled = !$('sonFichier').value;
     // En mode image seule, la position verticale passe sous la position horizontale
     const cible = $(mode === 'image' ? 'emplacementHauteurImage' : 'emplacementHauteurStyle');
     if ($('blocHauteur').parentNode !== cible) cible.appendChild($('blocHauteur'));
@@ -847,14 +993,14 @@
   }
   function verifierZones() {
     const actif = $('actif').checked;
-    const r = etat.rect;
+    const rects = etat.rects || [];
     const cle = $('flux').value;
     const puces = $('puces');
     puces.innerHTML = '';
     let conflitsActuels = [];
 
     Object.entries(FLUX).forEach(([k, f]) => {
-      const conflits = (actif && r) ? f.zones.filter((z) => chevauche(r, z)) : [];
+      const conflits = actif ? f.zones.filter((z) => rects.some((r) => chevauche(r, z))) : [];
       const p = document.createElement('span');
       p.className = 'puce ' + (conflits.length ? 'ko' : 'ok');
       p.textContent = (conflits.length ? '✗ ' : '✓ ') + f.nom;
@@ -886,6 +1032,217 @@
     majBoutons();
   }
 
+  // =====================================================================
+  // Composition animée : liste des éléments et réglages de l'élément choisi
+  // =====================================================================
+  etat.compo = { elements: [] };
+  etat.selection = -1;
+
+  const TYPES_ELEMENT = { image: 'Image', texte: 'Texte', video: 'Vidéo' };
+  const ENTREES = [['aucune', 'Aucune'], ['fondu', 'Fondu'], ['gauche', 'Glisse depuis la gauche'], ['droite', 'Glisse depuis la droite'],
+                   ['haut', 'Tombe du haut'], ['bas', 'Monte du bas'], ['zoom', 'Zoom'], ['rebond', 'Rebond']];
+  const EFFETS = [['aucun', 'Aucun'], ['pulsation', 'Pulsation'], ['balancement', 'Balancement'], ['flottement', 'Flottement'], ['clignotement', 'Clignotement']];
+  const TRANSITIONS = [['fondu', 'Fondu'], ['glissement', 'Glissement'], ['zoom', 'Zoom']];
+
+  function nouvelElement(type) {
+    const commun = { type, x: 50, y: 50, entree: 'fondu', effet: 'aucun' };
+    if (type === 'image') return { ...commun, images: [], largeur: 30, duree: 5, transition: 'fondu' };
+    if (type === 'video') return { ...commun, video: '', largeur: 35, sonVideo: false };
+    return { ...commun, entree: 'zoom', lignes: ['Votre texte'], duree: 5, taille: 40, couleurTexte: '#ffffff',
+             couleurContour: '#000000', epaisseurContour: 2, fondTransparent: true, couleurFond: '#e0001b', opaciteFond: 85 };
+  }
+
+  function resumeElement(e) {
+    if (e.type === 'image') {
+      const n = (e.images || []).length;
+      return n === 0 ? 'aucune image' : n === 1 ? libelleFichier(e.images[0]) : `${n} images · diaporama`;
+    }
+    if (e.type === 'video') return e.video ? libelleFichier(e.video) + (e.sonVideo ? ' · avec son' : '') : 'aucune vidéo';
+    return (e.lignes || []).filter(Boolean).join(' / ') || 'texte vide';
+  }
+
+  function renderListe() {
+    const liste = $('listeElements');
+    const els = etat.compo.elements;
+    if (!els.length) { liste.innerHTML = '<div class="vide-liste">Aucun élément. Ajoute une image, un texte ou une vidéo.</div>'; return; }
+    liste.innerHTML = els.map((e, i) => `
+      <div class="el-ligne${i === etat.selection ? ' choisi' : ''}" data-i="${i}">
+        <span class="num">${i + 1}</span>
+        <span class="type">${TYPES_ELEMENT[e.type]}</span>
+        <span class="resume">${echapper(resumeElement(e))}</span>
+        <button type="button" data-action="haut" title="Vers l'arrière-plan"${i === 0 ? ' disabled' : ''}>▲</button>
+        <button type="button" data-action="bas" title="Vers le premier plan"${i === els.length - 1 ? ' disabled' : ''}>▼</button>
+        <button type="button" data-action="suppr" title="Retirer cet élément">✕</button>
+      </div>`).join('');
+  }
+  $('listeElements').addEventListener('click', (ev) => {
+    const ligne = ev.target.closest('.el-ligne');
+    if (!ligne) return;
+    const i = Number(ligne.dataset.i);
+    const els = etat.compo.elements;
+    const action = ev.target.dataset.action;
+    if (action === 'haut' && i > 0) { [els[i - 1], els[i]] = [els[i], els[i - 1]]; etat.selection = i - 1; }
+    else if (action === 'bas' && i < els.length - 1) { [els[i + 1], els[i]] = [els[i], els[i + 1]]; etat.selection = i + 1; }
+    else if (action === 'suppr') { els.splice(i, 1); etat.selection = Math.min(i, els.length - 1); }
+    else { etat.selection = i; }
+    renderListe();
+    renderPanneau();
+    apercu();
+  });
+  document.querySelectorAll('[data-ajout]').forEach((b) => b.addEventListener('click', () => {
+    etat.compo.elements.push(nouvelElement(b.dataset.ajout));
+    etat.selection = etat.compo.elements.length - 1;
+    renderListe();
+    renderPanneau();
+    apercu();
+  }));
+
+  // ---- Panneau de réglages de l'élément choisi ----
+  const curseur = (champ, libelle, min, max, pas, unite) =>
+    `<label>${libelle} <span class="valeur" data-valeur="${champ}" data-unite="${unite}"></span></label>
+     <input type="range" data-champ="${champ}" min="${min}" max="${max}" step="${pas}">`;
+  const liste = (champ, libelle, options) =>
+    `<div><label>${libelle}</label><select data-champ="${champ}">${options.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>`;
+
+  function renderPanneau() {
+    const p = $('blocElement');
+    const e = etat.compo.elements[etat.selection];
+    if (!e) {
+      p.innerHTML = '<h2>Élément</h2><div class="vide-liste">Aucun élément choisi. Ajoute un élément ou clique sur un élément de la liste ou de l\'aperçu.</div>';
+      return;
+    }
+    let h = `<h2>${TYPES_ELEMENT[e.type]} n° ${etat.selection + 1}</h2>`;
+    if (e.type === 'image') {
+      h += `<label>Image(s) – plusieurs images = diaporama</label>
+        <div class="chips">${(e.images || []).map((c, k) => `<span class="chip"><span title="${echapper(c)}">${echapper(libelleFichier(c))}</span><button type="button" data-retirer-image="${k}" title="Retirer du diaporama">✕</button></span>`).join('') || '<span class="aide">Aucune image</span>'}</div>
+        <div class="ligne-fichier"><select id="compoImageChoix">${optionsFichiers(estImage, '', '— Images du dépôt —')}</select>
+          <button type="button" class="petit" id="btnAjouterImage" title="Ajouter l'image choisie à cet élément">Ajouter</button>
+          <button type="button" class="petit" data-supprimer="compoImageChoix" title="Supprimer du dépôt l'image choisie dans cette liste">Supprimer</button></div>
+        <input type="file" id="compoImageFichier" accept="image/png,image/jpeg,image/gif" title="Envoyer une nouvelle image" style="margin-top:3px">
+        ${(e.images || []).length > 1 ? `<div class="ligne"><div>${curseur('duree', 'Par image', 2, 30, 1, 's')}</div>${liste('transition', 'Transition', TRANSITIONS)}</div>` : ''}
+        ${curseur('largeur', 'Largeur', 3, 100, 1, '%')}
+        <div class="info"><b>Images :</b> PNG (fond transparent conseillé), JPG ou GIF · 1 Mo max par image.</div>`;
+    } else if (e.type === 'video') {
+      h += `<label>Vidéo</label>
+        <div class="ligne-fichier"><select data-champ="video" id="compoVideoChoix">${optionsFichiers(estVideo, e.video, '— Aucune vidéo —')}</select>
+          <button type="button" class="petit" data-supprimer="compoVideoChoix" title="Supprimer du dépôt la vidéo choisie">Supprimer</button></div>
+        <input type="file" id="compoVideoFichier" accept="video/mp4,.mp4" title="Envoyer une vidéo MP4" style="margin-top:3px">
+        ${curseur('largeur', 'Largeur', 3, 100, 1, '%')}
+        <label class="inline"><input type="checkbox" data-champ="sonVideo"> Son de la vidéo (coupé dans l'aperçu)</label>
+        <div class="info"><b>Vidéo :</b> MP4 uniquement · 5 Mo et 30 s maximum (refusé au-delà) · avertissement au-delà de 20 s · tourne en boucle.</div>`;
+    } else {
+      h += `<label>Texte(s) – une ligne par langue (alternance)</label>
+        <textarea data-champ="lignes" style="height:52px"></textarea>
+        ${(e.lignes || []).filter(Boolean).length > 1 ? curseur('duree', 'Par ligne', 2, 20, 1, 's') : ''}
+        ${curseur('taille', 'Taille', 10, 160, 1, 'px')}
+        <div class="ligne"><div><label>Police</label><input type="color" data-champ="couleurTexte"></div>
+          <div><label>Contour</label><input type="color" data-champ="couleurContour"></div></div>
+        ${curseur('epaisseurContour', 'Épaisseur du contour', 0, 6, 0.5, 'px')}
+        <label class="inline"><input type="checkbox" data-champ="fondTransparent"> Fond transparent</label>
+        <div class="ligne${e.fondTransparent ? ' grise' : ''}"><div><label>Fond</label><input type="color" data-champ="couleurFond"></div>
+          <div>${curseur('opaciteFond', 'Opacité', 0, 100, 5, '%')}</div></div>`;
+    }
+    h += `<div class="ligne"><div>${curseur('x', 'Horizontal', 0, 100, 0.5, '%')}</div><div>${curseur('y', 'Vertical', 0, 100, 0.5, '%')}</div></div>
+      <div class="aide">Position du centre de l'élément · ou glisse-le dans l'aperçu.</div>
+      <div class="ligne">${liste('entree', 'Animation d\'entrée', ENTREES)}${liste('effet', 'Effet continu', EFFETS)}</div>`;
+    p.innerHTML = h;
+    majChampsPanneau();
+  }
+
+  // Remplit les champs du panneau à partir de l'élément (aussi après un déplacement à la souris)
+  function majChampsPanneau() {
+    const e = etat.compo.elements[etat.selection];
+    if (!e) return;
+    $('blocElement').querySelectorAll('[data-champ]').forEach((c) => {
+      const v = e[c.dataset.champ];
+      if (c.type === 'checkbox') c.checked = !!v;
+      else if (c.tagName === 'TEXTAREA') { if (document.activeElement !== c) c.value = (v || []).join('\n'); }
+      else if (v !== undefined && v !== null) c.value = v;
+    });
+    $('blocElement').querySelectorAll('[data-valeur]').forEach((s) => {
+      const v = e[s.dataset.valeur];
+      s.textContent = v === undefined ? '' : `(${v} ${s.dataset.unite})`;
+    });
+  }
+
+  $('blocElement').addEventListener('input', (ev) => {
+    const c = ev.target;
+    const e = etat.compo.elements[etat.selection];
+    if (!e || !c.dataset.champ) return;
+    const champ = c.dataset.champ;
+    if (c.type === 'checkbox') e[champ] = c.checked;
+    else if (c.type === 'range') e[champ] = Number(c.value);
+    else if (champ === 'lignes') e[champ] = c.value.split('\n').map((l) => l.trim()).filter(Boolean);
+    else e[champ] = c.value;
+    majChampsPanneau();
+    renderListe();
+    // certains choix changent le contenu du panneau (diaporama, fond, alternance)
+    if (['fondTransparent', 'video'].includes(champ)) renderPanneau();
+    if (champ === 'lignes') {
+      const plusieurs = e.lignes.length > 1;
+      if (plusieurs !== !!$('blocElement').querySelector('[data-champ="duree"]')) renderPanneau();
+    }
+    apercu();
+  });
+  $('blocElement').addEventListener('change', (ev) => {
+    const c = ev.target;
+    const e = etat.compo.elements[etat.selection];
+    if (!e) return;
+    if (c.id === 'compoImageChoix') {
+      majBoutons();
+    } else if (c.id === 'compoImageFichier') {
+      choisirMedia(c, 'image', (chemin) => { e.images = [...(e.images || []), chemin]; renderPanneau(); renderListe(); });
+    } else if (c.id === 'compoVideoFichier') {
+      choisirMedia(c, 'video', (chemin) => { e.video = chemin; renderPanneau(); renderListe(); });
+    } else if (c.tagName === 'SELECT' && c.dataset.champ) {
+      e[c.dataset.champ] = c.value;
+      renderListe(); majBoutons(); apercu();
+    }
+  });
+  $('blocElement').addEventListener('click', (ev) => {
+    const k = ev.target.dataset.retirerImage;
+    const e = etat.compo.elements[etat.selection];
+    if (k !== undefined && e) {
+      e.images.splice(Number(k), 1);
+      renderPanneau(); renderListe(); apercu();
+    }
+    if (ev.target.id === 'btnAjouterImage' && e && $('compoImageChoix').value) {
+      e.images = [...(e.images || []), $('compoImageChoix').value];
+      renderPanneau(); renderListe(); apercu();
+    }
+    const sup = ev.target.dataset.supprimer;
+    if (sup) supprimerImage(sup);
+  });
+
+  // ---- Son ----
+  $('fichierSon').addEventListener('change', (ev) => choisirMedia(ev.target, 'son', (chemin) => { $('sonFichier').value = chemin; majAffichage(); }));
+  let ecoute = null;
+  $('btnEcouter').addEventListener('click', () => {
+    const chemin = $('sonFichier').value;
+    if (!chemin) return;
+    if (ecoute && !ecoute.paused) { ecoute.pause(); $('btnEcouter').textContent = '▶ Écouter'; return; }
+    ecoute = new Audio(etat.imagesEnAttente[chemin] ? etat.imagesEnAttente[chemin].dataURL : chemin);
+    ecoute.volume = Number($('sonVolume').value) / 100;
+    ecoute.onended = () => { $('btnEcouter').textContent = '▶ Écouter'; };
+    ecoute.play().then(() => { $('btnEcouter').textContent = '■ Arrêter'; })
+      .catch(() => statut('ko', 'Lecture du son impossible (fichier pas encore en ligne ? attends une minute).'));
+  });
+
+  // Tous les fichiers (images, son, vidéo) utilisés par un message
+  function cheminsUtilises(c) {
+    if (!c) return [];
+    const l = [];
+    if (c.mode === 'image') l.push(c.image);
+    else if (c.mode === 'composition') {
+      ((c.composition && c.composition.elements) || []).forEach((e) => {
+        if (e.type === 'image') l.push(...(e.images || []));
+        if (e.type === 'video') l.push(e.video);
+      });
+      if (c.son) l.push(c.son.fichier);
+    } else l.push(c.imageAccolee);
+    return l.filter(Boolean);
+  }
+
   // ---------- Aperçu ----------
   function apercu() {
     majAffichage();
@@ -893,7 +1250,7 @@
     Object.entries(etat.imagesEnAttente).forEach(([chemin, i]) => { images[chemin] = i.dataURL; });
     const cadre = $('apercu');
     if (cadre.contentWindow) {
-      cadre.contentWindow.postMessage({ type: 'apercu', config: configDepuisFormulaire(), images }, '*');
+      cadre.contentWindow.postMessage({ type: 'apercu', config: configDepuisFormulaire(), images, selection: etat.selection }, '*');
     }
   }
   function ajusterApercu() {
@@ -902,7 +1259,15 @@
   window.addEventListener('message', (e) => {
     if (!e.data) return;
     if (e.data.type === 'pret') apercu();
-    if (e.data.type === 'mesure') { etat.rect = e.data.rect; verifierZones(); }
+    if (e.data.type === 'mesure') { etat.rects = e.data.rects || (e.data.rect ? [e.data.rect] : []); verifierZones(); }
+    // Composition : sélection, déplacement et redimensionnement faits à la souris dans l'aperçu
+    if (e.data.type === 'selection') { etat.selection = e.data.index; renderListe(); renderPanneau(); }
+    if (e.data.type === 'deplacement' || e.data.type === 'redimension') {
+      const el = etat.compo.elements[e.data.index];
+      if (!el) return;
+      ['x', 'y', 'largeur', 'taille'].forEach((k) => { if (e.data[k] !== undefined) el[k] = e.data[k]; });
+      majChampsPanneau();
+    }
   });
   new ResizeObserver(ajusterApercu).observe($('ecran'));
 
@@ -920,47 +1285,61 @@
     }
     delete etat.shas[chemin];
   }
-  async function supprimerImage(selectId) {
-    const chemin = $(selectId).value;
-    if (!chemin) return;
-    const nomCourt = chemin.replace(DOSSIER_IMAGES + '/', '');
+  // Retire un fichier supprimé de tout ce qui est en cours d'édition
+  function retirerReferences(chemin) {
+    ['imageSeule', 'imageAccolee', 'sonFichier'].forEach((id) => { if ($(id).value === chemin) $(id).value = ''; });
+    etat.compo.elements.forEach((e) => {
+      if (e.images) e.images = e.images.filter((c) => c !== chemin);
+      if (e.video === chemin) e.video = '';
+    });
+  }
+  function nomFichier(chemin) {
+    return estSon(chemin) ? 'ce son' : estVideo(chemin) ? 'cette vidéo' : 'cette image';
+  }
 
-    // Image pas encore envoyée : on la retire simplement de la liste
+  async function supprimerImage(selectId) {
+    const chemin = $(selectId) && $(selectId).value;
+    if (!chemin) return;
+    const nomCourt = chemin.replace(/^(images|medias)\//, '');
+    const quoi = nomFichier(chemin);
+
+    // Fichier pas encore envoyé : on le retire simplement des listes
     if (etat.imagesEnAttente[chemin]) {
       delete etat.imagesEnAttente[chemin];
-      ['imageSeule', 'imageAccolee'].forEach((id) => { if ($(id).value === chemin) $(id).value = ''; });
-      majListesImages();
-      apercu();
-      statut('ok', `Image « ${nomCourt} » retirée (elle n'avait pas encore été envoyée).`);
+      retirerReferences(chemin);
+      majListesImages(); renderListe(); renderPanneau(); apercu();
+      statut('ok', `« ${nomCourt} » retiré (il n'avait pas encore été envoyé).`);
       return;
     }
     try {
-      statut('attente', 'Vérification de l\'utilisation de l\'image…');
+      statut('attente', 'Vérification de l\'utilisation du fichier…');
 
-      // 1. Utilisée par le message actuellement affiché sur les écrans ? -> suppression refusée, avec explication
-      const r = await gh(CHEMIN_CONFIG);
-      if (r.ok) {
+      // 1. Utilisé par un message affiché sur les écrans (n'importe quel flux) ? -> refus, avec explication
+      const fichiersConfig = [...Object.keys(FLUX).map((k) => [cheminConfig(k), FLUX[k].nom]), ['config.json', 'ancien overlay sans flux']];
+      const affiches = [];
+      for (const [fichier, nom] of fichiersConfig) {
+        const r = await gh(fichier);
+        if (!r.ok) continue;
         const publie = JSON.parse(texteDepuisB64((await r.json()).content));
-        const utilisee = publie.actif && ((publie.mode === 'image' && publie.image === chemin) ||
-                                          (publie.mode !== 'image' && publie.imageAccolee === chemin));
-        if (utilisee) {
-          alert('Attention, cette image est utilisée par le message actuellement affiché sur les écrans.\n\n'
-            + 'Si elle est supprimée, une erreur apparaîtra sur les écrans.\n\n'
-            + 'Veuillez d\'abord publier un autre message ou masquer celui-ci, et ensuite supprimer l\'image.');
-          statut('attente', `Suppression annulée : « ${nomCourt} » est affichée sur les écrans.`);
-          return;
-        }
+        if (publie.actif && cheminsUtilises(publie).includes(chemin)) affiches.push(nom);
+      }
+      if (affiches.length) {
+        alert(`Attention, ${quoi} est utilisé${quoi === 'ce son' ? '' : 'e'} par le message actuellement affiché sur les écrans :\n- ${affiches.join('\n- ')}\n\n`
+          + 'Si le fichier est supprimé, une erreur apparaîtra sur les écrans.\n\n'
+          + 'Veuillez d\'abord publier un autre message ou masquer celui-ci, et ensuite supprimer le fichier.');
+        statut('attente', `Suppression annulée : « ${nomCourt} » est affiché sur les écrans.`);
+        return;
       }
 
-      // 2. Utilisée par un ou plusieurs profils ? -> proposer de supprimer l'image ET ces profils
+      // 2. Utilisé par un ou plusieurs profils ? -> proposer de supprimer le fichier ET ces profils
       const { profils } = await lireProfils();
       etat.profils = profils;
-      const concernes = profils.filter((p) => p.config && (p.config.image === chemin || p.config.imageAccolee === chemin));
+      const concernes = profils.filter((p) => cheminsUtilises(p.config).includes(chemin));
       if (concernes.length) {
         const plusieurs = concernes.length > 1;
-        const ok = confirm(`Attention, cette image est utilisée dans ${plusieurs ? 'les profils' : 'le profil'} :\n- ${concernes.map((p) => p.nom).join('\n- ')}\n\n`
-          + `Si l'image est supprimée seule, ${plusieurs ? 'ces profils afficheraient' : 'ce profil afficherait'} une erreur sur les écrans.\n\n`
-          + `Supprimer définitivement l'image « ${nomCourt} » ET ${plusieurs ? 'ces ' + concernes.length + ' profils' : 'ce profil'} ?`);
+        const ok = confirm(`Attention, ${quoi} est utilisé${quoi === 'ce son' ? '' : 'e'} dans ${plusieurs ? 'les profils' : 'le profil'} :\n- ${concernes.map((p) => p.nom).join('\n- ')}\n\n`
+          + `Si le fichier est supprimé seul, ${plusieurs ? 'ces profils afficheraient' : 'ce profil afficherait'} une erreur sur les écrans.\n\n`
+          + `Supprimer définitivement « ${nomCourt} » ET ${plusieurs ? 'ces ' + concernes.length + ' profils' : 'ce profil'} ?`);
         if (!ok) { statut('attente', 'Suppression annulée : rien n\'a été supprimé.'); return; }
 
         statut('attente', `Suppression de ${concernes.length} profil(s)…`);
@@ -969,28 +1348,25 @@
         await ecrireProfils(restants, `Suppression des profils utilisant ${chemin}`);
         etat.profils = restants;
         majListeProfils('');
-      } else if (!confirm(`Supprimer définitivement l'image « ${nomCourt} » du dépôt ?`)) {
-        // 3. Utilisée nulle part : simple confirmation
+      } else if (!confirm(`Supprimer définitivement « ${nomCourt} » du dépôt ?`)) {
+        // 3. Utilisé nulle part : simple confirmation
         statut('attente', 'Suppression annulée.');
         return;
       }
 
       statut('attente', `Suppression de ${nomCourt}…`);
-      await supprimerFichier(chemin, `Suppression de l'image ${chemin}`);
+      await supprimerFichier(chemin, `Suppression de ${chemin}`);
       etat.imagesDepot = etat.imagesDepot.filter((c) => c !== chemin);
-      ['imageSeule', 'imageAccolee'].forEach((id) => { if ($(id).value === chemin) $(id).value = ''; });
-      majListesImages();
-      majListeProfils();
-      apercu();
-      statut('ok', `Image « ${nomCourt} » supprimée du dépôt${concernes.length ? ', ainsi que ' + concernes.length + ' profil(s)' : ''}.`);
+      retirerReferences(chemin);
+      majListesImages(); majListeProfils(); renderListe(); renderPanneau(); apercu();
+      statut('ok', `« ${nomCourt} » supprimé du dépôt${concernes.length ? ', ainsi que ' + concernes.length + ' profil(s)' : ''}.`);
     } catch (e) {
       statut('ko', 'Échec de la suppression : ' + e.message);
     }
   }
 
   async function envoyerImages(config) {
-    const utilisees = [config.mode === 'image' ? config.image : config.imageAccolee]
-      .filter((c) => c && etat.imagesEnAttente[c]);
+    const utilisees = [...new Set(cheminsUtilises(config))].filter((c) => etat.imagesEnAttente[c]);
     for (const chemin of utilisees) {
       statut('attente', `Envoi de ${chemin}…`);
       await ecrireFichier(chemin, etat.imagesEnAttente[chemin].base64, `Ajout de l'image ${chemin}`);
@@ -1101,6 +1477,7 @@
       $('flux').value = p.flux;
       try { localStorage.setItem('overlay_flux', p.flux); } catch (e) {}
       dessinerZones();
+      majFlux();
     }
     remplirFormulaire(p.config);
     $('nomProfil').value = p.libelle || '';
@@ -1113,7 +1490,7 @@
     const cle = $('flux').value;
     const config = configDepuisFormulaire();
     // Type de contenu intégré au nom du profil
-    const type = config.mode === 'image' ? 'Image seule' : (config.imageAccolee ? 'Texte + image' : 'Texte');
+    const type = config.mode === 'composition' ? 'Composition' : config.mode === 'image' ? 'Image seule' : (config.imageAccolee ? 'Texte + image' : 'Texte');
     const nom = `${FLUX[cle].nom} – ${type} – ${libelle}`;
     try {
       statut('attente', 'Enregistrement du profil…');
@@ -1157,6 +1534,12 @@
     if (config.actif) {
       if (config.mode === 'image' && !config.image) { statut('ko', 'Choisis ou envoie une image avant de publier.'); return; }
       if (config.mode === 'texte' && !config.messages.length) { statut('ko', 'Saisis au moins un texte avant de publier.'); return; }
+      if (config.mode === 'composition') {
+        const els = config.composition.elements;
+        if (!els.length) { statut('ko', 'Ajoute au moins un élément à la composition avant de publier.'); return; }
+        const vide = els.findIndex((e) => (e.type === 'image' && !(e.images || []).length) || (e.type === 'video' && !e.video) || (e.type === 'texte' && !(e.lignes || []).length));
+        if (vide >= 0) { statut('ko', `L'élément n° ${vide + 1} est vide (pas d'image, de vidéo ou de texte). Complète-le ou retire-le.`); return; }
+      }
       if (etat.conflitFluxActuel && !$('ignorerZones').checked) { statut('ko', 'Publication bloquée : le message recouvre une zone interdite.'); return; }
       if (etat.conflitFluxActuel && !confirm('Le message recouvre une zone interdite de ce flux. Le publier quand même sur les écrans ?')) { statut('attente', 'Publication annulée.'); return; }
     }
@@ -1166,9 +1549,10 @@
       await envoyerImages(config);
       statut('attente', 'Publication du message…');
       const texte = JSON.stringify(config, null, 2) + '\n';
-      await ecrireFichier(CHEMIN_CONFIG, b64DepuisTexte(texte), config.actif ? 'Mise à jour du message overlay' : 'Message overlay masqué');
+      const nomFlux = FLUX[$('flux').value].nom;
+      await ecrireFichier(cheminConfig(), b64DepuisTexte(texte), `${config.actif ? 'Mise à jour du message' : 'Message masqué'} – ${nomFlux}`);
       majListesImages();
-      statut('ok', `${config.actif ? 'Message publié' : 'Message masqué'} à ${new Date().toLocaleTimeString('fr-BE')}.`);
+      statut('ok', `${config.actif ? 'Message publié' : 'Message masqué'} sur ${nomFlux} à ${new Date().toLocaleTimeString('fr-BE')}.`);
     } catch (e) {
       statut('ko', 'Échec de publication : ' + e.message);
     } finally {
@@ -1176,7 +1560,38 @@
     }
   }
 
+  // ---------- Message publié du flux choisi ----------
+  async function chargerPublie() {
+    const nomFlux = FLUX[$('flux').value].nom;
+    try {
+      const r = await gh(cheminConfig());
+      if (r.status === 404) { statut('attente', `Aucun message publié pour l'instant sur ${nomFlux}.`); return; }
+      if (!r.ok) throw new Error(`code ${r.status}`);
+      remplirFormulaire(JSON.parse(texteDepuisB64((await r.json()).content)));
+      apercu();
+      statut('ok', `Message publié sur ${nomFlux} chargé dans le formulaire.`);
+    } catch (e) {
+      statut('ko', 'Lecture du message publié impossible : ' + e.message);
+    }
+  }
+  function adresseOverlay() {
+    const p = params();
+    return `https://${p.proprio.toLowerCase()}.github.io/${p.depot}/overlay-${$('flux').value}.html`;
+  }
+  function majFlux() {
+    const nomFlux = FLUX[$('flux').value].nom;
+    $('btnPublier').textContent = `Publier sur ${nomFlux}`;
+    $('btnMasquer').textContent = `Masquer sur ${nomFlux}`;
+    $('adresseOverlay').textContent = adresseOverlay();
+  }
+
   // ---------- Événements ----------
+  $('btnChargerPublie').addEventListener('click', chargerPublie);
+  $('btnCopierAdresse').addEventListener('click', () => {
+    navigator.clipboard.writeText(adresseOverlay())
+      .then(() => statut('ok', 'Adresse de l\'overlay copiée.'))
+      .catch(() => statut('ko', 'Copie impossible : sélectionne l\'adresse à la main.'));
+  });
   $('btnConnexion').addEventListener('click', connexion);
   $('btnOublier').addEventListener('click', oublierJeton);
   $('btnPublier').addEventListener('click', publier);
@@ -1195,6 +1610,8 @@
   $('flux').addEventListener('change', () => {
     try { localStorage.setItem('overlay_flux', $('flux').value); } catch (e) {}
     dessinerZones();
+    majFlux();
+    if (etat.connecte) statut('attente', `Flux ${FLUX[$('flux').value].nom} choisi : « Charger le message publié » affiche ce qui est publié sur ce flux.`);
   });
   document.querySelectorAll('main input, main select, main textarea').forEach((champ) => {
     if (champ.type === 'file' || ['proprio', 'depot', 'branche', 'jeton', 'memoriser', 'flux', 'listeProfils', 'nomProfil'].includes(champ.id)) return;
@@ -1215,6 +1632,7 @@
       imageCote: 'gauche', imageFond: 'texte',
     });
     dessinerZones();
+    majFlux();
     ajusterApercu();
     apercu();
     const jeton = lireJeton();
