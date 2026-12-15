@@ -169,6 +169,41 @@
         "maj": "2026-12-14T23:57:46.681Z"
       },
       "maj": "2026-12-14T23:57:49.696Z"
+    },
+    {
+      "nom": "PIP2 PMU – Image seule – Liege TEst",
+      "flux": "pip2",
+      "type": "Image seule",
+      "libelle": "Liege TEst",
+      "config": {
+        "actif": true,
+        "mode": "image",
+        "hauteur": 40,
+        "image": "images/20261215-115507-affrontement-explosif-liege-anderlecht-1-.png",
+        "largeur": 96,
+        "horizontal": 50,
+        "messages": [
+          "Joyeux Noël",
+          "Vrolijk Kerstfeest",
+          "Merry Christmas"
+        ],
+        "animation": "alternance",
+        "duree": 5,
+        "vitesse": 20,
+        "taille": 67,
+        "couleurTexte": "#ffffff",
+        "couleurContour": "#000000",
+        "epaisseurContour": 1,
+        "fondTransparent": true,
+        "couleurFond": "#e0001b",
+        "opaciteFond": 85,
+        "imageAccolee": "images/20261215-000022-portrait-caricatural-du-pere-noel-barbu.png",
+        "imageCote": "gauche",
+        "imageFond": "texte",
+        "ignorerZones": true,
+        "maj": "2026-12-15T11:02:57.853Z"
+      },
+      "maj": "2026-12-15T11:02:58.286Z"
     }
   ]
 }
