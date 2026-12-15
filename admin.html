@@ -115,7 +115,8 @@
   .adresse-overlay.masquee .contenu-adresse { display: none; }
   #ligneAdresse { display: flex; align-items: center; gap: 6px; }
   #ligneAdresse .contenu-adresse { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #ligneAdresse.masquee .contenu-adresse { display: none; }
+  #ligneAdresse.masquee .contenu-adresse, #ligneAdresse.masquee #btnCopierAdresse { display: none; }
+  #ligneAdresse #btnCopierAdresse { flex: 0 0 auto; }
   #ligneAdresse #btnAdresse { flex: 0 0 auto; }
   .adresse-overlay code { background: #f1f3f6; padding: 1px 4px; border-radius: 3px; color: var(--texte); }
   .ligne-affichage { display: flex; align-items: center; gap: 6px; margin: 2px 0 4px; flex-wrap: wrap; }
@@ -143,7 +144,7 @@
   }
   button.principal { background: var(--rouge); border-color: var(--rouge); color: #fff; font-weight: 600; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
-  .logos { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; opacity: 0.75; padding: 10px 0 6px; }
+  .logos { display: flex; justify-content: center; align-items: center; gap: 48px; opacity: 0.75; padding: 8px 0 4px; }
   .logos img { height: 60px; width: auto; }
   .logos svg { height: 51px; width: auto; }
   details summary { cursor: pointer; font-weight: 600; }
@@ -248,35 +249,67 @@
   .contournement { margin-top: 4px !important; font-size: 12px; }
   .actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
 
-  /* ---- Style moderne (couleurs, arrondis, ombres ; dimensions inchangées) ---- */
-  :root { --fond: #eef0f4; --bord: #e1e4ea; --texte: #1b1f2a; --doux: #6b7280; --accent: #2f5bd3; }
-  body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; background: linear-gradient(180deg, #f3f4f7 0%, #e9ecf1 100%); }
-  header { background: linear-gradient(90deg, #141821 0%, #222a3a 100%); box-shadow: 0 2px 10px rgba(0,0,0,0.18); }
-  header h1 { letter-spacing: 0.01em; }
-  #connexionBadge { border-radius: 999px; }
+  /* ---- Thème « régie » sombre (couleurs uniquement ; dimensions inchangées) ---- */
+  :root { --fond: #0f1420; --carte: #182031; --bord: #2a3550; --texte: #e6eaf2; --doux: #93a0b8; --accent: #3b82f6; --vert: #16a34a; }
+  body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, Arial, sans-serif; background: radial-gradient(1200px 600px at 70% -10%, #1c2740 0%, #0f1420 60%); color: var(--texte); }
+  header { background: #0a0e17; border-bottom: 1px solid #222c42; }
+  header .signature { color: #7f8aa3; }
+  #connexionBadge { border-radius: 999px; background: #2a3550; }
+  #connexionBadge.ok { background: rgba(22,163,74,0.18); color: #4ade80; border: 1px solid rgba(74,222,128,0.35); }
   #statut { border-radius: 999px; }
-  .carte { border: 1px solid rgba(20, 24, 33, 0.06); border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 4px 14px rgba(16,24,40,0.06); }
-  .carte h2 { font-size: 11.5px; letter-spacing: 0.08em; color: #8a91a0; }
-  input[type=text], input[type=password], input[type=number], select, textarea { border-radius: 7px; border-color: #d8dce3; transition: border-color .15s, box-shadow .15s; }
-  input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,91,211,0.15); }
-  input[type=range] { accent-color: var(--rouge); }
-  input[type=checkbox], input[type=radio] { accent-color: var(--rouge); }
-  button { border-radius: 7px; border-color: #d8dce3; transition: background .15s, box-shadow .15s, transform .05s; }
-  button:hover:not(:disabled) { background: #f4f6fa; box-shadow: 0 1px 3px rgba(16,24,40,0.10); }
-  button:active:not(:disabled) { transform: translateY(1px); }
-  button.principal { background: linear-gradient(180deg, #f0182f 0%, #cf0019 100%); box-shadow: 0 2px 6px rgba(224,0,27,0.28); }
-  button.principal:hover:not(:disabled) { background: linear-gradient(180deg, #ff2a40 0%, #d8001b 100%); box-shadow: 0 3px 10px rgba(224,0,27,0.35); }
-  .bouton-entete { border-radius: 999px; border-color: rgba(255,255,255,0.25); }
-  .bouton-entete:hover:not(:disabled) { background: rgba(255,255,255,0.1); box-shadow: none; }
-  .bouton-entete.actif { background: var(--rouge); border-color: var(--rouge); }
-  .ecran { border-radius: 10px; border-color: #0d0f14; box-shadow: 0 6px 20px rgba(16,24,40,0.18); }
-  .liste-elements, .decl { border-radius: 8px; border-color: #e3e6ec; }
-  .chip, .puce { border-radius: 999px; }
-  .panneau-profils { border-radius: 10px; box-shadow: 0 10px 30px rgba(16,24,40,0.18); }
-  .info { border-radius: 8px; }
-  .adresse-overlay code { border-radius: 5px; }
+  #statut.ok { background: rgba(22,163,74,0.15); color: #6ee7a0; }
+  #statut.ko { background: rgba(239,68,68,0.15); color: #fca5a5; }
+  #statut.attente { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+  .carte h2 { font-size: 11.5px; letter-spacing: 0.1em; color: #7dd3fc; }
+  label { color: #cfd6e4; }
+  .valeur, .aide { color: var(--doux); }
+  input[type=text], input[type=password], input[type=number], select, textarea, input[type=color] { background: #0f1626; color: var(--texte); border: 1px solid #33405e; border-radius: 7px; }
+  select option { background: #0f1626; color: var(--texte); }
+  input::placeholder, textarea::placeholder { color: #66728c; }
+  input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.25); }
+  input[type=range], input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+  input[type=file] { color: var(--doux); }
+  button { background: #222c42; color: var(--texte); border: 1px solid #33405e; border-radius: 7px; transition: background .15s, border-color .15s; }
+  button:hover:not(:disabled) { background: #2b3754; border-color: #4a5a80; }
+  button.principal { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+  button.principal:hover:not(:disabled) { background: #f5112c; border-color: #f5112c; }
+  button[data-simuler] { background: var(--accent); border-color: var(--accent); }
+  button[data-simuler]:hover:not(:disabled) { background: #2563eb; border-color: #2563eb; }
+  .bouton-entete { background: transparent; border-radius: 999px; border-color: #33405e; color: #e6eaf2; }
+  .bouton-entete.actif { background: var(--accent); border-color: var(--accent); }
+  .liste-elements { background: #111827; border-color: var(--bord); border-radius: 8px; }
+  .el-ligne { border-bottom-color: #222c42; }
+  .el-ligne:hover { background: #1e2a44; }
+  .el-ligne.choisi { background: #1e3a6e; box-shadow: inset 3px 0 0 var(--accent); }
+  .chip { background: #1e2a44; border-color: #33405e; color: var(--texte); }
+  .chip button { color: #fca5a5; }
+  .adresse-overlay code { background: #0f1626; color: #93c5fd; border-radius: 5px; }
+  .info { background: rgba(234,179,8,0.10); border-color: rgba(234,179,8,0.35); color: #fde68a; border-radius: 8px; }
+  .transparent-box { border-color: #4a5a80; color: #111; }
+  .transparent-box label { color: #111; }
+  .decl { background: #111827; border-color: var(--bord); border-radius: 8px; }
+  .categorie > h3 { color: #7dd3fc; }
+  .urgence { background: rgba(224,0,27,0.08); }
+  .journal div { border-bottom-color: #222c42; }
+  .barre-profils { border-bottom-color: var(--bord); }
+  .bouton-profils { background: #0f1626; }
+  .panneau-profils { background: #141c2d; border-color: #33405e; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+  .panneau-profils .groupe-flux { color: #7dd3fc; }
+  .panneau-profils .element:hover, .panneau-profils .element.choisi { background: #1e3a6e; }
+  .type-contenu { color: #a5b4cf; }
+  #site.invalide { background: rgba(224,0,27,0.12); }
+  .ecran { border-color: #05070c; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .puce { background: #111827; border-color: #33405e; color: var(--doux); border-radius: 999px; }
+  .puce.ok { background: rgba(22,163,74,0.15); border-color: rgba(74,222,128,0.4); color: #86efac; }
+  .puce.ko { background: rgba(148,163,184,0.10); border-color: #33405e; color: #8b97ad; }
+  #alerteZone.ok { background: rgba(22,163,74,0.15); color: #86efac; }
+  #alerteZone.ko { background: rgba(239,68,68,0.18); color: #fca5a5; }
+  #alerteZone.attention { background: rgba(234,179,8,0.15); color: #fde68a; }
+  .logos { opacity: 0.9; }
+  .logos svg path[fill="#424548"] { fill: #e6eaf2; }
   .colonne::-webkit-scrollbar { width: 8px; }
-  .colonne::-webkit-scrollbar-thumb { background: #c9ced8; border-radius: 8px; }
+  .colonne::-webkit-scrollbar-thumb { background: #2f3b57; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -560,7 +593,7 @@
       <div id="alerteZone"></div>
       <label class="inline contournement"><input type="checkbox" id="ignorerZones"> Ignorer les zones interdites (écran unique, sans incrustation)</label>
       <div class="compat"><span class="aide">Compatibilité :</span><span id="puces"></span></div>
-      <div class="adresse-overlay" id="ligneAdresse"><span class="contenu-adresse">Adresse de l'overlay pour ce flux (à mettre dans le manager) : <code id="adresseOverlay"></code> <button type="button" class="petit" id="btnCopierAdresse">Copier</button></span> <button type="button" class="petit" id="btnAdresse" title="Afficher ou cacher l'adresse de l'overlay">Cacher l'adresse</button></div>
+      <div class="adresse-overlay" id="ligneAdresse"><span class="contenu-adresse">Adresse de l'overlay (à mettre dans le manager) : <code id="adresseOverlay"></code></span><button type="button" class="petit" id="btnCopierAdresse">Copier</button><button type="button" class="petit" id="btnAdresse" title="Afficher ou cacher l'adresse de l'overlay">Cacher</button></div>
       <div class="actions">
         <button id="btnPublier" class="principal" disabled>Publier sur les écrans</button>
         <button id="btnMasquer" disabled>Masquer le message</button>
@@ -1876,7 +1909,7 @@
       { id: 'marbles-powerramp', libelle: 'Power ramp : bille blanche OK + bille blanche arrivée = bonus OK' },
       { id: 'marbles-annulee', libelle: 'Course annulée' },
       { id: 'marbles-arrivee', libelle: 'Arrivée : billes blanche, verte et mauve' },
-      { id: 'marbles-foot', libelle: 'Match de foot : Belgique 3, Brésil 0' },
+      { id: 'marbles-foot', libelle: 'Match de foot : Belgique 3, Brésil 1' },
     ] },
     { categorie: 'Serveur Kopernic', items: [
       { id: 'kopernic-down', libelle: 'Serveur Kopernic down (LPOS + SSBT)' },
@@ -2075,7 +2108,7 @@
   });
   function afficherAdresse(visible) {
     $('ligneAdresse').classList.toggle('masquee', !visible);
-    $('btnAdresse').textContent = visible ? 'Cacher l\'adresse' : 'Afficher l\'adresse de l\'overlay';
+    $('btnAdresse').textContent = visible ? 'Cacher' : 'Afficher l\'adresse de l\'overlay';
     try { localStorage.setItem('overlayAdresseCachee', visible ? '0' : '1'); } catch (e) {}
   }
   $('btnAdresse').addEventListener('click', () => afficherAdresse($('ligneAdresse').classList.contains('masquee')));
