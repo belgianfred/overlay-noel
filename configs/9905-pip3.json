@@ -27,7 +27,7 @@
   "ignorerZones": true,
   "affichage": {
     "mode": "unefois",
-    "duree": 12,
+    "duree": 20,
     "intervalle": 8
   },
   "composition": {
@@ -35,21 +35,21 @@
     "elements": [
       {
         "type": "image",
-        "x": 35.8,
-        "y": 27.8,
-        "entree": "haut",
+        "x": 50.5,
+        "y": 77.8,
+        "entree": "bas",
         "effet": "pulsation",
         "dureeAffichage": 5,
         "toujours": false,
         "images": [
-          "images/20261215-175304-arrivee.png"
+          "images/20261215-174720-power-ramp.png"
         ],
-        "largeur": 70.9,
+        "largeur": 74.7,
         "duree": 5,
         "transition": "fondu"
       }
     ]
   },
   "son": null,
-  "maj": "2026-12-15T20:45:07.456Z"
+  "maj": "2026-12-15T20:55:05.106Z"
 }
