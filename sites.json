@@ -1,0 +1,663 @@
+{
+ "description": "Liste des sites (External Id du manager Hexaglobe) et des flux. Modifier ce fichier pour ajouter ou retirer un site, puis régénérer les pages des écrans depuis admin.html.",
+ "flux": {
+  "pip1": {
+   "nom": "PIP1 SIS",
+   "manager": "Ladbrokes - PiP 1 (2Mpbs)"
+  },
+  "pip2": {
+   "nom": "PIP2 PMU",
+   "manager": "Ladbrokes - PiP 2 (2Mpbs)"
+  },
+  "pip3": {
+   "nom": "PIP3 Marbles",
+   "manager": "Ladbrokes - PiP 3 (2Mpbs)"
+  },
+  "pip4": {
+   "nom": "PIP4 UKRA Racing",
+   "manager": "Ladbrokes - PiP 4 (2Mpbs)"
+  }
+ },
+ "sites": [
+  {
+   "id": "0000",
+   "nom": "Test Ladbrokes fake Site"
+  },
+  {
+   "id": "0004",
+   "nom": "LEO 2."
+  },
+  {
+   "id": "0010",
+   "nom": "WIELEMANS"
+  },
+  {
+   "id": "0011",
+   "nom": "STROMBEEK"
+  },
+  {
+   "id": "0030",
+   "nom": "BERCHEM"
+  },
+  {
+   "id": "0031",
+   "nom": "SOUVERAIN"
+  },
+  {
+   "id": "0045",
+   "nom": "LANGESTRAAT"
+  },
+  {
+   "id": "0051",
+   "nom": "BRUGGE SMEDEN"
+  },
+  {
+   "id": "0074",
+   "nom": "MONTIGNIES"
+  },
+  {
+   "id": "0075",
+   "nom": "GILLY"
+  },
+  {
+   "id": "0082",
+   "nom": "WAVRE"
+  },
+  {
+   "id": "0096",
+   "nom": "KORTRIJK"
+  },
+  {
+   "id": "0104",
+   "nom": "WILLEBROEK"
+  },
+  {
+   "id": "0107",
+   "nom": "RONSE STATION"
+  },
+  {
+   "id": "0116",
+   "nom": "HENIN"
+  },
+  {
+   "id": "0156",
+   "nom": "DAILLY"
+  },
+  {
+   "id": "0163",
+   "nom": "IXELLES"
+  },
+  {
+   "id": "0164",
+   "nom": "CHASSE"
+  },
+  {
+   "id": "0169",
+   "nom": "LESBROUSSART"
+  },
+  {
+   "id": "0184",
+   "nom": "HALLE"
+  },
+  {
+   "id": "0193",
+   "nom": "WAREGEM"
+  },
+  {
+   "id": "0212",
+   "nom": "HOUBA"
+  },
+  {
+   "id": "0220",
+   "nom": "STALLE"
+  },
+  {
+   "id": "0222",
+   "nom": "UCCLE"
+  },
+  {
+   "id": "0223",
+   "nom": "BASCULE"
+  },
+  {
+   "id": "0243",
+   "nom": "TEMSE"
+  },
+  {
+   "id": "0257",
+   "nom": "ATHUS"
+  },
+  {
+   "id": "0258",
+   "nom": "AUTELBAS"
+  },
+  {
+   "id": "0301",
+   "nom": "PERUWELZ"
+  },
+  {
+   "id": "0308",
+   "nom": "MONS ROGIER"
+  },
+  {
+   "id": "0310",
+   "nom": "DE WAND"
+  },
+  {
+   "id": "0318",
+   "nom": "HERSEAUX"
+  },
+  {
+   "id": "0320",
+   "nom": "LEUZE"
+  },
+  {
+   "id": "0325",
+   "nom": "ANTOING"
+  },
+  {
+   "id": "0335",
+   "nom": "VILLON"
+  },
+  {
+   "id": "0336",
+   "nom": "COMINES"
+  },
+  {
+   "id": "0339",
+   "nom": "MENEN"
+  },
+  {
+   "id": "0342",
+   "nom": "LE BIZET"
+  },
+  {
+   "id": "0344",
+   "nom": "POPERINGE"
+  },
+  {
+   "id": "0357",
+   "nom": "NAMUR GODEFROID"
+  },
+  {
+   "id": "0364",
+   "nom": "BELGRADE"
+  },
+  {
+   "id": "0366",
+   "nom": "DINANT"
+  },
+  {
+   "id": "0370",
+   "nom": "JODOIGNE"
+  },
+  {
+   "id": "0376",
+   "nom": "ROPSY CHAUDRON"
+  },
+  {
+   "id": "0384",
+   "nom": "LICOURT"
+  },
+  {
+   "id": "0391",
+   "nom": "ST NICOLAS"
+  },
+  {
+   "id": "0393",
+   "nom": "GUILLEMINS"
+  },
+  {
+   "id": "0394",
+   "nom": "UNIVERSITE"
+  },
+  {
+   "id": "0395",
+   "nom": "MALMEDY"
+  },
+  {
+   "id": "0396",
+   "nom": "CHARLES-QUINT"
+  },
+  {
+   "id": "0397",
+   "nom": "HANKAR"
+  },
+  {
+   "id": "0400",
+   "nom": "VERVIERS"
+  },
+  {
+   "id": "0402",
+   "nom": "ARLON"
+  },
+  {
+   "id": "0403",
+   "nom": "AUBANGE"
+  },
+  {
+   "id": "0413",
+   "nom": "PALISEUL"
+  },
+  {
+   "id": "0416",
+   "nom": "VIRTON"
+  },
+  {
+   "id": "0419",
+   "nom": "VAN PE"
+  },
+  {
+   "id": "0443",
+   "nom": "BOURSE"
+  },
+  {
+   "id": "0450",
+   "nom": "JONCHAIE"
+  },
+  {
+   "id": "0451",
+   "nom": "MEUDON"
+  },
+  {
+   "id": "0452",
+   "nom": "ALBERT"
+  },
+  {
+   "id": "0454",
+   "nom": "DUCHESSE"
+  },
+  {
+   "id": "0457",
+   "nom": "COTEAUX"
+  },
+  {
+   "id": "0460",
+   "nom": "VERBIST"
+  },
+  {
+   "id": "0462",
+   "nom": "LIEDTS"
+  },
+  {
+   "id": "0469",
+   "nom": "STOCKEL"
+  },
+  {
+   "id": "0472",
+   "nom": "PADUWA"
+  },
+  {
+   "id": "0481",
+   "nom": "JEU DE BALLE"
+  },
+  {
+   "id": "0484",
+   "nom": "TREVES"
+  },
+  {
+   "id": "0489",
+   "nom": "MAR.CHRISTINE"
+  },
+  {
+   "id": "0496",
+   "nom": "MIROIR"
+  },
+  {
+   "id": "0500",
+   "nom": "PIRON"
+  },
+  {
+   "id": "0504",
+   "nom": "BOCKSTAEL"
+  },
+  {
+   "id": "0508",
+   "nom": "FERME"
+  },
+  {
+   "id": "0513",
+   "nom": "ROODEBEEK"
+  },
+  {
+   "id": "0518",
+   "nom": "N.O.H."
+  },
+  {
+   "id": "0519",
+   "nom": "PALOKE"
+  },
+  {
+   "id": "0525",
+   "nom": "WAYEZ"
+  },
+  {
+   "id": "0554",
+   "nom": "TOURNAI YSER"
+  },
+  {
+   "id": "0579",
+   "nom": "CHATEL.MARCHE"
+  },
+  {
+   "id": "0582",
+   "nom": "COURCELLES"
+  },
+  {
+   "id": "0593",
+   "nom": "LIMAL"
+  },
+  {
+   "id": "0596",
+   "nom": "MARCINEL MASC."
+  },
+  {
+   "id": "0605",
+   "nom": "GLOBE"
+  },
+  {
+   "id": "0619",
+   "nom": "NECHIN"
+  },
+  {
+   "id": "0621",
+   "nom": "LA LOUVIERE"
+  },
+  {
+   "id": "0627",
+   "nom": "ANDERLUES"
+  },
+  {
+   "id": "0628",
+   "nom": "BINCHE"
+  },
+  {
+   "id": "0629",
+   "nom": "CARNIERES"
+  },
+  {
+   "id": "0637",
+   "nom": "QUAREGNON"
+  },
+  {
+   "id": "0643",
+   "nom": "PATUR. PLACE"
+  },
+  {
+   "id": "0648",
+   "nom": "FLEURUS"
+  },
+  {
+   "id": "0673",
+   "nom": "BR. L'ALLEUD"
+  },
+  {
+   "id": "0677",
+   "nom": "FRAMERIES"
+  },
+  {
+   "id": "0680",
+   "nom": "TUBIZE"
+  },
+  {
+   "id": "0702",
+   "nom": "QUELLIN"
+  },
+  {
+   "id": "0703",
+   "nom": "JAMAR"
+  },
+  {
+   "id": "0736",
+   "nom": "BULTIA"
+  },
+  {
+   "id": "0747",
+   "nom": "DE PANNE"
+  },
+  {
+   "id": "0752",
+   "nom": "MOUSCR.PEPIN."
+  },
+  {
+   "id": "0754",
+   "nom": "MOUSCR.GD'RUE"
+  },
+  {
+   "id": "0755",
+   "nom": "MARLIERE"
+  },
+  {
+   "id": "0759",
+   "nom": "MOUSCR.LILLE"
+  },
+  {
+   "id": "0767",
+   "nom": "ELOUGES"
+  },
+  {
+   "id": "0769",
+   "nom": "QUIEVRAIN"
+  },
+  {
+   "id": "0797",
+   "nom": "VANDEVELDE"
+  },
+  {
+   "id": "0798",
+   "nom": "MEISER"
+  },
+  {
+   "id": "0809",
+   "nom": "FONT.L'EVEQUE"
+  },
+  {
+   "id": "0810",
+   "nom": "HAINE MOULIN"
+  },
+  {
+   "id": "0811",
+   "nom": "GOSSELIES"
+  },
+  {
+   "id": "0935",
+   "nom": "GENVAL"
+  },
+  {
+   "id": "0939",
+   "nom": "ATH"
+  },
+  {
+   "id": "0940",
+   "nom": "LESSINES"
+  },
+  {
+   "id": "1005",
+   "nom": "MONS ROEULX"
+  },
+  {
+   "id": "1014",
+   "nom": "CUESMES"
+  },
+  {
+   "id": "1021",
+   "nom": "JUMET MAYENCE"
+  },
+  {
+   "id": "1047",
+   "nom": "HERSEAUX BROCH"
+  },
+  {
+   "id": "1077",
+   "nom": "BR. LE COMTE"
+  },
+  {
+   "id": "1086",
+   "nom": "NINOVE"
+  },
+  {
+   "id": "1123",
+   "nom": "TRAZEGNIES"
+  },
+  {
+   "id": "1133",
+   "nom": "AALST HOUTMARK"
+  },
+  {
+   "id": "1137",
+   "nom": "WETTEREN"
+  },
+  {
+   "id": "1140",
+   "nom": "COURT-S-ETIEN"
+  },
+  {
+   "id": "1300",
+   "nom": "OUDENAARDE"
+  },
+  {
+   "id": "1401",
+   "nom": "EVERE"
+  },
+  {
+   "id": "1403",
+   "nom": "STE WALBURGE"
+  },
+  {
+   "id": "1406",
+   "nom": "MARNEFFE"
+  },
+  {
+   "id": "1408",
+   "nom": "GRIVEGNEE"
+  },
+  {
+   "id": "1411",
+   "nom": "BERGERIE"
+  },
+  {
+   "id": "1414",
+   "nom": "BAUME"
+  },
+  {
+   "id": "1418",
+   "nom": "WAREMME"
+  },
+  {
+   "id": "1420",
+   "nom": "FLEMALLE"
+  },
+  {
+   "id": "1422",
+   "nom": "GRACE HOLLOGNE"
+  },
+  {
+   "id": "1423",
+   "nom": "AMAY"
+  },
+  {
+   "id": "1427",
+   "nom": "HACCOURT"
+  },
+  {
+   "id": "1430",
+   "nom": "SPA"
+  },
+  {
+   "id": "1434",
+   "nom": "JEMAPPES"
+  },
+  {
+   "id": "1439",
+   "nom": "OUTREMEUSE"
+  },
+  {
+   "id": "1446",
+   "nom": "TIENEN"
+  },
+  {
+   "id": "1485",
+   "nom": "BAISIEUX PLACE"
+  },
+  {
+   "id": "1492",
+   "nom": "MORTSEL"
+  },
+  {
+   "id": "1497",
+   "nom": "KORTESSEM"
+  },
+  {
+   "id": "1498",
+   "nom": "ST-PIETERS-L"
+  },
+  {
+   "id": "1701",
+   "nom": "BXL ROGIER"
+  },
+  {
+   "id": "1702",
+   "nom": "BXL VERBIST"
+  },
+  {
+   "id": "1703",
+   "nom": "ANS YSER"
+  },
+  {
+   "id": "1710",
+   "nom": "BXL ANVERS"
+  },
+  {
+   "id": "1711",
+   "nom": "CHARLES V 22"
+  },
+  {
+   "id": "1713",
+   "nom": "BXL ELOY"
+  },
+  {
+   "id": "1715",
+   "nom": "BXL HAECHT"
+  },
+  {
+   "id": "1716",
+   "nom": "BXL JOSAPHAT"
+  },
+  {
+   "id": "1717",
+   "nom": "BXL MERIDIEN"
+  },
+  {
+   "id": "1719",
+   "nom": "MAASMECHELEN 2"
+  },
+  {
+   "id": "1720",
+   "nom": "BXL ROBIANO"
+  },
+  {
+   "id": "5004",
+   "nom": "SPEELHAL BREE"
+  },
+  {
+   "id": "9905",
+   "nom": "RACE ROOM"
+  },
+  {
+   "id": "9906",
+   "nom": "TRAINING ROOM"
+  },
+  {
+   "id": "9907",
+   "nom": "TECHNICAL SERVICE"
+  },
+  {
+   "id": "9909",
+   "nom": "MARBLE"
+  },
+  {
+   "id": "9999",
+   "nom": "ENTAIN"
+  }
+ ]
+}

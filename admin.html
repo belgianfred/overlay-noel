@@ -162,12 +162,13 @@
   .flux-gras { font-weight: 700; }
   .barre-profils b, .barre-flux b { white-space: nowrap; }
   .barre-flux input { flex: 1 1 auto; min-width: 0; width: auto; }
+  #site.invalide { border-color: var(--rouge); background: #fff5f5; }
   .barre-flux { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .barre-flux select { width: auto; }
   .ecran {
     position: relative;
     width: 100%;
-    max-width: min(calc((100vh - 336px) * 16 / 9), 960px);
+    max-width: min(calc((100vh - 380px) * 16 / 9), 960px);
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border: 4px solid #111;
@@ -414,6 +415,13 @@
           </div>
         </details>
         <div class="aide">Le jeton reste dans ce navigateur, il n'est jamais enregistré dans le dépôt.</div>
+        <div class="ligne-titre" style="margin-top:6px">
+          <span class="aide" id="infoSites">Liste des sites : chargement…</span>
+          <span>
+            <button type="button" class="petit" id="btnGenererPages" disabled title="Crée ou met à jour une page par écran (site × flux) dans le dossier ecrans/, en une seule fois">Créer les pages des écrans</button>
+            <button type="button" class="petit" id="btnListeCsv" disabled title="Liste des overlays à créer dans le manager (nom et adresse), au format CSV">Liste des overlays (CSV)</button>
+          </span>
+        </div>
       </details>
 
       <!-- Logos -->
@@ -456,7 +464,17 @@
         <input type="text" id="nomProfil" placeholder="Nom du profil (ex. Promo Noël)" maxlength="60">
         <button id="btnEnregistrerProfil" disabled>Enregistrer le profil</button>
       </div>
-      <div class="aide" style="margin-bottom:6px">Les zones hachurées en rouge contiennent des informations de course : le message ne peut pas les recouvrir.</div>
+      <div class="barre-flux">
+        <b>Publier pour :</b>
+        <select id="cible">
+          <option value="flux">Tout le flux (tous les sites)</option>
+          <option value="site">Un site (ses 4 écrans)</option>
+          <option value="ecran">Un écran (site + flux)</option>
+        </select>
+        <input type="text" id="site" list="listeSites" placeholder="Site : numéro ou nom" autocomplete="off">
+        <datalist id="listeSites"></datalist>
+      </div>
+      <div class="aide" style="margin-bottom:6px">Zones hachurées : informations de course à ne pas recouvrir. Sur un écran, priorité au message de l'écran, puis du site, puis du flux.</div>
       <div class="ecran" id="ecran">
         <div id="decor" class="decor"></div>
         <div id="zones"></div>
@@ -625,6 +643,8 @@
     $('btnPublier').disabled = !etat.connecte || (actif && etat.conflitFluxActuel && !$('ignorerZones').checked);
     $('btnMasquer').disabled = !etat.connecte;
     $('btnChargerPublie').disabled = !etat.connecte;
+    $('btnGenererPages').disabled = !etat.connecte || !etat.sites.length;
+    $('btnListeCsv').disabled = !etat.sites.length;
     $('btnEnregistrerProfil').disabled = !etat.connecte;
     document.querySelectorAll('[data-supprimer]').forEach((b) => {
       const chemin = $(b.dataset.supprimer).value;
@@ -1051,19 +1071,28 @@
     });
 
     etat.conflitFluxActuel = conflitsActuels.length > 0;
+    // Un message de site s'affiche sur ses 4 écrans : aucun flux ne doit être recouvert
+    if ($('cible') && $('cible').value === 'site' && actif) {
+      const touches = Object.values(FLUX).filter((f) => f.zones.some((z) => rects.some((r) => chevauche(r, z)))).map((f) => f.nom);
+      if (touches.length && !etat.conflitFluxActuel) {
+        etat.conflitFluxActuel = true;
+        conflitsActuels = [{ nom: 'zones des flux ' + touches.join(', ') }];
+      }
+    }
+    const surQuoi = ($('cible') && $('cible').value === 'site') ? 'ce site (ses 4 flux)' : FLUX[cle].nom;
     const a = $('alerteZone');
     if (!actif) {
       a.className = 'ok';
       a.textContent = 'Message masqué : rien ne sera affiché sur les écrans.';
     } else if (etat.conflitFluxActuel && $('ignorerZones').checked) {
       a.className = 'attention';
-      a.textContent = `Zones ignorées : le message recouvre « ${conflitsActuels.map((z) => z.nom).join(' », « ')} » sur ${FLUX[cle].nom}. Publication autorisée.`;
+      a.textContent = `Zones ignorées : le message recouvre « ${conflitsActuels.map((z) => z.nom).join(' », « ')} » sur ${surQuoi}. Publication autorisée.`;
     } else if (etat.conflitFluxActuel) {
       a.className = 'ko';
-      a.textContent = `Publication bloquée : le message recouvre « ${conflitsActuels.map((z) => z.nom).join(' », « ')} » sur ${FLUX[cle].nom}. Déplace-le ou réduis-le.`;
+      a.textContent = `Publication bloquée : le message recouvre « ${conflitsActuels.map((z) => z.nom).join(' », « ')} » sur ${surQuoi}. Déplace-le ou réduis-le.`;
     } else {
       a.className = 'ok';
-      a.textContent = `Aucune zone interdite recouverte sur ${FLUX[cle].nom}.`;
+      a.textContent = `Aucune zone interdite recouverte sur ${surQuoi}.`;
     }
     majBoutons();
   }
@@ -1367,6 +1396,16 @@
 
       // 1. Utilisé par un message affiché sur les écrans (n'importe quel flux) ? -> refus, avec explication
       const fichiersConfig = [...Object.keys(FLUX).map((k) => [cheminConfig(k), FLUX[k].nom]), ['config.json', 'ancien overlay sans flux']];
+      const rc = await gh('configs');
+      if (rc.ok) {
+        const liste = await rc.json();
+        if (Array.isArray(liste)) liste.filter((f) => /\.json$/.test(f.name)).forEach((f) => {
+          const m = f.name.match(/^site-(\d{4})\.json$/) || f.name.match(/^(\d{4})-(pip\d)\.json$/);
+          const site = m && etat.sites.find((x) => x.id === m[1]);
+          const nom = !m ? f.name : m[2] ? `${m[1]} ${site ? site.nom : ''} – ${FLUX[m[2]] ? FLUX[m[2]].nom : m[2]}` : `site ${m[1]} ${site ? site.nom : ''}`;
+          fichiersConfig.push([f.path, nom]);
+        });
+      }
       const affiches = [];
       for (const [fichier, nom] of fichiersConfig) {
         const r = await gh(fichier);
@@ -1594,14 +1633,16 @@
       if (etat.conflitFluxActuel && !$('ignorerZones').checked) { statut('ko', 'Publication bloquée : le message recouvre une zone interdite.'); return; }
       if (etat.conflitFluxActuel && !confirm('Le message recouvre une zone interdite de ce flux. Le publier quand même sur les écrans ?')) { statut('attente', 'Publication annulée.'); return; }
     }
+    const cheminPublication = cheminCible();
+    if (!cheminPublication) { statut('ko', 'Choisis d\'abord un site dans la liste (numéro ou nom).'); $('site').focus(); return; }
     $('btnPublier').disabled = true;
     $('btnMasquer').disabled = true;
     try {
       await envoyerImages(config);
       statut('attente', 'Publication du message…');
       const texte = JSON.stringify(config, null, 2) + '\n';
-      const nomFlux = FLUX[$('flux').value].nom;
-      await ecrireFichier(cheminConfig(), b64DepuisTexte(texte), `${config.actif ? 'Mise à jour du message' : 'Message masqué'} – ${nomFlux}`);
+      const nomFlux = libelleCible();
+      await ecrireFichier(cheminPublication, b64DepuisTexte(texte), `${config.actif ? 'Mise à jour du message' : 'Message masqué'} – ${nomFlux}`);
       majListesImages();
       statut('ok', `${config.actif ? 'Message publié' : 'Message masqué'} sur ${nomFlux} à ${new Date().toLocaleTimeString('fr-BE')}.`);
     } catch (e) {
@@ -1611,11 +1652,135 @@
     }
   }
 
-  // ---------- Message publié du flux choisi ----------
-  async function chargerPublie() {
-    const nomFlux = FLUX[$('flux').value].nom;
+  // =====================================================================
+  // Sites et cible de publication (flux, site, écran)
+  // =====================================================================
+  etat.sites = [];
+  etat.fluxManager = {};
+  async function chargerSites() {
     try {
-      const r = await gh(cheminConfig());
+      const r = await fetch('sites.json', { cache: 'no-store' });
+      if (!r.ok) throw new Error(`code ${r.status}`);
+      const d = await r.json();
+      etat.sites = (d.sites || []).filter((x) => /^\d{4}$/.test(x.id));
+      etat.fluxManager = d.flux || {};
+      $('listeSites').innerHTML = etat.sites.map((x) => `<option value="${x.id} – ${echapper(x.nom)}">`).join('');
+      $('infoSites').textContent = `Liste des sites : ${etat.sites.length} sites (sites.json).`;
+    } catch (e) {
+      $('infoSites').textContent = 'Liste des sites introuvable (sites.json absent du dépôt ?).';
+    }
+    majCible();
+  }
+  function siteChoisi() {
+    const v = $('site').value.trim();
+    const m = v.match(/^(\d{4})/);
+    if (m) return etat.sites.find((x) => x.id === m[1]) || null;
+    const exact = etat.sites.filter((x) => x.nom.toLowerCase() === v.toLowerCase());
+    return exact.length === 1 ? exact[0] : null;
+  }
+  // Fichier du message pour la cible choisie
+  function cheminCible() {
+    const cible = $('cible').value;
+    const flux = $('flux').value;
+    if (cible === 'flux') return cheminConfig(flux);
+    const s = siteChoisi();
+    if (!s) return null;
+    return cible === 'site' ? `configs/site-${s.id}.json` : `configs/${s.id}-${flux}.json`;
+  }
+  function libelleCible() {
+    const cible = $('cible').value;
+    const nomFlux = FLUX[$('flux').value].nom;
+    const s = siteChoisi();
+    if (cible === 'flux') return nomFlux;
+    if (!s) return cible === 'site' ? 'un site' : 'un écran';
+    return cible === 'site' ? `${s.id} ${s.nom} (4 écrans)` : `${s.id} ${s.nom} – ${nomFlux}`;
+  }
+  function majCible() {
+    const cible = $('cible').value;
+    $('site').classList.toggle('cache', cible === 'flux');
+    $('site').classList.toggle('invalide', cible !== 'flux' && !!$('site').value.trim() && !siteChoisi());
+    majFlux();
+    verifierZones();
+  }
+
+  // ---- Pages des écrans : une page par site et par flux, créées en une seule fois ----
+  function pageEcran(site, flux) {
+    const titre = `${site.id} ${site.nom} – PIP ${flux.slice(-1)}`.replace(/[<>&]/g, '');
+    return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../">
+<title>Overlay ${titre}</title>
+<!-- Écran ${titre} : affiche le message de cet écran, sinon celui du site, sinon celui du flux. Page générée par admin.html. -->
+<link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+<div id="zone" class="cache"></div>
+<div id="compo" class="cache"></div>
+<script>window.OVERLAY_SITE = '${site.id}'; window.FLUX_OVERLAY = '${flux}';<\/script>
+<script src="overlay.js"><\/script>
+</body>
+</html>
+`;
+  }
+  async function ghApi(chemin, methode = 'GET', corps = null) {
+    const p = params();
+    const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(p.proprio)}/${encodeURIComponent(p.depot)}/${chemin}`, {
+      method: methode, cache: 'no-store',
+      headers: { 'Authorization': `Bearer ${p.jeton}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: corps ? JSON.stringify(corps) : undefined,
+    });
+    if (!r.ok) {
+      const d = await r.json().catch(() => ({}));
+      throw new Error(`${methode} ${chemin} : code ${r.status}${d.message ? ' (' + d.message + ')' : ''}`);
+    }
+    return r.json();
+  }
+  async function genererPages() {
+    const n = etat.sites.length * Object.keys(FLUX).length;
+    if (!confirm(`Créer ou mettre à jour ${n} pages (${etat.sites.length} sites × ${Object.keys(FLUX).length} flux) dans le dossier ecrans/ du dépôt ?\n\nTout est envoyé en une seule fois. Les messages déjà publiés ne sont pas modifiés.`)) return;
+    try {
+      const branche = params().branche;
+      statut('attente', `Préparation de ${n} pages…`);
+      const ref = await ghApi(`git/ref/heads/${encodeURIComponent(branche)}`);
+      const commit = await ghApi(`git/commits/${ref.object.sha}`);
+      const tree = [];
+      etat.sites.forEach((site) => Object.keys(FLUX).forEach((flux) => {
+        tree.push({ path: `ecrans/${site.id}-${flux}.html`, mode: '100644', type: 'blob', content: pageEcran(site, flux) });
+      }));
+      statut('attente', `Envoi de ${n} pages…`);
+      const nouvelArbre = await ghApi('git/trees', 'POST', { base_tree: commit.tree.sha, tree });
+      const nouveauCommit = await ghApi('git/commits', 'POST', { message: `Pages des écrans (${n})`, tree: nouvelArbre.sha, parents: [ref.object.sha] });
+      await ghApi(`git/refs/heads/${encodeURIComponent(branche)}`, 'PATCH', { sha: nouveauCommit.sha });
+      etat.shas = {}; // les empreintes connues ne sont plus à jour
+      statut('ok', `${n} pages des écrans créées dans ecrans/. En ligne dans 1 à 3 minutes.`);
+    } catch (e) {
+      statut('ko', 'Création des pages impossible : ' + e.message);
+    }
+  }
+  function telechargerCsv() {
+    const lignes = [['Site (External Id)', 'Nom du site', 'Flux', "Nom de l'overlay (manager)", "URL de l'overlay"]];
+    etat.sites.forEach((site) => Object.keys(FLUX).forEach((flux) => {
+      const fluxManager = (etat.fluxManager[flux] && etat.fluxManager[flux].manager) || FLUX[flux].nom;
+      lignes.push([site.id, site.nom, fluxManager, `${site.id} ${site.nom} - PIP ${flux.slice(-1)}`, `${baseSite()}ecrans/${site.id}-${flux}.html`]);
+    }));
+    const csv = '﻿' + lignes.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'liste-overlays.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // ---------- Message publié de la cible ----------
+  async function chargerPublie() {
+    const nomFlux = libelleCible();
+    const chemin = cheminCible();
+    if (!chemin) { statut('ko', 'Choisis d\'abord un site dans la liste.'); $('site').focus(); return; }
+    try {
+      const r = await gh(chemin);
       if (r.status === 404) { statut('attente', `Aucun message publié pour l'instant sur ${nomFlux}.`); return; }
       if (!r.ok) throw new Error(`code ${r.status}`);
       remplirFormulaire(JSON.parse(texteDepuisB64((await r.json()).content)));
@@ -1625,21 +1790,35 @@
       statut('ko', 'Lecture du message publié impossible : ' + e.message);
     }
   }
-  function adresseOverlay() {
+  function baseSite() {
     const p = params();
-    return `https://${p.proprio.toLowerCase()}.github.io/${p.depot}/overlay-${$('flux').value}.html`;
+    return `https://${p.proprio.toLowerCase()}.github.io/${p.depot}/`;
+  }
+  function adresseOverlay() {
+    const cible = $('cible') ? $('cible').value : 'flux';
+    const s = siteChoisi();
+    const flux = $('flux').value;
+    if (cible !== 'flux' && s) return `${baseSite()}ecrans/${s.id}-${cible === 'site' ? 'pip1' : flux}.html` + (cible === 'site' ? ' (et pip2, pip3, pip4)' : '');
+    if (cible === 'flux') return `${baseSite()}overlay-${flux}.html (ou la page d'un écran de ce flux)`;
+    return 'choisis un site';
   }
   function majFlux() {
-    const nomFlux = FLUX[$('flux').value].nom;
-    $('btnPublier').textContent = `Publier sur ${nomFlux}`;
-    $('btnMasquer').textContent = `Masquer sur ${nomFlux}`;
+    const nom = libelleCible();
+    $('btnPublier').textContent = `Publier sur ${nom}`;
+    $('btnMasquer').textContent = 'Masquer';
+    $('btnMasquer').title = `Masquer le message de ${nom}`;
     $('adresseOverlay').textContent = adresseOverlay();
   }
 
   // ---------- Événements ----------
   $('btnChargerPublie').addEventListener('click', chargerPublie);
+  $('cible').addEventListener('change', majCible);
+  $('site').addEventListener('input', majCible);
+  $('site').addEventListener('change', () => { const s = siteChoisi(); if (s) $('site').value = `${s.id} – ${s.nom}`; majCible(); });
+  $('btnGenererPages').addEventListener('click', genererPages);
+  $('btnListeCsv').addEventListener('click', telechargerCsv);
   $('btnCopierAdresse').addEventListener('click', () => {
-    navigator.clipboard.writeText(adresseOverlay())
+    navigator.clipboard.writeText(adresseOverlay().split(' ')[0])
       .then(() => statut('ok', 'Adresse de l\'overlay copiée.'))
       .catch(() => statut('ko', 'Copie impossible : sélectionne l\'adresse à la main.'));
   });
@@ -1684,6 +1863,7 @@
     });
     dessinerZones();
     majFlux();
+    chargerSites();
     ajusterApercu();
     apercu();
     const jeton = lireJeton();

@@ -8,7 +8,14 @@
   var modeApercu = window.location.search.indexOf('apercu') !== -1;
   // Flux : fixé par la page (overlay-pip1.html…) ou, à défaut, par ?flux= dans l'adresse
   var fluxParam = window.FLUX_OVERLAY || (window.location.search.match(/[?&]flux=([a-z0-9-]+)/i) || [])[1];
+  // Site (External Id) : fixé par la page d'un écran (ecrans/0452-pip2.html) ou par ?site=
+  var siteParam = window.OVERLAY_SITE || (window.location.search.match(/[?&]site=([0-9a-z-]+)/i) || [])[1];
   var fichierConfig = fluxParam ? 'config-' + fluxParam.toLowerCase() + '.json' : 'config.json';
+  // Fichiers lus, du plus prioritaire au moins prioritaire :
+  //   1. message de cet écran (site + flux)  2. message du site  3. message général du flux
+  var fichiersConfig = (siteParam && fluxParam)
+    ? ['configs/' + siteParam + '-' + fluxParam.toLowerCase() + '.json', 'configs/site-' + siteParam + '.json', fichierConfig]
+    : [fichierConfig];
   var imagesApercu = {};
   var minuteries = [];        // toutes les minuteries en cours (alternances, diaporamas, son)
   var sonActuel = null;
@@ -505,19 +512,41 @@
   // ---------------------------------------------------------------
   // Lecture de la configuration (boîtiers)
   // ---------------------------------------------------------------
+  // Lit tous les fichiers de la liste, puis affiche le premier message actif par ordre de priorité.
   function lireConfig() {
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', fichierConfig + '?t=' + new Date().getTime(), true);
-    xhr.onreadystatechange = function () {
-      if (xhr.readyState !== 4 || xhr.status !== 200) { return; }
-      if (xhr.responseText === dernierTexte) { return; }
+    var resultats = [];
+    var restants = fichiersConfig.length;
+    function lire(i) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', fichiersConfig[i] + '?t=' + new Date().getTime(), true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) { return; }
+        if (xhr.status === 200) { resultats[i] = { texte: xhr.responseText }; }
+        else if (xhr.status === 404) { resultats[i] = { absent: true }; }
+        else { resultats[i] = { erreur: true }; }  // réseau coupé, serveur indisponible…
+        restants--;
+        if (restants === 0) { choisir(resultats); }
+      };
+      xhr.send();
+    }
+    for (var i = 0; i < fichiersConfig.length; i++) { lire(i); }
+  }
+  function choisir(resultats) {
+    var choisi = null, existe = false;
+    for (var i = 0; i < resultats.length; i++) {
+      var r = resultats[i];
+      if (r.erreur) { return; } // en cas de doute, on garde l'affichage actuel
+      if (!r.texte) { continue; }
+      existe = true;
       try {
-        var c = JSON.parse(xhr.responseText);
-        dernierTexte = xhr.responseText;
-        afficher(c);
-      } catch (e) { /* fichier illisible : on garde l'affichage actuel */ }
-    };
-    xhr.send();
+        var c = JSON.parse(r.texte);
+        if (c && c.actif) { choisi = r.texte; break; }
+      } catch (e) { return; } // fichier illisible : on garde l'affichage actuel
+    }
+    var cle = choisi || (existe ? 'masque' : 'aucun');
+    if (cle === dernierTexte) { return; }   // rien n'a changé
+    dernierTexte = cle;
+    afficher(choisi ? JSON.parse(choisi) : { actif: false });
   }
 
   if (modeApercu) {
