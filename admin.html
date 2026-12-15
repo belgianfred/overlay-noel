@@ -95,6 +95,9 @@
   input[type=color] { width: 100%; height: 26px; padding: 1px; border: 1px solid var(--bord); border-radius: 4px; background: #fff; }
   input[type=file] { font-size: 11px; width: 100%; }
   .ligne { display: flex; gap: 8px; }
+  .ligne-fichier { display: flex; gap: 6px; align-items: center; margin-top: 3px; }
+  .ligne-fichier input[type=file] { flex: 1 1 auto; min-width: 0; }
+  button.petit { padding: 2px 8px; font-size: 11px; white-space: nowrap; flex: 0 0 auto; }
   .ligne > div { flex: 1; min-width: 0; }
   .valeur { font-weight: 400; color: var(--doux); }
   .aide { color: var(--doux); font-size: 11px; margin-top: 2px; }
@@ -219,7 +222,10 @@
         <div id="blocImage">
           <label for="imageSeule">Image</label>
           <select id="imageSeule"></select>
-          <input type="file" id="fichierImageSeule" accept="image/png,image/jpeg,image/gif" title="Envoyer une nouvelle image">
+          <div class="ligne-fichier">
+            <input type="file" id="fichierImageSeule" accept="image/png,image/jpeg,image/gif" title="Envoyer une nouvelle image">
+            <button type="button" class="petit" data-supprimer="imageSeule" title="Supprimer du dépôt l'image choisie ci-dessus">Supprimer l'image</button>
+          </div>
           <label for="largeur">Largeur <span class="valeur" id="vLargeur"></span></label>
           <input type="range" id="largeur" min="10" max="100" step="1" value="35">
           <label for="horizontal">Position horizontale <span class="valeur" id="vHorizontal"></span></label>
@@ -254,7 +260,10 @@
 
           <label for="imageAccolee">Image accolée au texte (facultatif)</label>
           <select id="imageAccolee"></select>
-          <input type="file" id="fichierImageAccolee" accept="image/png,image/jpeg,image/gif" title="Envoyer une nouvelle image">
+          <div class="ligne-fichier">
+            <input type="file" id="fichierImageAccolee" accept="image/png,image/jpeg,image/gif" title="Envoyer une nouvelle image">
+            <button type="button" class="petit" data-supprimer="imageAccolee" title="Supprimer du dépôt l'image choisie ci-dessus">Supprimer l'image</button>
+          </div>
           <div class="ligne" id="blocOptionsImage">
             <div>
               <label for="imageCote">Côté</label>
@@ -515,6 +524,10 @@
     $('btnPublier').disabled = !etat.connecte || (actif && etat.conflitFluxActuel && !$('ignorerZones').checked);
     $('btnMasquer').disabled = !etat.connecte;
     $('btnEnregistrerProfil').disabled = !etat.connecte;
+    document.querySelectorAll('[data-supprimer]').forEach((b) => {
+      const chemin = $(b.dataset.supprimer).value;
+      b.disabled = !chemin || (!etat.imagesEnAttente[chemin] && !etat.connecte);
+    });
     const profilChoisi = !!$('listeProfils').value;
     $('btnChargerProfil').disabled = !etat.connecte || !profilChoisi;
     $('btnSupprimerProfil').disabled = !etat.connecte || !profilChoisi;
@@ -672,6 +685,7 @@
       select.value = valeur || '';
       delete select.dataset.voulu;
     });
+    majBoutons();
   }
   function nomPropre(nom) {
     return nom.normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -893,6 +907,69 @@
   new ResizeObserver(ajusterApercu).observe($('ecran'));
 
   // ---------- Envoi des images pas encore présentes dans le dépôt ----------
+  // ---------- Suppression d'une image du dépôt ----------
+  async function supprimerFichier(chemin, message) {
+    const envoyer = async (sha) => gh(chemin, 'DELETE', { message, sha, branch: params().branche });
+    let sha = etat.shas[chemin] !== undefined ? etat.shas[chemin] : await shaDe(chemin);
+    if (!sha) return; // déjà absent du dépôt
+    let r = await envoyer(sha);
+    if (r.status === 409) { sha = await shaDe(chemin); if (!sha) return; r = await envoyer(sha); }
+    if (!r.ok) {
+      const detail = await r.json().catch(() => ({}));
+      throw new Error(`suppression de ${chemin} refusée (code ${r.status}${detail.message ? ' : ' + detail.message : ''})`);
+    }
+    delete etat.shas[chemin];
+  }
+  async function supprimerImage(selectId) {
+    const chemin = $(selectId).value;
+    if (!chemin) return;
+    const nomCourt = chemin.replace(DOSSIER_IMAGES + '/', '');
+
+    // Image pas encore envoyée : on la retire simplement de la liste
+    if (etat.imagesEnAttente[chemin]) {
+      delete etat.imagesEnAttente[chemin];
+      ['imageSeule', 'imageAccolee'].forEach((id) => { if ($(id).value === chemin) $(id).value = ''; });
+      majListesImages();
+      apercu();
+      statut('ok', `Image « ${nomCourt} » retirée (elle n'avait pas encore été envoyée).`);
+      return;
+    }
+    try {
+      statut('attente', 'Vérification de l\'utilisation de l\'image…');
+      // 1. Utilisée par le message actuellement publié ? -> suppression refusée
+      const r = await gh(CHEMIN_CONFIG);
+      if (r.ok) {
+        const publie = JSON.parse(texteDepuisB64((await r.json()).content));
+        const utilisee = publie.actif && ((publie.mode === 'image' && publie.image === chemin) ||
+                                          (publie.mode !== 'image' && publie.imageAccolee === chemin));
+        if (utilisee) {
+          statut('ko', `Suppression refusée : « ${nomCourt} » est utilisée par le message affiché sur les écrans. Publie un autre message ou masque-le d'abord.`);
+          return;
+        }
+      }
+      // 2. Utilisée par des profils ? -> avertissement
+      const { profils } = await lireProfils();
+      etat.profils = profils;
+      const concernes = profils.filter((p) => p.config && (p.config.image === chemin || p.config.imageAccolee === chemin));
+      let question = `Supprimer définitivement l'image « ${nomCourt} » du dépôt ?`;
+      if (concernes.length) {
+        question += `\n\nElle est utilisée par ${concernes.length} profil(s) :\n- ${concernes.map((p) => p.nom).join('\n- ')}\n\nCes profils s'afficheront sans cette image.`;
+      }
+      if (!confirm(question)) { statut('attente', 'Suppression annulée.'); return; }
+
+      statut('attente', `Suppression de ${nomCourt}…`);
+      await supprimerFichier(chemin, `Suppression de l'image ${chemin}`);
+      etat.imagesDepot = etat.imagesDepot.filter((c) => c !== chemin);
+      ['imageSeule', 'imageAccolee'].forEach((id) => { if ($(id).value === chemin) $(id).value = ''; });
+      majListesImages();
+      majListeProfils();
+      apercu();
+      statut('ok', `Image « ${nomCourt} » supprimée du dépôt.`);
+    } catch (e) {
+      statut('ko', 'Échec de la suppression : ' + e.message);
+    }
+  }
+
   async function envoyerImages(config) {
     const utilisees = [config.mode === 'image' ? config.image : config.imageAccolee]
       .filter((c) => c && etat.imagesEnAttente[c]);
@@ -1090,6 +1167,10 @@
   $('btnChargerProfil').addEventListener('click', afficherProfil);
   $('btnEnregistrerProfil').addEventListener('click', enregistrerProfil);
   $('btnSupprimerProfil').addEventListener('click', supprimerProfil);
+  document.querySelectorAll('[data-supprimer]').forEach((b) => {
+    b.addEventListener('click', () => supprimerImage(b.dataset.supprimer));
+  });
+  ['imageSeule', 'imageAccolee'].forEach((id) => $(id).addEventListener('change', majBoutons));
   $('btnMasquer').addEventListener('click', () => { $('actif').checked = false; apercu(); publier(); });
   $('fichierImageSeule').addEventListener('change', (e) => choisirFichier(e.target, 'imageSeule', { l: 1920, h: 1080 }));
   $('fichierImageAccolee').addEventListener('change', (e) => choisirFichier(e.target, 'imageAccolee', { l: 400, h: 400 }));
