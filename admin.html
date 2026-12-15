@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestion des messages – Overlay agences</title>
+<script>try { if (localStorage.getItem('overlayTheme') !== 'clair') document.documentElement.classList.add('sombre'); } catch (e) { document.documentElement.classList.add('sombre'); }</script>
 <style>
   :root {
     --rouge: #e0001b;
@@ -249,67 +250,95 @@
   .contournement { margin-top: 4px !important; font-size: 12px; }
   .actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
 
-  /* ---- Thème « régie » sombre (couleurs uniquement ; dimensions inchangées) ---- */
-  :root { --fond: #0f1420; --carte: #182031; --bord: #2a3550; --texte: #e6eaf2; --doux: #93a0b8; --accent: #3b82f6; --vert: #16a34a; }
-  body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, Arial, sans-serif; background: radial-gradient(1200px 600px at 70% -10%, #1c2740 0%, #0f1420 60%); color: var(--texte); }
-  header { background: #0a0e17; border-bottom: 1px solid #222c42; }
-  header .signature { color: #7f8aa3; }
-  #connexionBadge { border-radius: 999px; background: #2a3550; }
-  #connexionBadge.ok { background: rgba(22,163,74,0.18); color: #4ade80; border: 1px solid rgba(74,222,128,0.35); }
-  #statut { border-radius: 999px; }
-  #statut.ok { background: rgba(22,163,74,0.15); color: #6ee7a0; }
-  #statut.ko { background: rgba(239,68,68,0.15); color: #fca5a5; }
-  #statut.attente { background: rgba(59,130,246,0.15); color: #93c5fd; }
-  .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
-  .carte h2 { font-size: 11.5px; letter-spacing: 0.1em; color: #7dd3fc; }
-  label { color: #cfd6e4; }
-  .valeur, .aide { color: var(--doux); }
-  input[type=text], input[type=password], input[type=number], select, textarea, input[type=color] { background: #0f1626; color: var(--texte); border: 1px solid #33405e; border-radius: 7px; }
-  select option { background: #0f1626; color: var(--texte); }
-  input::placeholder, textarea::placeholder { color: #66728c; }
-  input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.25); }
+  /* ---- Thème clair (mode par défaut sans la classe « sombre ») ---- */
+  :root { --fond: #eef0f4; --bord: #e1e4ea; --texte: #1b1f2a; --doux: #6b7280; --accent: #2f5bd3; }
+  body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; background: linear-gradient(180deg, #f3f4f7 0%, #e9ecf1 100%); }
+  header { background: linear-gradient(90deg, #141821 0%, #222a3a 100%); box-shadow: 0 2px 10px rgba(0,0,0,0.18); }
+  #connexionBadge, #statut, .chip, .puce, .bouton-entete { border-radius: 999px; }
+  .carte { border: 1px solid rgba(20, 24, 33, 0.06); border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 4px 14px rgba(16,24,40,0.06); }
+  .carte h2 { font-size: 11.5px; letter-spacing: 0.1em; color: var(--accent); }
+  .categorie > h3 { color: var(--accent); }
+  input[type=text], input[type=password], input[type=number], select, textarea { border-radius: 7px; border-color: #d8dce3; }
+  input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,91,211,0.15); }
   input[type=range], input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
-  input[type=file] { color: var(--doux); }
-  button { background: #222c42; color: var(--texte); border: 1px solid #33405e; border-radius: 7px; transition: background .15s, border-color .15s; }
-  button:hover:not(:disabled) { background: #2b3754; border-color: #4a5a80; }
-  button.principal { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+  button { border-radius: 7px; border-color: #d8dce3; transition: background .15s, border-color .15s; }
+  button:hover:not(:disabled) { background: #f4f6fa; }
   button.principal:hover:not(:disabled) { background: #f5112c; border-color: #f5112c; }
-  button[data-simuler] { background: var(--accent); border-color: var(--accent); }
-  button[data-simuler]:hover:not(:disabled) { background: #2563eb; border-color: #2563eb; }
-  .bouton-entete { background: transparent; border-radius: 999px; border-color: #33405e; color: #e6eaf2; }
+  button[data-simuler] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button[data-simuler]:hover:not(:disabled) { background: #2449b0; border-color: #2449b0; }
+  .bouton-entete { border-color: rgba(255,255,255,0.25); }
+  .bouton-entete:hover:not(:disabled) { background: rgba(255,255,255,0.1); }
   .bouton-entete.actif { background: var(--accent); border-color: var(--accent); }
-  .liste-elements { background: #111827; border-color: var(--bord); border-radius: 8px; }
-  .el-ligne { border-bottom-color: #222c42; }
-  .el-ligne:hover { background: #1e2a44; }
-  .el-ligne.choisi { background: #1e3a6e; box-shadow: inset 3px 0 0 var(--accent); }
-  .chip { background: #1e2a44; border-color: #33405e; color: var(--texte); }
-  .chip button { color: #fca5a5; }
-  .adresse-overlay code { background: #0f1626; color: #93c5fd; border-radius: 5px; }
-  .info { background: rgba(234,179,8,0.10); border-color: rgba(234,179,8,0.35); color: #fde68a; border-radius: 8px; }
-  .transparent-box { border-color: #4a5a80; color: #111; }
-  .transparent-box label { color: #111; }
-  .decl { background: #111827; border-color: var(--bord); border-radius: 8px; }
-  .categorie > h3 { color: #7dd3fc; }
-  .urgence { background: rgba(224,0,27,0.08); }
-  .journal div { border-bottom-color: #222c42; }
-  .barre-profils { border-bottom-color: var(--bord); }
-  .bouton-profils { background: #0f1626; }
-  .panneau-profils { background: #141c2d; border-color: #33405e; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
-  .panneau-profils .groupe-flux { color: #7dd3fc; }
-  .panneau-profils .element:hover, .panneau-profils .element.choisi { background: #1e3a6e; }
-  .type-contenu { color: #a5b4cf; }
-  #site.invalide { background: rgba(224,0,27,0.12); }
-  .ecran { border-color: #05070c; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-  .puce { background: #111827; border-color: #33405e; color: var(--doux); border-radius: 999px; }
-  .puce.ok { background: rgba(22,163,74,0.15); border-color: rgba(74,222,128,0.4); color: #86efac; }
-  .puce.ko { background: rgba(148,163,184,0.10); border-color: #33405e; color: #8b97ad; }
-  #alerteZone.ok { background: rgba(22,163,74,0.15); color: #86efac; }
-  #alerteZone.ko { background: rgba(239,68,68,0.18); color: #fca5a5; }
-  #alerteZone.attention { background: rgba(234,179,8,0.15); color: #fde68a; }
-  .logos { opacity: 0.9; }
-  .logos svg path[fill="#424548"] { fill: #e6eaf2; }
+  .el-ligne.choisi { box-shadow: inset 3px 0 0 var(--accent); }
+  .ecran { border-radius: 10px; box-shadow: 0 6px 20px rgba(16,24,40,0.18); }
+  .liste-elements, .decl, .info { border-radius: 8px; }
+  .panneau-profils { border-radius: 10px; box-shadow: 0 10px 30px rgba(16,24,40,0.18); }
   .colonne::-webkit-scrollbar { width: 8px; }
-  .colonne::-webkit-scrollbar-thumb { background: #2f3b57; border-radius: 8px; }
+  .colonne::-webkit-scrollbar-thumb { background: #c9ced8; border-radius: 8px; }
+  .puce.ko { background: #f1f3f6; border-color: #d8dce3; color: #8a91a0; }
+  #btnTheme { margin-left: 4px; }
+
+  /* ---- Thème « régie » sombre (couleurs uniquement ; dimensions inchangées) ---- */
+  html.sombre { --fond: #0f1420; --carte: #182031; --bord: #2a3550; --texte: #e6eaf2; --doux: #93a0b8; --accent: #3b82f6; --vert: #16a34a; }
+  html.sombre body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, Arial, sans-serif; background: radial-gradient(1200px 600px at 70% -10%, #1c2740 0%, #0f1420 60%); color: var(--texte); }
+  html.sombre header { background: #0a0e17; border-bottom: 1px solid #222c42; }
+  html.sombre header .signature { color: #7f8aa3; }
+  html.sombre #connexionBadge { border-radius: 999px; background: #2a3550; }
+  html.sombre #connexionBadge.ok { background: rgba(22,163,74,0.18); color: #4ade80; border: 1px solid rgba(74,222,128,0.35); }
+  html.sombre #statut { border-radius: 999px; }
+  html.sombre #statut.ok { background: rgba(22,163,74,0.15); color: #6ee7a0; }
+  html.sombre #statut.ko { background: rgba(239,68,68,0.15); color: #fca5a5; }
+  html.sombre #statut.attente { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  html.sombre .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+  html.sombre .carte h2 { font-size: 11.5px; letter-spacing: 0.1em; color: #7dd3fc; }
+  html.sombre label { color: #cfd6e4; }
+  html.sombre .valeur, html.sombre .aide { color: var(--doux); }
+  html.sombre input[type=text], html.sombre input[type=password], html.sombre input[type=number], html.sombre select, html.sombre textarea, html.sombre input[type=color] { background: #0f1626; color: var(--texte); border: 1px solid #33405e; border-radius: 7px; }
+  html.sombre select option { background: #0f1626; color: var(--texte); }
+  html.sombre input::placeholder, html.sombre textarea::placeholder { color: #66728c; }
+  html.sombre input[type=text]:focus, html.sombre input[type=password]:focus, html.sombre input[type=number]:focus, html.sombre select:focus, html.sombre textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.25); }
+  html.sombre input[type=range], html.sombre input[type=checkbox], html.sombre input[type=radio] { accent-color: var(--accent); }
+  html.sombre input[type=file] { color: var(--doux); }
+  html.sombre button { background: #222c42; color: var(--texte); border: 1px solid #33405e; border-radius: 7px; transition: background .15s, border-color .15s; }
+  html.sombre button:hover:not(:disabled) { background: #2b3754; border-color: #4a5a80; }
+  html.sombre button.principal { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+  html.sombre button.principal:hover:not(:disabled) { background: #f5112c; border-color: #f5112c; }
+  html.sombre button[data-simuler] { background: var(--accent); border-color: var(--accent); }
+  html.sombre button[data-simuler]:hover:not(:disabled) { background: #2563eb; border-color: #2563eb; }
+  html.sombre .bouton-entete { background: transparent; border-radius: 999px; border-color: #33405e; color: #e6eaf2; }
+  html.sombre .bouton-entete.actif { background: var(--accent); border-color: var(--accent); }
+  html.sombre .liste-elements { background: #111827; border-color: var(--bord); border-radius: 8px; }
+  html.sombre .el-ligne { border-bottom-color: #222c42; }
+  html.sombre .el-ligne:hover { background: #1e2a44; }
+  html.sombre .el-ligne.choisi { background: #1e3a6e; box-shadow: inset 3px 0 0 var(--accent); }
+  html.sombre .chip { background: #1e2a44; border-color: #33405e; color: var(--texte); }
+  html.sombre .chip button { color: #fca5a5; }
+  html.sombre .adresse-overlay code { background: #0f1626; color: #93c5fd; border-radius: 5px; }
+  html.sombre .info { background: rgba(234,179,8,0.10); border-color: rgba(234,179,8,0.35); color: #fde68a; border-radius: 8px; }
+  html.sombre .transparent-box { border-color: #4a5a80; color: #111; }
+  html.sombre .transparent-box label { color: #111; }
+  html.sombre .decl { background: #111827; border-color: var(--bord); border-radius: 8px; }
+  html.sombre .categorie > h3 { color: #7dd3fc; }
+  html.sombre .urgence { background: rgba(224,0,27,0.08); }
+  html.sombre .journal div { border-bottom-color: #222c42; }
+  html.sombre .barre-profils { border-bottom-color: var(--bord); }
+  html.sombre .bouton-profils { background: #0f1626; }
+  html.sombre .panneau-profils { background: #141c2d; border-color: #33405e; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+  html.sombre .panneau-profils .groupe-flux { color: #7dd3fc; }
+  html.sombre .panneau-profils .element:hover, html.sombre .panneau-profils .element.choisi { background: #1e3a6e; }
+  html.sombre .type-contenu { color: #a5b4cf; }
+  html.sombre #site.invalide { background: rgba(224,0,27,0.12); }
+  html.sombre .ecran { border-color: #05070c; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  html.sombre .puce { background: #111827; border-color: #33405e; color: var(--doux); border-radius: 999px; }
+  html.sombre .puce.ok { background: rgba(22,163,74,0.15); border-color: rgba(74,222,128,0.4); color: #86efac; }
+  html.sombre .puce.ko { background: rgba(148,163,184,0.10); border-color: #33405e; color: #8b97ad; }
+  html.sombre #alerteZone.ok { background: rgba(22,163,74,0.15); color: #86efac; }
+  html.sombre #alerteZone.ko { background: rgba(239,68,68,0.18); color: #fca5a5; }
+  html.sombre #alerteZone.attention { background: rgba(234,179,8,0.15); color: #fde68a; }
+  html.sombre .logos { opacity: 0.9; }
+  html.sombre .logos svg path[fill="#424548"] { fill: #e6eaf2; }
+  html.sombre .colonne::-webkit-scrollbar { width: 8px; }
+  html.sombre .colonne::-webkit-scrollbar-thumb { background: #2f3b57; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -318,6 +347,7 @@
   <span class="signature">Imaginé par F.Lancelle</span>
   <span id="connexionBadge">Non connecté</span>
   <button type="button" id="btnModeAuto" class="bouton-entete" title="Afficher l'automatisation (déclencheurs et règles)">⚡ Automatisation</button>
+    <button type="button" class="bouton-entete" id="btnTheme" title="Passer en mode clair ou sombre"></button>
   <span id="statut"></span>
 </header>
 
@@ -2129,6 +2159,15 @@
   }
   $('btnAdresse').addEventListener('click', () => afficherAdresse($('ligneAdresse').classList.contains('masquee')));
   try { if (localStorage.getItem('overlayAdresseCachee') === '1') afficherAdresse(false); } catch (e) {}
+  function majBoutonTheme() {
+    $('btnTheme').textContent = document.documentElement.classList.contains('sombre') ? '☀ Mode clair' : '☾ Mode sombre';
+  }
+  $('btnTheme').addEventListener('click', () => {
+    const sombre = document.documentElement.classList.toggle('sombre');
+    try { localStorage.setItem('overlayTheme', sombre ? 'sombre' : 'clair'); } catch (e) {}
+    majBoutonTheme();
+  });
+  majBoutonTheme();
   $('btnConnexion').addEventListener('click', connexion);
   $('btnOublier').addEventListener('click', oublierJeton);
   $('btnPublier').addEventListener('click', publier);
