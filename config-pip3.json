@@ -1,5 +1,5 @@
 {
-  "actif": false,
+  "actif": true,
   "mode": "composition",
   "hauteur": 25,
   "image": "",
@@ -27,7 +27,7 @@
   "ignorerZones": true,
   "affichage": {
     "mode": "unefois",
-    "duree": 8,
+    "duree": 20,
     "intervalle": 8
   },
   "composition": {
@@ -35,21 +35,21 @@
     "elements": [
       {
         "type": "image",
-        "x": 50.3,
-        "y": 73.5,
-        "entree": "rebond",
+        "x": 50.5,
+        "y": 77.8,
+        "entree": "bas",
         "effet": "pulsation",
         "dureeAffichage": 5,
         "toujours": false,
         "images": [
-          "images/20261215-175409-marbles-foot.png"
+          "images/20261215-174720-power-ramp.png"
         ],
-        "largeur": 70.9,
+        "largeur": 74.7,
         "duree": 5,
         "transition": "fondu"
       }
     ]
   },
   "son": null,
-  "maj": "2026-12-15T20:49:48.629Z"
+  "maj": "2026-12-15T20:50:15.441Z"
 }
