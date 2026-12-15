@@ -169,41 +169,6 @@
         "maj": "2026-12-14T23:57:46.681Z"
       },
       "maj": "2026-12-14T23:57:49.696Z"
-    },
-    {
-      "nom": "PIP2 PMU – Image seule – Liege tst",
-      "flux": "pip2",
-      "type": "Image seule",
-      "libelle": "Liege tst",
-      "config": {
-        "actif": true,
-        "mode": "image",
-        "hauteur": 40,
-        "image": "images/20261215-121600-affrontement.png",
-        "largeur": 95,
-        "horizontal": 50,
-        "messages": [
-          "Joyeux Noël",
-          "Vrolijk Kerstfeest",
-          "Merry Christmas"
-        ],
-        "animation": "alternance",
-        "duree": 5,
-        "vitesse": 20,
-        "taille": 67,
-        "couleurTexte": "#ffffff",
-        "couleurContour": "#000000",
-        "epaisseurContour": 1,
-        "fondTransparent": true,
-        "couleurFond": "#e0001b",
-        "opaciteFond": 85,
-        "imageAccolee": "images/20261215-000022-portrait-caricatural-du-pere-noel-barbu.png",
-        "imageCote": "gauche",
-        "imageFond": "texte",
-        "ignorerZones": true,
-        "maj": "2026-12-15T11:24:59.198Z"
-      },
-      "maj": "2026-12-15T11:24:59.574Z"
     }
   ]
 }
