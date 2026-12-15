@@ -11,10 +11,12 @@
   // Site (External Id) : fixé par la page d'un écran (ecrans/0452-pip2.html) ou par ?site=
   var siteParam = window.OVERLAY_SITE || (window.location.search.match(/[?&]site=([0-9a-z-]+)/i) || [])[1];
   var fichierConfig = fluxParam ? 'config-' + fluxParam.toLowerCase() + '.json' : 'config.json';
-  // Fichiers lus, du plus prioritaire au moins prioritaire :
-  //   1. message de cet écran (site + flux)  2. message du site  3. message général du flux
+  // Fichier lu :
+  //   - page d'un écran (site + flux) : son fichier final ecrans/SITE-pipN.json, qui contient déjà
+  //     le message choisi (écran > site > flux) par la page de gestion ou l'automatiseur : 1 seule requête ;
+  //   - page d'un flux (overlay-pipN.html) : config-pipN.json.
   var fichiersConfig = (siteParam && fluxParam)
-    ? ['configs/' + siteParam + '-' + fluxParam.toLowerCase() + '.json', 'configs/site-' + siteParam + '.json', fichierConfig]
+    ? ['ecrans/' + siteParam + '-' + fluxParam.toLowerCase() + '.json']
     : [fichierConfig];
   var imagesApercu = {};
   var minuteries = [];        // minuteries du contenu affiché (alternances, diaporamas, séquences, son)

@@ -1815,9 +1815,10 @@
       statut('attente', 'Publication du message…');
       const texte = JSON.stringify(config, null, 2) + '\n';
       const nomFlux = libelleCible();
-      await ecrireFichier(cheminPublication, b64DepuisTexte(texte), `${config.actif ? 'Mise à jour du message' : 'Message masqué'} – ${nomFlux}`);
+      const n = await envoyerAvecEcrans({ [cheminPublication]: texte }, ecransTouches(cheminPublication),
+        `${config.actif ? 'Mise à jour du message' : 'Message masqué'} – ${nomFlux}`);
       majListesImages();
-      statut('ok', `${config.actif ? 'Message publié' : 'Message masqué'} sur ${nomFlux} à ${new Date().toLocaleTimeString('fr-BE')}.`);
+      statut('ok', `${config.actif ? 'Message publié' : 'Message masqué'} sur ${nomFlux} à ${new Date().toLocaleTimeString('fr-BE')}` + (n ? ` (${n} écran${n > 1 ? 's' : ''} mis à jour).` : '.'));
     } catch (e) {
       statut('ko', 'Échec de publication : ' + e.message);
     } finally {
@@ -1911,24 +1912,78 @@
     }
     return r.json();
   }
+  // ---- Fichier final de chaque écran (ecrans/SITE-pipN.json) ----
+  // Le boîtier ne lit que ce fichier : il contient le message à afficher, déjà choisi
+  // dans l'ordre de priorité écran > site > flux (même règle que l'automatiseur).
+  function sourcesEcran(site, flux) {
+    return [`configs/${site}-${flux}.json`, `configs/site-${site}.json`, `config-${flux}.json`];
+  }
+  function texteFinal(lecture, site, flux) {
+    for (const chemin of sourcesEcran(site, flux)) {
+      const t = lecture(chemin);
+      if (t === null) continue;
+      let c;
+      try { c = JSON.parse(t); } catch (e) { continue; }
+      if (c && c.actif) return JSON.stringify(c) + '\n';
+    }
+    return JSON.stringify({ actif: false }) + '\n';
+  }
+  // Écrans concernés par un fichier de message
+  function ecransTouches(chemin) {
+    let m;
+    if ((m = chemin.match(/^config-(pip\d)\.json$/))) return etat.sites.map((s) => ({ site: s.id, flux: m[1] }));
+    if ((m = chemin.match(/^configs\/site-(\d{4})\.json$/))) return Object.keys(FLUX).map((f) => ({ site: m[1], flux: f }));
+    if ((m = chemin.match(/^configs\/(\d{4})-(pip\d)\.json$/))) return [{ site: m[1], flux: m[2] }];
+    return [];
+  }
+  // Envoie en une seule fois (un seul commit) les fichiers donnés et les fichiers finaux des écrans concernés.
+  // Renvoie le nombre de fichiers d'écran écrits.
+  async function envoyerAvecEcrans(fichiers, ecrans, message) {
+    const branche = params().branche;
+    for (let essai = 1; ; essai++) {
+      try {
+        const ref = await ghApi(`git/ref/heads/${encodeURIComponent(branche)}`);
+        const commit = await ghApi(`git/commits/${ref.object.sha}`);
+        const arbre = await ghApi(`git/trees/${commit.tree.sha}?recursive=1`);
+        const shas = {};
+        arbre.tree.forEach((e) => { if (e.type === 'blob') shas[e.path] = e.sha; });
+        // Fichiers finaux seulement si les pages des écrans existent (ou sont dans cet envoi)
+        const pagesPresentes = Object.keys(shas).some((p) => p.startsWith('ecrans/')) || Object.keys(fichiers).some((p) => p.startsWith('ecrans/'));
+        const liste = pagesPresentes ? ecrans : [];
+        // Lecture des messages actuels nécessaires au choix
+        const besoin = new Set();
+        liste.forEach((e) => sourcesEcran(e.site, e.flux).forEach((c) => { if (!(c in fichiers) && shas[c]) besoin.add(c); }));
+        const textes = {};
+        await Promise.all([...besoin].map(async (c) => { textes[c] = texteDepuisB64((await ghApi(`git/blobs/${shas[c]}`)).content); }));
+        const lecture = (c) => (c in fichiers ? fichiers[c] : (c in textes ? textes[c] : null));
+        const tree = Object.keys(fichiers).map((c) => ({ path: c, mode: '100644', type: 'blob', content: fichiers[c] }));
+        liste.forEach((e) => tree.push({ path: `ecrans/${e.site}-${e.flux}.json`, mode: '100644', type: 'blob', content: texteFinal(lecture, e.site, e.flux) }));
+        const nouvelArbre = await ghApi('git/trees', 'POST', { base_tree: commit.tree.sha, tree });
+        const nouveauCommit = await ghApi('git/commits', 'POST', { message, tree: nouvelArbre.sha, parents: [ref.object.sha] });
+        await ghApi(`git/refs/heads/${encodeURIComponent(branche)}`, 'PATCH', { sha: nouveauCommit.sha });
+        etat.shas = {}; // les empreintes connues ne sont plus à jour
+        return liste.length;
+      } catch (e) {
+        // 422 : quelqu'un (l'automatiseur) a publié entre-temps : on recommence à partir de la nouvelle version
+        if (essai < 3 && /code 422|code 409/.test(e.message)) { await new Promise((ok) => setTimeout(ok, 1500)); continue; }
+        throw e;
+      }
+    }
+  }
   async function genererPages() {
     const n = etat.sites.length * Object.keys(FLUX).length;
-    if (!confirm(`Créer ou mettre à jour ${n} pages (${etat.sites.length} sites × ${Object.keys(FLUX).length} flux) dans le dossier ecrans/ du dépôt ?\n\nTout est envoyé en une seule fois. Les messages déjà publiés ne sont pas modifiés.`)) return;
+    if (!confirm(`Créer ou mettre à jour ${n} pages (${etat.sites.length} sites × ${Object.keys(FLUX).length} flux) dans le dossier ecrans/ du dépôt ?\n\nChaque page reçoit aussi son fichier de message (ecrans/SITE-pipN.json), calculé à partir des messages déjà publiés, qui ne sont pas modifiés.\n\nTout est envoyé en une seule fois.`)) return;
     try {
-      const branche = params().branche;
       statut('attente', `Préparation de ${n} pages…`);
-      const ref = await ghApi(`git/ref/heads/${encodeURIComponent(branche)}`);
-      const commit = await ghApi(`git/commits/${ref.object.sha}`);
-      const tree = [];
+      const pages = {};
+      const ecrans = [];
       etat.sites.forEach((site) => Object.keys(FLUX).forEach((flux) => {
-        tree.push({ path: `ecrans/${site.id}-${flux}.html`, mode: '100644', type: 'blob', content: pageEcran(site, flux) });
+        pages[`ecrans/${site.id}-${flux}.html`] = pageEcran(site, flux);
+        ecrans.push({ site: site.id, flux });
       }));
-      statut('attente', `Envoi de ${n} pages…`);
-      const nouvelArbre = await ghApi('git/trees', 'POST', { base_tree: commit.tree.sha, tree });
-      const nouveauCommit = await ghApi('git/commits', 'POST', { message: `Pages des écrans (${n})`, tree: nouvelArbre.sha, parents: [ref.object.sha] });
-      await ghApi(`git/refs/heads/${encodeURIComponent(branche)}`, 'PATCH', { sha: nouveauCommit.sha });
-      etat.shas = {}; // les empreintes connues ne sont plus à jour
-      statut('ok', `${n} pages des écrans créées dans ecrans/. En ligne dans 1 à 3 minutes.`);
+      statut('attente', `Envoi de ${n} pages et de leurs messages…`);
+      await envoyerAvecEcrans(pages, ecrans, `Pages des écrans et messages des écrans (${n})`);
+      statut('ok', `${n} pages des écrans et leurs messages créés dans ecrans/. En ligne dans 1 à 3 minutes.`);
     } catch (e) {
       statut('ko', 'Création des pages impossible : ' + e.message);
     }
