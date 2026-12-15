@@ -199,6 +199,10 @@
   .flux-gras { font-weight: 700; }
   .barre-profils b, .barre-flux b { white-space: nowrap; }
   .barre-flux input { flex: 1 1 auto; min-width: 0; width: auto; }
+  #cible .option-danger { color: #d1001a; font-weight: 700; }
+  #cible .option-normale { color: var(--texte); font-weight: 400; }
+  #cible.cible-danger { color: #d1001a; font-weight: 700; border-color: #e0001b; }
+  html.sombre #cible .option-danger, html.sombre #cible.cible-danger { color: #ff5a6e; }
   #site.invalide { border-color: var(--rouge); background: #fff5f5; }
   .barre-flux { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .barre-flux select { width: auto; }
@@ -617,9 +621,9 @@
       <div class="barre-flux">
         <b>Publier pour :</b>
         <select id="cible">
-          <option value="flux">Tout le flux (tous les sites)</option>
-          <option value="site">Un site (ses 4 écrans)</option>
-          <option value="ecran">Un écran (site + flux)</option>
+          <option value="flux" class="option-danger">⚠️ Tout le flux (tous les sites)</option>
+          <option value="site" class="option-normale">Un site (ses 4 écrans)</option>
+          <option value="ecran" class="option-normale">Un écran (site + flux)</option>
         </select>
         <input type="text" id="site" list="listeSites" placeholder="Site : numéro ou nom" autocomplete="off">
         <datalist id="listeSites"></datalist>
@@ -1813,6 +1817,14 @@
     }
     const cheminPublication = cheminCible();
     if (!cheminPublication) { statut('ko', 'Choisis d\'abord un site dans la liste (numéro ou nom).'); $('site').focus(); return; }
+    // Avertissement : publication sur tout un flux (tous les sites)
+    if ($('cible').value === 'flux') {
+      const action = config.actif ? 'publier ce message' : 'masquer le message';
+      if (!confirm(`⚠️ Attention : tu vas ${action} sur TOUT le flux ${libelleCible()}, c'est-à-dire sur les ${etat.sites.length} sites.\n\nLes sites et les écrans qui ont leur propre message le gardent.\n\nContinuer ?`)) {
+        statut('attente', 'Publication annulée.');
+        return;
+      }
+    }
     $('btnPublier').disabled = true;
     $('btnMasquer').disabled = true;
     try {
@@ -1877,6 +1889,7 @@
   function majCible() {
     const cible = $('cible').value;
     $('site').classList.toggle('cache', cible === 'flux');
+    $('cible').classList.toggle('cible-danger', cible === 'flux');
     $('site').classList.toggle('invalide', cible !== 'flux' && !!$('site').value.trim() && !siteChoisi());
     majFlux();
     verifierZones();
