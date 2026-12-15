@@ -35,21 +35,21 @@
     "elements": [
       {
         "type": "image",
-        "x": 49.8,
-        "y": 70.4,
-        "entree": "rebond",
-        "effet": "flottement",
+        "x": 35.8,
+        "y": 27.8,
+        "entree": "haut",
+        "effet": "pulsation",
         "dureeAffichage": 5,
         "toujours": false,
         "images": [
-          "images/20261215-175409-marbles-foot.png"
+          "images/20261215-175304-arrivee.png"
         ],
-        "largeur": 85.4,
+        "largeur": 70.9,
         "duree": 5,
         "transition": "fondu"
       }
     ]
   },
   "son": null,
-  "maj": "2026-12-15T20:40:05.290Z"
+  "maj": "2026-12-15T20:45:07.456Z"
 }
