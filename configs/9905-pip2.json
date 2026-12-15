@@ -1,9 +1,9 @@
 {
   "actif": true,
-  "mode": "composition",
-  "hauteur": 25,
-  "image": "",
-  "largeur": 35,
+  "mode": "image",
+  "hauteur": 55,
+  "image": "images/20261215-175512-ssbt.png",
+  "largeur": 100,
   "horizontal": 50,
   "messages": [
     "Joyeux Noël",
@@ -25,9 +25,9 @@
   "imageFond": "texte",
   "ignorerZones": true,
   "affichage": {
-    "mode": "repetition",
+    "mode": "permanent",
     "duree": 20,
-    "intervalle": 5
+    "intervalle": 8
   },
   "composition": {
     "enchainement": "ensemble",
@@ -50,5 +50,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-15T19:03:28.549Z"
+  "maj": "2026-12-15T19:06:34.204Z"
 }
