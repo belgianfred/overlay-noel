@@ -1,10 +1,11 @@
 {
-  "actif": true,
+  "actif": false,
   "mode": "composition",
   "hauteur": 25,
   "image": "",
   "largeur": 35,
   "horizontal": 50,
+  "horizontalTexte": 50,
   "messages": [
     "Joyeux Noël",
     "Vrolijk Kerstfeest",
@@ -50,9 +51,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-15T18:27:43.461Z",
-  "automatique": {
-    "declencheur": "marbles-foot",
-    "id": "1797359236071-m6k5p"
-  }
+  "maj": "2026-12-15T20:49:48.629Z"
 }
