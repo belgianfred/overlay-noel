@@ -1,5 +1,5 @@
 {
-  "actif": false,
+  "actif": true,
   "mode": "texte",
   "hauteur": 28,
   "image": "images/20261215-175512-ssbt.png",
@@ -26,7 +26,7 @@
   "imageFond": "texte",
   "ignorerZones": true,
   "affichage": {
-    "mode": "repetition",
+    "mode": "permanent",
     "duree": 25,
     "intervalle": 1
   },
@@ -51,5 +51,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-15T20:26:48.477Z"
+  "maj": "2026-12-15T20:28:28.514Z"
 }
