@@ -263,6 +263,16 @@
               <button type="button" class="petit" data-ajout="video">+ Vidéo</button>
             </span>
           </div>
+          <div class="ligne" style="align-items:flex-end;margin-bottom:4px">
+            <div>
+              <label for="enchainement">Enchaînement</label>
+              <select id="enchainement">
+                <option value="ensemble">Tous ensemble</option>
+                <option value="sequence">L'un après l'autre (séquence)</option>
+              </select>
+            </div>
+            <div style="flex:0 0 auto"><button type="button" class="petit" id="btnLecture" title="Voir l'enchaînement réel dans l'aperçu">▶ Lire la séquence</button></div>
+          </div>
           <div id="listeElements" class="liste-elements"></div>
           <div class="aide">Clique un élément pour le régler. Dans l'aperçu : glisse-le pour le déplacer, tire le carré jaune pour l'agrandir. Le dernier de la liste passe au premier plan.</div>
 
@@ -872,7 +882,7 @@
       imageCote: $('imageCote').value,
       imageFond: $('imageFond').value,
       ignorerZones: $('ignorerZones').checked,
-      composition: { elements: JSON.parse(JSON.stringify(etat.compo.elements)) },
+      composition: { enchainement: $('enchainement').value, elements: JSON.parse(JSON.stringify(etat.compo.elements)) },
       son: modeChoisi() === 'composition' && $('sonFichier').value ? {
         fichier: $('sonFichier').value,
         mode: $('sonMode').value,
@@ -890,6 +900,7 @@
     document.querySelector(`input[name=mode][value=${mode}]`).checked = true;
     etat.compo.elements = (c.composition && Array.isArray(c.composition.elements)) ? JSON.parse(JSON.stringify(c.composition.elements)) : [];
     etat.selection = etat.compo.elements.length ? 0 : -1;
+    $('enchainement').value = (c.composition && c.composition.enchainement === 'sequence') ? 'sequence' : 'ensemble';
     const son = c.son || {};
     $('sonFichier').dataset.voulu = son.fichier || '';
     $('sonMode').value = son.mode === 'intervalle' ? 'intervalle' : 'une-fois';
@@ -937,6 +948,9 @@
     $('vIntervalle').textContent = `(${$('sonIntervalle').value} min)`;
     $('vVolume').textContent = `(${$('sonVolume').value} %)`;
     $('btnEcouter').disabled = !$('sonFichier').value;
+    if (!enSequence() && etat.lecture) etat.lecture = false;
+    $('btnLecture').disabled = !enSequence();
+    $('btnLecture').textContent = etat.lecture ? '■ Arrêter la lecture' : '▶ Lire la séquence';
     // En mode image seule, la position verticale passe sous la position horizontale
     const cible = $(mode === 'image' ? 'emplacementHauteurImage' : 'emplacementHauteurStyle');
     if ($('blocHauteur').parentNode !== cible) cible.appendChild($('blocHauteur'));
@@ -1035,7 +1049,9 @@
   // =====================================================================
   // Composition animée : liste des éléments et réglages de l'élément choisi
   // =====================================================================
-  etat.compo = { elements: [] };
+  etat.compo = { elements: [], enchainement: 'ensemble' };
+  etat.lecture = false;
+  const enSequence = () => $('enchainement').value === 'sequence';
   etat.selection = -1;
 
   const TYPES_ELEMENT = { image: 'Image', texte: 'Texte', video: 'Vidéo' };
@@ -1045,7 +1061,7 @@
   const TRANSITIONS = [['fondu', 'Fondu'], ['glissement', 'Glissement'], ['zoom', 'Zoom']];
 
   function nouvelElement(type) {
-    const commun = { type, x: 50, y: 50, entree: 'fondu', effet: 'aucun' };
+    const commun = { type, x: 50, y: 50, entree: 'fondu', effet: 'aucun', dureeAffichage: 5, toujours: false };
     if (type === 'image') return { ...commun, images: [], largeur: 30, duree: 5, transition: 'fondu' };
     if (type === 'video') return { ...commun, video: '', largeur: 35, sonVideo: false };
     return { ...commun, entree: 'zoom', lignes: ['Votre texte'], duree: 5, taille: 40, couleurTexte: '#ffffff',
@@ -1069,7 +1085,7 @@
       <div class="el-ligne${i === etat.selection ? ' choisi' : ''}" data-i="${i}">
         <span class="num">${i + 1}</span>
         <span class="type">${TYPES_ELEMENT[e.type]}</span>
-        <span class="resume">${echapper(resumeElement(e))}</span>
+        <span class="resume">${echapper(resumeElement(e))}${enSequence() ? (e.toujours ? ' · toujours affiché' : ` · ${e.dureeAffichage || 5} s`) : ''}</span>
         <button type="button" data-action="haut" title="Vers l'arrière-plan"${i === 0 ? ' disabled' : ''}>▲</button>
         <button type="button" data-action="bas" title="Vers le premier plan"${i === els.length - 1 ? ' disabled' : ''}>▼</button>
         <button type="button" data-action="suppr" title="Retirer cet élément">✕</button>
@@ -1142,6 +1158,10 @@
         <div class="ligne${e.fondTransparent ? ' grise' : ''}"><div><label>Fond</label><input type="color" data-champ="couleurFond"></div>
           <div>${curseur('opaciteFond', 'Opacité', 0, 100, 5, '%')}</div></div>`;
     }
+    if (enSequence()) {
+      h += `<div class="ligne" style="align-items:flex-end"><div class="${e.toujours ? 'grise' : ''}">${curseur('dureeAffichage', 'Durée d\'affichage', 1, 60, 1, 's')}</div>
+        <div><label class="inline"><input type="checkbox" data-champ="toujours"> Toujours affiché</label></div></div>`;
+    }
     h += `<div class="ligne"><div>${curseur('x', 'Horizontal', 0, 100, 0.5, '%')}</div><div>${curseur('y', 'Vertical', 0, 100, 0.5, '%')}</div></div>
       <div class="aide">Position du centre de l'élément · ou glisse-le dans l'aperçu.</div>
       <div class="ligne">${liste('entree', 'Animation d\'entrée', ENTREES)}${liste('effet', 'Effet continu', EFFETS)}</div>`;
@@ -1177,7 +1197,7 @@
     majChampsPanneau();
     renderListe();
     // certains choix changent le contenu du panneau (diaporama, fond, alternance)
-    if (['fondTransparent', 'video'].includes(champ)) renderPanneau();
+    if (['fondTransparent', 'video', 'toujours'].includes(champ)) renderPanneau();
     if (champ === 'lignes') {
       const plusieurs = e.lignes.length > 1;
       if (plusieurs !== !!$('blocElement').querySelector('[data-champ="duree"]')) renderPanneau();
@@ -1212,6 +1232,14 @@
     }
     const sup = ev.target.dataset.supprimer;
     if (sup) supprimerImage(sup);
+  });
+
+  // ---- Séquence ----
+  $('enchainement').addEventListener('change', () => { etat.lecture = false; renderListe(); renderPanneau(); apercu(); });
+  $('btnLecture').addEventListener('click', () => {
+    etat.lecture = !etat.lecture;
+    statut('attente', etat.lecture ? 'Lecture de la séquence dans l\'aperçu. Clique sur « Arrêter la lecture » pour revenir au placement des éléments.' : 'Lecture arrêtée : tous les éléments sont visibles pour les placer.');
+    apercu();
   });
 
   // ---- Son ----
@@ -1250,7 +1278,8 @@
     Object.entries(etat.imagesEnAttente).forEach(([chemin, i]) => { images[chemin] = i.dataURL; });
     const cadre = $('apercu');
     if (cadre.contentWindow) {
-      cadre.contentWindow.postMessage({ type: 'apercu', config: configDepuisFormulaire(), images, selection: etat.selection }, '*');
+      cadre.contentWindow.postMessage({ type: 'apercu', config: configDepuisFormulaire(), images, selection: etat.selection,
+        lecture: etat.lecture && modeChoisi() === 'composition' && enSequence() }, '*');
     }
   }
   function ajusterApercu() {

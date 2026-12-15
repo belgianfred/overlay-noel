@@ -15,6 +15,7 @@
   var dernierTexte = '';
   var configActuelle = null;
   var selection = -1;         // élément choisi dans l'aperçu (composition)
+  var lectureApercu = false;  // aperçu : la séquence est-elle en cours de lecture ?
 
   function el(id) { return document.getElementById(id); }
   function nombre(v, defaut) { var n = parseFloat(v); return isNaN(n) ? defaut : n; }
@@ -273,13 +274,53 @@
     return pos;
   }
 
+  // Recalcule la hauteur des diaporamas d'un bloc (nécessaire quand il était caché)
+  function ajusterDiapos(bloc) {
+    var d = bloc.querySelectorAll('.diapo');
+    for (var i = 0; i < d.length; i++) {
+      var ratio = parseFloat(d[i].getAttribute('data-ratio')) || 0.5625;
+      d[i].style.height = Math.round(d[i].offsetWidth * ratio) + 'px';
+    }
+  }
+
+  // Enchaînement « l'un après l'autre » : chaque élément s'affiche pendant sa durée,
+  // dans l'ordre de la liste, puis la séquence recommence.
+  // Les éléments « toujours affichés » restent visibles pendant toute la séquence.
+  function lancerSequence(blocs, elements) {
+    var ordre = [];
+    for (var i = 0; i < elements.length; i++) {
+      if (!elements[i].toujours) { ordre.push(i); }
+    }
+    if (!ordre.length) { return; }
+    for (var j = 0; j < ordre.length; j++) { blocs[ordre[j]].style.display = 'none'; }
+    var k = 0;
+    function etape() {
+      var n = ordre[k];
+      var bloc = blocs[n];
+      bloc.style.display = '';   // réafficher relance l'animation d'entrée
+      ajusterDiapos(bloc);
+      var v = bloc.querySelector('video');
+      if (v) { try { v.currentTime = 0; var p = v.play(); if (p && p.catch) { p.catch(function () {}); } } catch (e) {} }
+      minuteries.push(setTimeout(function () {
+        if (ordre.length > 1) { bloc.style.display = 'none'; }
+        k = (k + 1) % ordre.length;
+        etape();
+      }, borne(nombre(elements[n].dureeAffichage, 5), 1, 600) * 1000));
+    }
+    etape();
+  }
+
   function afficherComposition(c) {
     var compo = el('compo');
     compo.className = '';
     var elements = (c.composition && c.composition.elements) || [];
+    var blocs = [];
     for (var i = 0; i < elements.length; i++) {
-      compo.appendChild(creerElement(elements[i], i));
+      blocs.push(compo.appendChild(creerElement(elements[i], i)));
     }
+    // Dans l'aperçu, tous les éléments restent visibles pour les placer, sauf pendant « Lire la séquence »
+    var sequence = c.composition && c.composition.enchainement === 'sequence';
+    if (sequence && (!modeApercu || lectureApercu)) { lancerSequence(blocs, elements); }
   }
 
   // ---------------------------------------------------------------
@@ -438,6 +479,7 @@
   }
   function envoyerMesure() {
     if (!modeApercu || !window.parent) { return; }
+    if (lectureApercu) { return; } // pendant la lecture, la vérification garde les mesures de tous les éléments
     var rects = [];
     var c = configActuelle;
     if (c && c.actif && c.mode === 'composition') {
@@ -484,6 +526,7 @@
       if (d && d.type === 'apercu') {
         imagesApercu = d.images || {};
         selection = typeof d.selection === 'number' ? d.selection : -1;
+        lectureApercu = !!d.lecture;
         afficher(d.config);
       }
     });
