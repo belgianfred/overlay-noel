@@ -5,6 +5,7 @@
   "image": "",
   "largeur": 35,
   "horizontal": 50,
+  "horizontalTexte": 50,
   "messages": [
     "Joyeux Noël",
     "Vrolijk Kerstfeest",
@@ -26,7 +27,7 @@
   "ignorerZones": true,
   "affichage": {
     "mode": "unefois",
-    "duree": 20,
+    "duree": 12,
     "intervalle": 8
   },
   "composition": {
@@ -34,21 +35,21 @@
     "elements": [
       {
         "type": "image",
-        "x": 50.5,
-        "y": 77.8,
-        "entree": "bas",
-        "effet": "pulsation",
+        "x": 49.8,
+        "y": 70.4,
+        "entree": "rebond",
+        "effet": "flottement",
         "dureeAffichage": 5,
         "toujours": false,
         "images": [
-          "images/20261215-174720-power-ramp.png"
+          "images/20261215-175409-marbles-foot.png"
         ],
-        "largeur": 74.7,
+        "largeur": 85.4,
         "duree": 5,
         "transition": "fondu"
       }
     ]
   },
   "son": null,
-  "maj": "2026-12-15T19:00:03.789Z"
+  "maj": "2026-12-15T20:40:05.290Z"
 }
