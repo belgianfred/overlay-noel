@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOAL – Présentation</title>
+<meta name="claude:search" content="Présentation de GOAL, le gestionnaire d'overlays pour les écrans des agences : schémas, captures et dix vidéos d'exemples (interface et résultat à l'écran). On lit la page de haut en bas et on lance chaque vidéo avec son bouton lecture. Page aux couleurs rouge et blanc, en français, néerlandais ou anglais, en mode clair ou sombre.">
+<script>try{var t=localStorage.getItem('goalPresTheme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,700;1,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#15171c,#eef0f4);--soft:light-dark(#5b606b,#a3a9b6);--line:light-dark(#e3e5ea,#262b36);--card:light-dark(#f5f6f8,#171b24);--red:#e0001b;--redtxt:light-dark(#c40018,#ff5a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Barlow,system-ui,sans-serif;font-weight:800;font-style:italic;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:18px}h3{font-size:24px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+p{max-width:70ch;margin:0 0 14px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#0d0f14;color:#fff}
+.top .w{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;padding-top:14px;padding-bottom:14px}
+.top img{height:64px;width:auto}
+.top .titre{flex:1 1 280px}
+.top h1{font-size:clamp(22px,3vw,30px)}
+.top .by{color:#b8bdc8;font-size:14px;margin-top:4px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ctl button{font:600 15px Barlow,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid #3a4152;background:transparent;color:#fff;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.ctl button:focus-visible,.nav a:focus-visible,video:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+</style>
+<header class="top">
+  <div class="w">
+    <img src="goal-logo.webp" alt="GOAL">
+    <div class="titre">
+      <h1 data-i18n="titre">GOAL – Gestionnaire d'Overlays pour les Agences Ladbrokes</h1>
+      <div class="by"><span data-i18n="by">Frédéric Lancelle · 15 décembre 2026</span></div>
+    </div>
+    <div class="ctl" role="group" aria-label="Langue">
+      <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+      <button type="button" data-lang="nl" aria-pressed="false">NL</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" id="theme" aria-label="Mode clair ou sombre">☀</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.hero{background:var(--red);color:#fff;border:0;padding:48px 0}
+.hero .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center}
+.hero p{font-size:clamp(24px,3.2vw,36px);font-weight:700;line-height:1.15;margin:0}
+.hero img{width:100%;height:auto;display:block}
+.hero .logo-noel{filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
+@media(max-width:800px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .w{display:flex;gap:6px 18px;overflow-x:auto;padding-top:10px;padding-bottom:10px;white-space:nowrap}
+.nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0;flex:none}
+.nav a:hover{color:var(--redtxt)}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<section class="hero">
+  <div class="w">
+    <p data-i18n="lead">GOAL permet d'afficher des messages par-dessus les courses, sur les écrans des agences, depuis une simple page web.</p>
+    <img class="logo-noel" src="merry-christmas.webp" alt="Logo « Merry Christmas » Ladbrokes" data-i18n-alt="altHero">
+  </div>
+</section>
+<nav class="nav" aria-label="Sections">
+  <div class="w">
+    <a href="#image" data-i18n="n1">En une image</a>
+    <a href="#afficher" data-i18n="n2">Ce qu'on peut afficher</a>
+    <a href="#choisir" data-i18n="n3">Ce qu'on choisit</a>
+    <a href="#profils" data-i18n="n4">Messages prêts à l'emploi</a>
+    <a href="#interface" data-i18n="n8">Interface</a>
+    <a href="#retenir" data-i18n="n5">À retenir</a>
+    <a href="#exemples" data-i18n="n6">Exemples pratiques</a>
+    <a href="#futur" data-i18n="n7">Pour le futur</a>
+  </div>
+</nav>
+
+<style>
+.schema{width:100%;height:auto;display:block;margin:8px 0 18px}
+.schema text{font-family:Barlow,system-ui,sans-serif;fill:var(--ink)}
+.schema .q{fill:var(--soft)}
+.schema .b{fill:none;stroke:var(--soft);stroke-width:1.5}
+.schema .acc{fill:var(--red);fill-opacity:.1;stroke:var(--red);stroke-width:2.5}
+.schema .l{fill:none;stroke:var(--soft);stroke-width:1.5}
+</style>
+<section id="image">
+  <div class="w">
+    <h2 data-i18n="h1">En une image</h2>
+    <svg class="schema" viewBox="0 0 760 252" role="img" aria-label="De GOAL aux écrans des agences">
+      <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--soft)"/></marker></defs>
+      <text x="24" y="30" font-size="17" font-weight="700" data-i18n="s1t">On prépare le message dans GOAL, il apparaît sur les écrans choisis</text>
+      <rect class="acc" x="24" y="92" width="200" height="96" rx="8"/>
+      <text x="124" y="132" text-anchor="middle" font-size="18" font-weight="700">GOAL</text>
+      <text class="q" x="124" y="155" text-anchor="middle" font-size="13" data-i18n="s1g1">On écrit et on règle</text>
+      <text class="q" x="124" y="172" text-anchor="middle" font-size="13" data-i18n="s1g2">le message</text>
+      <g class="l"><path d="M224 140H296"/><path d="M296 80V200"/><path d="M296 80H338" marker-end="url(#fl)"/><path d="M296 140H338" marker-end="url(#fl)"/><path d="M296 200H338" marker-end="url(#fl)"/><path d="M600 80H626" marker-end="url(#fl)"/><path d="M600 140H626" marker-end="url(#fl)"/><path d="M600 200H626" marker-end="url(#fl)"/></g>
+      <text class="q" x="258" y="130" text-anchor="middle" font-size="13" data-i18n="s1p">Publier</text>
+      <rect class="b" x="340" y="56" width="260" height="48" rx="8"/><text x="470" y="85" text-anchor="middle" font-size="15" data-i18n="s1a">Toutes les agences de Belgique</text>
+      <rect class="b" x="340" y="116" width="260" height="48" rx="8"/><text x="470" y="145" text-anchor="middle" font-size="15" data-i18n="s1b">Une agence (ses 4 écrans)</text>
+      <rect class="b" x="340" y="176" width="260" height="48" rx="8"/><text x="470" y="205" text-anchor="middle" font-size="15" data-i18n="s1c">Un seul écran</text>
+      <g><rect class="b" x="628" y="60" width="72" height="40" rx="4"/><rect x="636" y="86" width="56" height="8" rx="2" fill="#e0001b"/><rect class="b" x="628" y="120" width="72" height="40" rx="4"/><rect x="636" y="146" width="56" height="8" rx="2" fill="#e0001b"/><rect class="b" x="628" y="180" width="72" height="40" rx="4"/><rect x="636" y="206" width="56" height="8" rx="2" fill="#e0001b"/></g>
+      <text class="q" x="664" y="242" text-anchor="middle" font-size="12" data-i18n="s1e">message sur la course</text>
+    </svg>
+    <p data-i18n="p1">Les écrans Hexaglobe des agences savent afficher une couche par-dessus la course. GOAL sert à remplir cette couche. Rien n'est changé sur les écrans eux-mêmes.</p>
+  </div>
+</section>
+
+<style>
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:20px}
+figure{margin:0}
+figure img,figure video{width:100%;height:auto;display:block;border-radius:10px;background:#000;aspect-ratio:16/9}
+figcaption{font-weight:700;margin:0 0 8px;font-size:16px}
+ul.pts{padding-left:22px;margin:0 0 14px}ul.pts li{margin:4px 0}
+ul.pts li::marker{color:var(--red)}
+</style>
+<section id="afficher">
+  <div class="w">
+    <h2 data-i18n="h2">Ce qu'on peut afficher</h2>
+    <ul class="pts">
+      <li data-i18n="a1">Un texte, fixe ou qui défile</li>
+      <li data-i18n="a2">Une image, même animée</li>
+      <li data-i18n="a3">Une vidéo</li>
+      <li data-i18n="a4">Un son (il passe par-dessus le son de la course)</li>
+    </ul>
+    <div class="deux">
+      <figure><figcaption data-i18n="c1">Ce que voit l'agence :</figcaption><img src="ecran-agence.jpg" loading="lazy" alt="L'écran d'une agence avec le message « Belgique 3 – 1 Brésil »" data-i18n-alt="altA"></figure>
+      <figure><figcaption data-i18n="c2">Le même message, préparé dans GOAL :</figcaption><img src="gestionnaire-goal.jpg" loading="lazy" alt="Le message « Belgique 3 – 1 Brésil » préparé dans GOAL" data-i18n-alt="altB"></figure>
+    </div>
+  </div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;max-width:900px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:700}
+td:first-child{font-weight:700;white-space:nowrap;color:var(--redtxt)}
+@media(max-width:600px){td:first-child{white-space:normal}}
+</style>
+<section id="choisir">
+  <div class="w">
+    <h2 data-i18n="h3">Ce qu'on choisit pour chaque message</h2>
+    <table>
+      <thead><tr><th data-i18n="tq">Question</th><th data-i18n="te">Exemple</th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="t1q">Quoi ?</td><td data-i18n="t1e">Une promo, Un Score, Une Alerte, Une procédure illustrée</td></tr>
+        <tr><td data-i18n="t2q">Comment ?</td><td data-i18n="t2e">Couleurs, taille, place à l'écran, petite animation</td></tr>
+        <tr><td data-i18n="t3q">Combien de temps ?</td><td data-i18n="t3e">En permanence, une seule fois 20 secondes, ou toutes les 8 minutes</td></tr>
+        <tr><td data-i18n="t4q">Où ?</td><td data-i18n="t4e">Toutes les agences, une agence, ou un seul écran</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="profils">
+  <div class="w">
+    <h2 data-i18n="h4">Des messages prêts à l'emploi</h2>
+    <p data-i18n="p4">Un message réussi peut être gardé sous un nom, par exemple « Course annulée ». On le ressort ensuite en un clic, sans tout refaire.</p>
+  </div>
+</section>
+
+<style>
+.ret{list-style:none;padding:0;margin:0;display:grid;gap:14px;max-width:900px}
+.ret li{border-left:4px solid var(--red);padding:4px 0 4px 16px}
+.ret b{display:block;font-size:19px}
+</style>
+<style>
+.interface img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+</style>
+<section id="interface" class="interface">
+  <div class="w">
+    <h2 data-i18n="h8">Interface du Gestionnaire d'Overlays pour les Agences Ladbrokes (GOAL)</h2>
+    <img src="interface-goal.jpg" loading="lazy" alt="L'interface complète de GOAL : contenu du message, style et position, profils, choix du flux et de l'écran, aperçu et bouton Publier" data-i18n-alt="altI">
+  </div>
+</section>
+
+<section id="retenir">
+  <div class="w">
+    <h2 data-i18n="h5">À retenir</h2>
+    <ul class="ret">
+      <li><b data-i18n="r1b">C'est une démonstration</b><span data-i18n="r1">Testée sur les écrans de test du siège. Ce n'est pas le système final.</span></li>
+      <li><b data-i18n="r2b">Le message apparaît environ 60 secondes</b><span data-i18n="r2">après avoir cliqué sur « Publier », parfois plus quand tous les écrans changent en même temps.</span></li>
+      <li><b data-i18n="r3b">La suite se décidera avec le service IT</b><span data-i18n="r3">notamment pour raccourcir ce délai. Rien n'est arrêté avant leur avis.</span></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+#exemples{background:var(--card)}
+.ex{padding:28px 0;border-top:1px solid var(--line)}
+.ex:first-of-type{border-top:0}
+.ex h3 span{color:var(--redtxt);margin-right:10px}
+.ex p{color:var(--soft);margin:6px 0 0}
+.ex .deux{margin-top:14px}
+</style>
+<section id="exemples">
+  <div class="w">
+    <h2 data-i18n="h6">Exemples pratiques</h2>
+    <p data-i18n="p6">Pour chaque exemple : à gauche, la manipulation dans GOAL ; à droite, le résultat sur l'écran de l'agence. Les vidéos sont sans son.</p>
+    <div id="liste"></div>
+  </div>
+</section>
+
+<section id="futur">
+  <div class="w">
+    <h2 data-i18n="h7">Pour le futur (à confirmer par le service interne IT)</h2>
+    <h3 data-i18n="h7b" style="margin-bottom:10px">Des messages automatiques</h3>
+    <svg class="schema" viewBox="0 0 760 196" role="img" aria-label="Messages automatiques en 3 étapes">
+      <text x="24" y="30" font-size="17" font-weight="700" data-i18n="s2t">Un événement affiche un message tout seul, puis tout revient comme avant</text>
+      <g class="l"><path d="M224 116H278" marker-end="url(#fl)"/><path d="M480 116H534" marker-end="url(#fl)"/></g>
+      <rect class="b" x="24" y="72" width="200" height="88" rx="8"/><text x="124" y="110" text-anchor="middle" font-size="15" font-weight="700" data-i18n="s2a">1. Un événement</text><text class="q" x="124" y="132" text-anchor="middle" font-size="13" data-i18n="s2a2">ex. course annulée</text>
+      <rect class="acc" x="280" y="72" width="200" height="88" rx="8"/><text x="380" y="110" text-anchor="middle" font-size="15" font-weight="700" data-i18n="s2b">2. Le message s'affiche</text><text class="q" x="380" y="132" text-anchor="middle" font-size="13" data-i18n="s2b2">sans intervention</text>
+      <rect class="b" x="536" y="72" width="200" height="88" rx="8"/><text x="636" y="110" text-anchor="middle" font-size="15" font-weight="700" data-i18n="s2c">3. Retour à la normale</text><text class="q" x="636" y="132" text-anchor="middle" font-size="13" data-i18n="s2c2">après le temps prévu</text>
+      <text class="q" x="380" y="186" text-anchor="middle" font-size="13" data-i18n="s2u">Un bouton rouge permet aussi d'envoyer un message d'urgence sur tous les écrans.</text>
+    </svg>
+    <p data-i18n="p7">Pour la démonstration, les événements sont simulés par des boutons. Les relier aux vrais systèmes reste à voir avec l'IT.</p>
+  </div>
+</section>
+
+<style>
+footer{padding:28px 0 40px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<footer><div class="w" data-i18n="foot">GOAL · démonstration · imaginé par F.Lancelle</div></footer>
+
+<script>
+{
+const EX=[
+  {id:'powerramp',t:'Power Ramp',d:{fr:'Choix d\'un profil puis publication : « Power Ramp et bille blanche OK = Bonus OK ! » sur le flux Marbles.',nl:'Een profiel kiezen en publiceren: "Power Ramp en witte knikker OK = Bonus OK!" op de Marbles-stream.',en:'Pick a profile and publish: "Power Ramp and white marble OK = Bonus OK!" on the Marbles stream.'}},
+  {id:'kopernic',t:'SSBT Kopernic',d:{fr:'Alerte « Serveur Kopernic down (LPOS + SSBT) » sur le flux PMU.',nl:'Waarschuwing "Kopernic-server down (LPOS + SSBT)" op de PMU-stream.',en:'Alert "Kopernic server down (LPOS + SSBT)" on the PMU stream.'}},
+  {id:'arrivee',t:{fr:'Arrivée',nl:'Aankomst',en:'Arrival'},d:{fr:'Résultat de la course : billes blanche, verte et mauve.',nl:'Uitslag van de race: witte, groene en paarse knikker.',en:'Race result: white, green and purple marbles.'}},
+  {id:'aide',t:{fr:'Aide',nl:'Hulp',en:'Help'},d:{fr:'Procédure illustrée : remettre la TV LG sur la bonne entrée avec la télécommande.',nl:'Geïllustreerde procedure: de LG-tv met de afstandsbediening terug op de juiste ingang zetten.',en:'Illustrated procedure: set the LG TV back to the right input with the remote.'}},
+  {id:'foot',t:'Foot Marbles',d:{fr:'Score du match : « Belgique 3 – 1 Brésil » sur le flux Marbles.',nl:'Matchscore: "België 3 – 1 Brazilië" op de Marbles-stream.',en:'Match score: "Belgium 3 – 1 Brazil" on the Marbles stream.'}}
+];
+const T={
+nl:{titre:"GOAL – Overlaybeheer voor de Ladbrokes-kantoren",by:"Frédéric Lancelle · 15 december 2026",lead:"Met GOAL toon je berichten over de races heen, op de schermen van de kantoren, vanuit een gewone webpagina.",altHero:"Logo \"Merry Christmas\" van Ladbrokes",
+n1:"In één beeld",n2:"Wat je kunt tonen",n3:"Wat je kiest",n4:"Kant-en-klare berichten",n5:"Om te onthouden",n6:"Praktijkvoorbeelden",n7:"Voor later",
+h1:"In één beeld",s1t:"Je maakt het bericht in GOAL, het verschijnt op de gekozen schermen",s1g1:"Je schrijft en regelt",s1g2:"het bericht",s1p:"Publiceren",s1a:"Alle kantoren in België",s1b:"Eén kantoor (4 schermen)",s1c:"Eén enkel scherm",s1e:"bericht over de race",
+p1:"De Hexaglobe-schermen in de kantoren kunnen een laag over de race tonen. GOAL vult die laag. Aan de schermen zelf verandert niets.",
+h2:"Wat je kunt tonen",a1:"Een tekst, vast of lopend",a2:"Een afbeelding, ook geanimeerd",a3:"Een video",a4:"Een geluid (het gaat over het geluid van de race heen)",c1:"Wat het kantoor ziet:",c2:"Hetzelfde bericht, voorbereid in GOAL:",altA:"Het scherm van een kantoor met het bericht \"België 3 – 1 Brazilië\"",altB:"Het bericht \"België 3 – 1 Brazilië\" voorbereid in GOAL",
+h3:"Wat je voor elk bericht kiest",tq:"Vraag",te:"Voorbeeld",t1q:"Wat?",t1e:"Een promo, Een score, Een waarschuwing, Een geïllustreerde procedure",t2q:"Hoe?",t2e:"Kleuren, grootte, plaats op het scherm, kleine animatie",t3q:"Hoe lang?",t3e:"Permanent, één keer 20 seconden, of om de 8 minuten",t4q:"Waar?",t4e:"Alle kantoren, één kantoor, of één enkel scherm",
+h4:"Kant-en-klare berichten",p4:"Een geslaagd bericht kun je onder een naam bewaren, bijvoorbeeld \"Race geannuleerd\". Daarna haal je het met één klik terug, zonder alles opnieuw te doen.",
+h8:"Interface van het Overlaybeheer voor de Ladbrokes-kantoren (GOAL)",n8:"Interface",altI:"De volledige interface van GOAL: inhoud van het bericht, stijl en positie, profielen, keuze van stream en scherm, voorbeeld en knop Publiceren",h5:"Om te onthouden",r1b:"Het is een demonstratie",r1:"Getest op de testschermen van het hoofdkantoor. Het is niet het definitieve systeem.",r2b:"Het bericht verschijnt na ongeveer 60 seconden",r2:"na een klik op \"Publiceren\", soms later als alle schermen tegelijk veranderen.",r3b:"Het vervolg wordt met de IT-dienst beslist",r3:"onder meer om die vertraging in te korten. Niets ligt vast vóór hun advies.",
+h6:"Praktijkvoorbeelden",p6:"Bij elk voorbeeld: links wat je in GOAL doet, rechts het resultaat op het scherm van het kantoor. De video's hebben geen geluid.",lg:"In GOAL",lt:"Op het scherm (tv)",
+h7:"Voor later (te bevestigen door de interne IT-dienst)",h7b:"Automatische berichten",s2t:"Een gebeurtenis toont vanzelf een bericht, daarna wordt alles weer zoals voorheen",s2a:"1. Een gebeurtenis",s2a2:"bv. race geannuleerd",s2b:"2. Het bericht verschijnt",s2b2:"zonder tussenkomst",s2c:"3. Terug naar normaal",s2c2:"na de voorziene tijd",s2u:"Met een rode knop kun je ook een noodbericht op alle schermen zetten.",
+p7:"Voor de demonstratie worden de gebeurtenissen met knoppen gesimuleerd. De koppeling met de echte systemen moet nog met IT bekeken worden.",foot:"GOAL · demonstratie · bedacht door F.Lancelle",theme:"Licht of donker"},
+en:{titre:"GOAL – Overlay manager for Ladbrokes shops",by:"Frédéric Lancelle · 15 December 2026",lead:"GOAL shows messages on top of the races, on the shop screens, from a simple web page.",altHero:"Ladbrokes \"Merry Christmas\" logo",
+n1:"At a glance",n2:"What you can show",n3:"What you choose",n4:"Ready-made messages",n5:"Key points",n6:"Practical examples",n7:"For the future",
+h1:"At a glance",s1t:"You prepare the message in GOAL, it appears on the chosen screens",s1g1:"You write and set up",s1g2:"the message",s1p:"Publish",s1a:"All shops in Belgium",s1b:"One shop (its 4 screens)",s1c:"A single screen",s1e:"message over the race",
+p1:"The Hexaglobe screens in the shops can show a layer on top of the race. GOAL fills that layer. Nothing changes on the screens themselves.",
+h2:"What you can show",a1:"Text, fixed or scrolling",a2:"An image, even animated",a3:"A video",a4:"A sound (it plays over the race sound)",c1:"What the shop sees:",c2:"The same message, prepared in GOAL:",altA:"A shop screen with the message \"Belgium 3 – 1 Brazil\"",altB:"The message \"Belgium 3 – 1 Brazil\" prepared in GOAL",
+h3:"What you choose for each message",tq:"Question",te:"Example",t1q:"What?",t1e:"A promo, A score, An alert, An illustrated procedure",t2q:"How?",t2e:"Colours, size, position on screen, small animation",t3q:"How long?",t3e:"Always on, once for 20 seconds, or every 8 minutes",t4q:"Where?",t4e:"All shops, one shop, or a single screen",
+h4:"Ready-made messages",p4:"A good message can be saved under a name, for example \"Race cancelled\". You bring it back later in one click, without starting over.",
+h8:"Interface of the Overlay Manager for Ladbrokes Shops (GOAL)",n8:"Interface",altI:"The full GOAL interface: message content, style and position, profiles, choice of stream and screen, preview and Publish button",h5:"Key points",r1b:"This is a demonstration",r1:"Tested on the test screens at head office. It is not the final system.",r2b:"The message appears after about 60 seconds",r2:"once \"Publish\" is clicked, sometimes longer when all screens change at the same time.",r3b:"Next steps will be decided with the IT department",r3:"in particular to shorten this delay. Nothing is settled before their review.",
+h6:"Practical examples",p6:"For each example: on the left, what you do in GOAL; on the right, the result on the shop screen. The videos have no sound.",lg:"In GOAL",lt:"On screen (TV)",
+h7:"For the future (to be confirmed by the internal IT department)",h7b:"Automatic messages",s2t:"An event shows a message on its own, then everything goes back to normal",s2a:"1. An event",s2a2:"e.g. race cancelled",s2b:"2. The message appears",s2b2:"with no one stepping in",s2c:"3. Back to normal",s2c2:"after the set time",s2u:"A red button can also send an emergency message to every screen.",
+p7:"For the demonstration, events are simulated with buttons. Connecting them to the real systems is still to be looked at with IT.",foot:"GOAL · demonstration · designed by F.Lancelle",theme:"Light or dark"}
+};
+const FR={lg:"Dans GOAL",lt:"À l'écran (TV)",theme:"Mode clair ou sombre"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=(v,l)=>typeof v==='string'?v:v[l];
+document.getElementById('liste').innerHTML=EX.map((e,i)=>`
+  <article class="ex" id="ex-${e.id}">
+    <h3><span>${i+1}</span><span class="ext" data-ex="${i}">${esc(pick(e.t,'fr'))}</span></h3>
+    <p class="exd" data-ex="${i}">${esc(e.d.fr)}</p>
+    <div class="deux">
+      <figure><figcaption data-i18n="lg">${FR.lg}</figcaption><video src="videos/${e.id}-goal.mp4" poster="videos/${e.id}-goal.jpg" controls muted playsinline preload="none"></video></figure>
+      <figure><figcaption data-i18n="lt">${FR.lt}</figcaption><video src="videos/${e.id}-tv.mp4" poster="videos/${e.id}-tv.jpg" controls muted playsinline preload="none"></video></figure>
+    </div>
+  </article>`).join('');
+const orig={};
+document.querySelectorAll('[data-i18n]').forEach(el=>{orig[el.dataset.i18n]=el.textContent});
+document.querySelectorAll('[data-i18n-alt]').forEach(el=>{orig[el.dataset.i18nAlt]=el.alt});
+function langue(l){
+  const d=l==='fr'?Object.assign({},orig,FR):Object.assign({},orig,T[l]);
+  document.documentElement.lang=l;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const v=d[el.dataset.i18n];if(v!=null)el.textContent=v});
+  document.querySelectorAll('[data-i18n-alt]').forEach(el=>{const v=d[el.dataset.i18nAlt];if(v!=null)el.alt=v});
+  document.querySelectorAll('.ext').forEach(el=>{el.textContent=pick(EX[el.dataset.ex].t,l)});
+  document.querySelectorAll('.exd').forEach(el=>{el.textContent=EX[el.dataset.ex].d[l]});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));
+  document.getElementById('theme').setAttribute('aria-label',d.theme);
+  try{localStorage.setItem('goalPresLang',l)}catch(e){}
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>langue(b.dataset.lang)));
+const root=document.documentElement,btn=document.getElementById('theme');
+function sombre(){return root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function majTheme(){btn.textContent=sombre()?'☀':'☾'}
+btn.addEventListener('click',()=>{root.dataset.theme=sombre()?'light':'dark';try{localStorage.setItem('goalPresTheme',root.dataset.theme)}catch(e){}majTheme()});
+majTheme();
+let l0='fr';try{l0=localStorage.getItem('goalPresLang')||'fr'}catch(e){}
+if(l0!=='fr')langue(l0);
+}
+</script>
+</body>
+</html>
