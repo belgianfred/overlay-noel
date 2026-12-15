@@ -936,26 +936,44 @@
     }
     try {
       statut('attente', 'Vérification de l\'utilisation de l\'image…');
-      // 1. Utilisée par le message actuellement publié ? -> suppression refusée
+
+      // 1. Utilisée par le message actuellement affiché sur les écrans ? -> suppression refusée, avec explication
       const r = await gh(CHEMIN_CONFIG);
       if (r.ok) {
         const publie = JSON.parse(texteDepuisB64((await r.json()).content));
         const utilisee = publie.actif && ((publie.mode === 'image' && publie.image === chemin) ||
                                           (publie.mode !== 'image' && publie.imageAccolee === chemin));
         if (utilisee) {
-          statut('ko', `Suppression refusée : « ${nomCourt} » est utilisée par le message affiché sur les écrans. Publie un autre message ou masque-le d'abord.`);
+          alert('Attention, cette image est utilisée par le message actuellement affiché sur les écrans.\n\n'
+            + 'Si elle est supprimée, une erreur apparaîtra sur les écrans.\n\n'
+            + 'Veuillez d\'abord publier un autre message ou masquer celui-ci, et ensuite supprimer l\'image.');
+          statut('attente', `Suppression annulée : « ${nomCourt} » est affichée sur les écrans.`);
           return;
         }
       }
-      // 2. Utilisée par des profils ? -> avertissement
+
+      // 2. Utilisée par un ou plusieurs profils ? -> proposer de supprimer l'image ET ces profils
       const { profils } = await lireProfils();
       etat.profils = profils;
       const concernes = profils.filter((p) => p.config && (p.config.image === chemin || p.config.imageAccolee === chemin));
-      let question = `Supprimer définitivement l'image « ${nomCourt} » du dépôt ?`;
       if (concernes.length) {
-        question += `\n\nElle est utilisée par ${concernes.length} profil(s) :\n- ${concernes.map((p) => p.nom).join('\n- ')}\n\nCes profils s'afficheront sans cette image.`;
+        const plusieurs = concernes.length > 1;
+        const ok = confirm(`Attention, cette image est utilisée dans ${plusieurs ? 'les profils' : 'le profil'} :\n- ${concernes.map((p) => p.nom).join('\n- ')}\n\n`
+          + `Si l'image est supprimée seule, ${plusieurs ? 'ces profils afficheraient' : 'ce profil afficherait'} une erreur sur les écrans.\n\n`
+          + `Supprimer définitivement l'image « ${nomCourt} » ET ${plusieurs ? 'ces ' + concernes.length + ' profils' : 'ce profil'} ?`);
+        if (!ok) { statut('attente', 'Suppression annulée : rien n\'a été supprimé.'); return; }
+
+        statut('attente', `Suppression de ${concernes.length} profil(s)…`);
+        const noms = concernes.map((p) => p.nom);
+        const restants = profils.filter((p) => !noms.includes(p.nom));
+        await ecrireProfils(restants, `Suppression des profils utilisant ${chemin}`);
+        etat.profils = restants;
+        majListeProfils('');
+      } else if (!confirm(`Supprimer définitivement l'image « ${nomCourt} » du dépôt ?`)) {
+        // 3. Utilisée nulle part : simple confirmation
+        statut('attente', 'Suppression annulée.');
+        return;
       }
-      if (!confirm(question)) { statut('attente', 'Suppression annulée.'); return; }
 
       statut('attente', `Suppression de ${nomCourt}…`);
       await supprimerFichier(chemin, `Suppression de l'image ${chemin}`);
@@ -964,7 +982,7 @@
       majListesImages();
       majListeProfils();
       apercu();
-      statut('ok', `Image « ${nomCourt} » supprimée du dépôt.`);
+      statut('ok', `Image « ${nomCourt} » supprimée du dépôt${concernes.length ? ', ainsi que ' + concernes.length + ' profil(s)' : ''}.`);
     } catch (e) {
       statut('ko', 'Échec de la suppression : ' + e.message);
     }
