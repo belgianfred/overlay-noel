@@ -1,9 +1,9 @@
 {
   "actif": true,
-  "mode": "image",
-  "hauteur": 0,
-  "image": "images/20261215-175409-marbles-foot.png",
-  "largeur": 88,
+  "mode": "composition",
+  "hauteur": 25,
+  "image": "",
+  "largeur": 35,
   "horizontal": 50,
   "messages": [
     "Joyeux Noël",
@@ -34,8 +34,8 @@
     "elements": [
       {
         "type": "image",
-        "x": 50.2,
-        "y": 81.9,
+        "x": 50.5,
+        "y": 77.8,
         "entree": "bas",
         "effet": "pulsation",
         "dureeAffichage": 5,
@@ -43,12 +43,12 @@
         "images": [
           "images/20261215-174720-power-ramp.png"
         ],
-        "largeur": 55.2,
+        "largeur": 74.7,
         "duree": 5,
         "transition": "fondu"
       }
     ]
   },
   "son": null,
-  "maj": "2026-12-15T18:55:00.109Z"
+  "maj": "2026-12-15T19:00:03.789Z"
 }
