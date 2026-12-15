@@ -648,6 +648,6 @@
     if (window.parent) { window.parent.postMessage({ type: 'pret' }, '*'); }
   } else {
     lireConfig();
-    // ATTENTION : 5 s = réglage de TEST (6 fois plus de requêtes qu'à 30 s). Remettre 30000 pour un usage réel.
-    setInterval(lireConfig, 5000);
+    // Relecture du message toutes les 30 s (5 s = réglage de test uniquement : 6 fois plus de requêtes).
+    setInterval(lireConfig, 30000);
   }
