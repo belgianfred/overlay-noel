@@ -1,5 +1,5 @@
 {
-  "actif": true,
+  "actif": false,
   "mode": "texte",
   "hauteur": 28,
   "image": "images/20261215-175512-ssbt.png",
@@ -50,5 +50,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-15T19:15:11.015Z"
+  "maj": "2026-12-15T19:20:35.645Z"
 }
