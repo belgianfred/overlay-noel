@@ -138,6 +138,28 @@
   .logos img { height: 20px; width: auto; }
   .logos svg { height: 17px; width: auto; }
   details summary { cursor: pointer; font-weight: 600; }
+  .bouton-entete { background: transparent; color: #fff; border: 1px solid #6b7385; padding: 3px 10px; font-size: 12px; }
+  .bouton-entete.actif { background: var(--rouge); border-color: var(--rouge); }
+  body.mode-auto .carte-message { display: none; }
+  .auto-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .categorie { margin-bottom: 8px; }
+  .categorie > h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--doux); margin: 0 0 4px; }
+  .decl { border: 1px solid var(--bord); border-radius: 5px; padding: 5px 7px; margin-bottom: 5px; background: #fafbfc; }
+  .decl-titre { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 600; }
+  .decl-titre span { min-width: 0; }
+  .decl .ligne { margin-top: 4px; }
+  .decl select { font-size: 12px; padding: 2px 4px; }
+  .urgence { border: 2px solid var(--rouge); border-radius: 6px; padding: 8px; background: #fff5f5; }
+  .bouton-urgence {
+    width: 100%; margin-top: 6px; padding: 12px; font-size: 15px; font-weight: 800; letter-spacing: 0.03em;
+    color: #fff; background: radial-gradient(circle at 50% 35%, #ff4d5e, #c00016); border: 0; border-radius: 30px;
+    box-shadow: 0 4px 0 #7d000e, 0 6px 14px rgba(192, 0, 22, 0.35);
+  }
+  .bouton-urgence:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d000e; }
+  .bouton-urgence:disabled { filter: grayscale(0.6); }
+  .journal { font-size: 12px; max-height: 210px; overflow: auto; }
+  .journal div { padding: 3px 0; border-bottom: 1px solid #eceef1; }
+  .journal time { color: var(--doux); margin-right: 6px; font-variant-numeric: tabular-nums; }
   details[open] summary { margin-bottom: 4px; }
 
   /* ---- Aperçu ---- */
@@ -223,6 +245,7 @@
   <h1>Messages overlay – agences</h1>
   <span class="signature">Imaginé par F.Lancelle</span>
   <span id="connexionBadge">Non connecté</span>
+  <button type="button" id="btnModeAuto" class="bouton-entete" title="Afficher l'automatisation (déclencheurs et règles)">⚡ Automatisation</button>
   <span id="statut"></span>
 </header>
 
@@ -231,8 +254,11 @@
   <section class="colonne">
     <div class="formulaire">
 
+      <!-- ---------- Panneau Automatisation (affiché à la place du message) ---------- -->
+      <div id="panneauAuto" class="pleine cache"></div>
+
       <!-- ---------- Contenu ---------- -->
-      <div class="carte">
+      <div class="carte carte-message">
         <h2>Contenu</h2>
         <label class="inline"><input type="checkbox" id="actif" checked> <b>Message affiché</b></label>
         <div>
@@ -354,7 +380,7 @@
       </div>
 
       <!-- ---------- Style et position ---------- -->
-      <div class="carte">
+      <div class="carte carte-message">
         <h2>Style et position</h2>
         <div id="blocElement" class="cache"></div>
         <div id="blocStyle">
@@ -766,6 +792,7 @@
       majBoutons();
       await chargerImagesDepot();
       await chargerProfils();
+      if (document.body.classList.contains('mode-auto')) { await chargerRegles(); renderAuto(); lireJournal(); }
       apercu();
     } catch (e) {
       etat.connecte = false;
@@ -1773,6 +1800,163 @@
     a.click();
     URL.revokeObjectURL(a.href);
   }
+
+  // =====================================================================
+  // Automatisation : déclencheurs simulés, règles et automatiseur GitHub
+  // =====================================================================
+  const DECLENCHEURS = [
+    { categorie: 'Course Marbles', items: [
+      { id: 'marbles-powerramp', libelle: 'Power ramp : bille blanche OK + bille blanche arrivée = bonus OK' },
+      { id: 'marbles-annulee', libelle: 'Course annulée' },
+      { id: 'marbles-arrivee', libelle: 'Arrivée : billes blanche, verte et mauve' },
+      { id: 'marbles-foot', libelle: 'Match de foot : Belgique 3, Brésil 0' },
+    ] },
+    { categorie: 'Serveur Kopernic', items: [
+      { id: 'kopernic-down', libelle: 'Serveur Kopernic down (LPOS + SSBT)' },
+    ] },
+  ];
+  const CIBLES_AUTO = [['partout', 'Tous les écrans'], ['pip1', 'PIP1 SIS'], ['pip2', 'PIP2 PMU'], ['pip3', 'PIP3 Marbles'], ['pip4', 'PIP4 UKRA Racing']];
+  const DUREES_AUTO = [[30, '30 secondes'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes'], [0, 'Jusqu\'au rétablissement']];
+  etat.regles = {};
+  etat.reglesModifiees = false;
+  let minuterieJournal = null;
+
+  const optionsListe = (liste, valeur) => liste.map(([v, t]) => `<option value="${v}"${String(v) === String(valeur) ? ' selected' : ''}>${echapper(t)}</option>`).join('');
+  function optionsProfils(valeur) {
+    let h = '<option value="">— Aucun profil (rien ne s\'affiche) —</option>';
+    Object.entries(FLUX).forEach(([cle, f]) => {
+      const liste = etat.profils.filter((p) => p.flux === cle).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+      if (!liste.length) return;
+      h += `<optgroup label="${echapper(f.nom)}">` + liste.map((p) => `<option value="${echapper(p.nom)}"${p.nom === valeur ? ' selected' : ''}>${echapper(p.nom)}</option>`).join('') + '</optgroup>';
+    });
+    return h;
+  }
+
+  function renderAuto() {
+    const r = (id) => etat.regles[id] || { profil: '', cible: 'pip3', duree: 60 };
+    let h = '<div class="auto-grille"><div class="carte">';
+    h += '<h2>Déclencheurs</h2><div class="aide" style="margin-bottom:6px">Pour chaque déclencheur : le profil à afficher, sur quels écrans, et combien de temps. « Simuler » envoie l\'événement à l\'automatiseur.</div>';
+    DECLENCHEURS.forEach((cat) => {
+      h += `<div class="categorie"><h3>${echapper(cat.categorie)}</h3>`;
+      cat.items.forEach((d) => {
+        const regle = r(d.id);
+        h += `<div class="decl">
+          <div class="decl-titre"><span>${echapper(d.libelle)}</span><button type="button" class="principal petit" data-simuler="${d.id}">▶ Simuler</button></div>
+          <div class="ligne">
+            <div style="flex:2"><select data-regle="${d.id}" data-champ="profil" title="Profil à afficher">${optionsProfils(regle.profil)}</select></div>
+            <div><select data-regle="${d.id}" data-champ="cible" title="Écrans concernés">${optionsListe(CIBLES_AUTO, regle.cible)}</select></div>
+            <div><select data-regle="${d.id}" data-champ="duree" title="Durée d'affichage">${optionsListe(DUREES_AUTO, regle.duree)}</select></div>
+          </div></div>`;
+      });
+      h += '</div>';
+    });
+    h += `<div class="ligne-titre"><span class="aide" id="etatRegles"></span><button type="button" class="petit" id="btnEnregistrerRegles">Enregistrer les règles</button></div>`;
+    h += '</div><div>';
+    // Divers : urgence + rétablissement + journal
+    h += `<div class="carte"><div class="categorie"><h3>Divers</h3>
+      <div class="urgence">
+        <b>Message d'urgence</b>
+        <textarea id="texteUrgence" style="height:46px;margin-top:4px" placeholder="Texte affiché sur tous les écrans, par exemple : Problème général, merci de ne pas redémarrer les terminaux"></textarea>
+        <div class="ligne" style="align-items:center;margin-top:4px"><div><label style="margin:0">Durée</label></div><div style="flex:2"><select id="dureeUrgence">${optionsListe(DUREES_AUTO, 300)}</select></div></div>
+        <button type="button" class="bouton-urgence" id="btnUrgence">ENVOYER LE MESSAGE D'URGENCE PARTOUT</button>
+      </div>
+      <button type="button" id="btnRetablir" style="width:100%;margin-top:8px">↺ Rétablir les messages d'origine</button>
+    </div></div>
+    <div class="carte" style="margin-top:10px"><h2>Journal de l'automatiseur</h2><div class="journal" id="journalAuto"><div class="aide">Connecte-toi pour voir le journal.</div></div></div>`;
+    h += '</div></div>';
+    $('panneauAuto').innerHTML = h;
+    majEtatRegles();
+  }
+  function majEtatRegles() {
+    const e = $('etatRegles');
+    if (e) e.textContent = etat.reglesModifiees ? 'Règles modifiées, pas encore enregistrées.' : 'Règles enregistrées.';
+    document.querySelectorAll('[data-simuler], #btnUrgence, #btnRetablir, #btnEnregistrerRegles').forEach((b) => { b.disabled = !etat.connecte; });
+  }
+
+  async function chargerRegles() {
+    try {
+      const r = await gh('regles.json');
+      etat.regles = r.ok ? (JSON.parse(texteDepuisB64((await r.json()).content)).regles || {}) : {};
+      etat.reglesModifiees = false;
+    } catch (e) { statut('ko', 'Lecture des règles impossible : ' + e.message); }
+  }
+  async function enregistrerRegles() {
+    const texte = JSON.stringify({ description: 'Règles de l\'automatiseur : déclencheur → profil, écrans, durée (secondes, 0 = jusqu\'au rétablissement).', regles: etat.regles }, null, 2) + '\n';
+    await ecrireFichier('regles.json', b64DepuisTexte(texte), 'Mise à jour des règles de l\'automatiseur');
+    etat.reglesModifiees = false;
+    majEtatRegles();
+  }
+  async function envoyerEvenement(evenement, description) {
+    if (!etat.connecte) { statut('ko', 'Connecte-toi d\'abord à GitHub.'); return; }
+    try {
+      if (etat.reglesModifiees) { statut('attente', 'Enregistrement des règles…'); await enregistrerRegles(); }
+      evenement.id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      evenement.horodatage = new Date().toISOString();
+      statut('attente', `Envoi de l'événement « ${description} »…`);
+      await ecrireFichier('evenements/dernier.json', b64DepuisTexte(JSON.stringify(evenement, null, 2) + '\n'), `Événement : ${description}`);
+      statut('ok', `Événement « ${description} » envoyé à ${new Date().toLocaleTimeString('fr-BE')}. L'automatiseur démarre sur GitHub, suis-le dans le journal.`);
+      lireJournal();
+    } catch (e) {
+      statut('ko', 'Envoi de l\'événement impossible : ' + e.message);
+    }
+  }
+  async function lireJournal() {
+    const zone = $('journalAuto');
+    if (!zone || !etat.connecte) return;
+    try {
+      const r = await gh('evenements/journal.json');
+      if (r.status === 404) { zone.innerHTML = '<div class="aide">Aucune action pour l\'instant.</div>'; return; }
+      if (!r.ok) return;
+      const j = JSON.parse(texteDepuisB64((await r.json()).content));
+      zone.innerHTML = (j.entrees || []).slice(0, 15).map((e) =>
+        `<div><time>${new Date(e.horodatage).toLocaleTimeString('fr-BE')}</time>${echapper(e.texte)}</div>`).join('') || '<div class="aide">Aucune action pour l\'instant.</div>';
+    } catch (e) { /* on réessaiera au prochain passage */ }
+  }
+
+  $('panneauAuto').addEventListener('change', (ev) => {
+    const c = ev.target;
+    if (!c.dataset.regle) return;
+    const regle = etat.regles[c.dataset.regle] || (etat.regles[c.dataset.regle] = { profil: '', cible: 'pip3', duree: 60 });
+    regle[c.dataset.champ] = c.dataset.champ === 'duree' ? Number(c.value) : c.value;
+    etat.reglesModifiees = true;
+    majEtatRegles();
+  });
+  $('panneauAuto').addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    if (b.dataset.simuler) {
+      const d = DECLENCHEURS.flatMap((c) => c.items).find((x) => x.id === b.dataset.simuler);
+      const regle = etat.regles[d.id];
+      if (!regle || !regle.profil) { statut('ko', `Choisis d'abord un profil pour « ${d.libelle} ».`); return; }
+      envoyerEvenement({ declencheur: d.id, libelle: d.libelle }, d.libelle);
+    } else if (b.id === 'btnUrgence') {
+      const texte = $('texteUrgence').value.trim();
+      if (!texte) { statut('ko', 'Écris d\'abord le message d\'urgence.'); $('texteUrgence').focus(); return; }
+      if (!confirm(`Envoyer ce message d'urgence sur TOUS les écrans ?\n\n« ${texte} »`)) return;
+      envoyerEvenement({ declencheur: 'urgence', libelle: 'Message d\'urgence', texte, duree: Number($('dureeUrgence').value) }, 'Message d\'urgence');
+    } else if (b.id === 'btnRetablir') {
+      if (!confirm('Remettre tous les messages d\'origine sur les écrans ?')) return;
+      envoyerEvenement({ declencheur: 'retablir', libelle: 'Rétablissement' }, 'Rétablissement des messages d\'origine');
+    } else if (b.id === 'btnEnregistrerRegles') {
+      try { statut('attente', 'Enregistrement des règles…'); await enregistrerRegles(); statut('ok', 'Règles enregistrées.'); }
+      catch (e) { statut('ko', 'Enregistrement des règles impossible : ' + e.message); }
+    }
+  });
+  async function basculerModeAuto() {
+    const auto = !document.body.classList.contains('mode-auto');
+    document.body.classList.toggle('mode-auto', auto);
+    $('panneauAuto').classList.toggle('cache', !auto);
+    $('btnModeAuto').classList.toggle('actif', auto);
+    $('btnModeAuto').textContent = auto ? '✎ Retour aux messages' : '⚡ Automatisation';
+    clearInterval(minuterieJournal);
+    if (auto) {
+      if (etat.connecte) { await chargerProfils(); await chargerRegles(); }
+      renderAuto();
+      lireJournal();
+      minuterieJournal = setInterval(lireJournal, 8000);
+    }
+  }
+  $('btnModeAuto').addEventListener('click', basculerModeAuto);
 
   // ---------- Message publié de la cible ----------
   async function chargerPublie() {
