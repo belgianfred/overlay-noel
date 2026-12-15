@@ -121,6 +121,7 @@
         img.style.webkitTransform = 'translateX(-' + hz + '%)';
         img.style.transform = 'translateX(-' + hz + '%)';
         zone.appendChild(img);
+        if (modeApercu) { rendreDeplacable(zone, img, c, 'horizontal'); }
       }
       return;
     }
@@ -159,6 +160,7 @@
       }
       bandeau.appendChild(defile);
       zone.appendChild(bandeau);
+      if (modeApercu) { rendreDeplacable(zone, bandeau, c, null); }
       return;
     }
 
@@ -176,7 +178,15 @@
     if (c.imageAccolee && !aDroite) { groupe.appendChild(creerImage(c.imageAccolee)); }
     groupe.appendChild(texte);
     if (c.imageAccolee && aDroite) { groupe.appendChild(creerImage(c.imageAccolee)); }
+    // Position horizontale du texte (50 % = centré, comme avant)
+    var hzt = borne(nombre(c.horizontalTexte, 50), 0, 100);
+    zone.style.textAlign = 'left';
+    groupe.style.position = 'relative';
+    groupe.style.left = hzt + '%';
+    groupe.style.webkitTransform = 'translateX(-' + hzt + '%)';
+    groupe.style.transform = 'translateX(-' + hzt + '%)';
     zone.appendChild(groupe);
+    if (modeApercu) { rendreDeplacable(zone, groupe, c, 'horizontalTexte'); }
     if (c.animation === 'alternance') { alterner(texte, messages, c.duree); }
   }
 
@@ -406,6 +416,47 @@
       var intervalle = borne(nombre(c.affichage.intervalle, 8), 1, 1440) * 60000;
       minuteriesCycle.push(setInterval(apparition, Math.max(intervalle, duree + 1000)));
     }
+  }
+
+  // ---------------------------------------------------------------
+  // Aperçu : déplacement à la souris (texte et image seule)
+  // champH : réglage horizontal modifié ('horizontal', 'horizontalTexte'), ou null (bandeau défilant : vertical seulement)
+  // ---------------------------------------------------------------
+  function rendreDeplacable(zone, cible, c, champH) {
+    cible.className += ' modifiable';
+    cible.addEventListener('mousedown', function (ev) {
+      ev.preventDefault();
+      var departX = ev.clientX, departY = ev.clientY;
+      var h0 = borne(nombre(c.hauteur, 20), 0, 100);
+      var x0 = champH ? borne(nombre(c[champH], 50), 0, 100) : 50;
+      var libreY = Math.max(1, window.innerHeight - zone.offsetHeight);
+      var libreX = Math.max(1, window.innerWidth - cible.offsetWidth);
+      function bouger(m) {
+        var h = Math.round(borne(h0 - (m.clientY - departY) / libreY * 100, 0, 100));
+        var inverse = 100 - h;
+        c.hauteur = h;
+        zone.style.top = inverse + '%';
+        zone.style.webkitTransform = 'translateY(-' + inverse + '%)';
+        zone.style.transform = 'translateY(-' + inverse + '%)';
+        var message = { type: 'deplacementSimple', hauteur: h };
+        if (champH) {
+          var x = Math.round(borne(x0 + (m.clientX - departX) / libreX * 100, 0, 100));
+          c[champH] = x;
+          cible.style.left = x + '%';
+          cible.style.webkitTransform = 'translateX(-' + x + '%)';
+          cible.style.transform = 'translateX(-' + x + '%)';
+          message.horizontal = x;
+        }
+        window.parent.postMessage(message, '*');
+        envoyerMesure();
+      }
+      function lacher() {
+        document.removeEventListener('mousemove', bouger);
+        document.removeEventListener('mouseup', lacher);
+      }
+      document.addEventListener('mousemove', bouger);
+      document.addEventListener('mouseup', lacher);
+    });
   }
 
   // ---------------------------------------------------------------

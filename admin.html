@@ -469,7 +469,7 @@
         <div id="blocElement" class="cache"></div>
         <div id="blocStyle">
           <label for="taille">Taille du texte <span class="valeur" id="vTaille"></span></label>
-          <input type="range" id="taille" min="16" max="72" step="1" value="32">
+          <input type="range" id="taille" min="16" max="120" step="1" value="32">
           <div class="ligne">
             <div>
               <label for="couleurTexte">Police</label>
@@ -504,6 +504,11 @@
             <input type="range" id="hauteur" min="0" max="100" step="1" value="25">
             <div class="aide">0 % = collé en bas · 100 % = collé en haut.</div>
           </div>
+        </div>
+        <div id="blocHorizontalTexte">
+          <label for="horizontalTexte">Position horizontale <span class="valeur" id="vHorizontalTexte"></span></label>
+          <input type="range" id="horizontalTexte" min="0" max="100" step="1" value="50">
+          <div class="aide">Tu peux aussi déplacer le message à la souris dans l'aperçu.</div>
         </div>
       </div>
 
@@ -1020,6 +1025,7 @@
       image: $('imageSeule').value,
       largeur: Number($('largeur').value),
       horizontal: Number($('horizontal').value),
+      horizontalTexte: Number($('horizontalTexte').value),
       messages: $('messages').value.split('\n').map((s) => s.trim()).filter(Boolean),
       animation: $('animation').value,
       duree: Number($('duree').value),
@@ -1070,6 +1076,7 @@
     valeur('hauteur', h);
     valeur('largeur', c.largeur);
     valeur('horizontal', c.horizontal);
+    $('horizontalTexte').value = c.horizontalTexte !== undefined ? c.horizontalTexte : 50;
     $('messages').value = (c.messages || []).join('\n');
     valeur('animation', c.animation);
     valeur('duree', c.duree);
@@ -1130,6 +1137,9 @@
     $('blocOptionsImage').classList.toggle('grise', !$('imageAccolee').value);
     $('vLargeur').textContent = `(${$('largeur').value} %)`;
     $('vHorizontal').textContent = `(${$('horizontal').value} %)`;
+    $('vHorizontalTexte').textContent = `(${$('horizontalTexte').value} %)`;
+    $('blocHorizontalTexte').classList.toggle('cache', mode !== 'texte');
+    $('blocHorizontalTexte').classList.toggle('grise', $('animation').value === 'defilant');
     $('vDuree').textContent = `(${$('duree').value} s)`;
     $('vVitesse').textContent = `(${$('vitesse').value} s)`;
     $('vTaille').textContent = `(${$('taille').value} px, soit ${Math.round($('taille').value * 1.5)} px réels)`;
@@ -1469,6 +1479,12 @@
     if (e.data.type === 'mesure') { etat.rects = e.data.rects || (e.data.rect ? [e.data.rect] : []); verifierZones(); }
     // Composition : sélection, déplacement et redimensionnement faits à la souris dans l'aperçu
     if (e.data.type === 'selection') { etat.selection = e.data.index; renderListe(); renderPanneau(); }
+    // Texte et image seule : déplacement à la souris dans l'aperçu (met à jour les curseurs de position)
+    if (e.data.type === 'deplacementSimple') {
+      if (e.data.hauteur !== undefined) $('hauteur').value = e.data.hauteur;
+      if (e.data.horizontal !== undefined) $(modeChoisi() === 'image' ? 'horizontal' : 'horizontalTexte').value = e.data.horizontal;
+      majAffichage();
+    }
     if (e.data.type === 'deplacement' || e.data.type === 'redimension') {
       const el = etat.compo.elements[e.data.index];
       if (!el) return;
