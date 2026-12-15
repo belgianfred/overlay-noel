@@ -5,6 +5,7 @@
   "image": "images/20261215-175512-ssbt.png",
   "largeur": 100,
   "horizontal": 50,
+  "horizontalTexte": 50,
   "messages": [
     "Joyeux Noël",
     "Vrolijk Kerstfeest",
@@ -50,5 +51,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-15T19:20:35.645Z"
+  "maj": "2026-12-15T20:24:30.786Z"
 }
