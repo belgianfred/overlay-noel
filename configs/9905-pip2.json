@@ -1,7 +1,7 @@
 {
-  "actif": false,
-  "mode": "image",
-  "hauteur": 55,
+  "actif": true,
+  "mode": "texte",
+  "hauteur": 28,
   "image": "images/20261215-175512-ssbt.png",
   "largeur": 100,
   "horizontal": 50,
@@ -10,24 +10,24 @@
     "Vrolijk Kerstfeest",
     "Merry Christmas"
   ],
-  "animation": "alternance",
+  "animation": "defilant",
   "duree": 5,
-  "vitesse": 20,
-  "taille": 32,
+  "vitesse": 25,
+  "taille": 72,
   "couleurTexte": "#ffffff",
   "couleurContour": "#000000",
-  "epaisseurContour": 0,
+  "epaisseurContour": 1.5,
   "fondTransparent": false,
   "couleurFond": "#e0001b",
-  "opaciteFond": 85,
-  "imageAccolee": "",
+  "opaciteFond": 45,
+  "imageAccolee": "images/20261215-201140-portrait-caricatural-du-pere-noel-barbu.png",
   "imageCote": "gauche",
   "imageFond": "texte",
   "ignorerZones": true,
   "affichage": {
-    "mode": "permanent",
-    "duree": 20,
-    "intervalle": 8
+    "mode": "repetition",
+    "duree": 25,
+    "intervalle": 1
   },
   "composition": {
     "enchainement": "ensemble",
@@ -50,5 +50,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-15T19:08:29.716Z"
+  "maj": "2026-12-15T19:15:11.015Z"
 }
