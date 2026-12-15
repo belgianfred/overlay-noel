@@ -112,6 +112,11 @@
   .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
   .chip button { border: 0; background: none; padding: 0; cursor: pointer; color: #a11a1a; }
   .adresse-overlay { font-size: 11px; color: var(--doux); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .adresse-overlay.masquee .contenu-adresse { display: none; }
+  #ligneAdresse { display: flex; align-items: center; gap: 6px; }
+  #ligneAdresse .contenu-adresse { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #ligneAdresse.masquee .contenu-adresse { display: none; }
+  #ligneAdresse #btnAdresse { flex: 0 0 auto; }
   .adresse-overlay code { background: #f1f3f6; padding: 1px 4px; border-radius: 3px; color: var(--texte); }
   .ligne-affichage { display: flex; align-items: center; gap: 6px; margin: 2px 0 4px; flex-wrap: wrap; }
   .ligne-affichage label { margin: 0; }
@@ -138,9 +143,9 @@
   }
   button.principal { background: var(--rouge); border-color: var(--rouge); color: #fff; font-weight: 600; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
-  .logos { display: flex; justify-content: center; align-items: center; gap: 28px; opacity: 0.6; padding: 2px 0; }
-  .logos img { height: 20px; width: auto; }
-  .logos svg { height: 17px; width: auto; }
+  .logos { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; opacity: 0.75; padding: 10px 0 6px; }
+  .logos img { height: 60px; width: auto; }
+  .logos svg { height: 51px; width: auto; }
   details summary { cursor: pointer; font-weight: 600; }
   .bouton-entete { background: transparent; color: #fff; border: 1px solid #6b7385; padding: 3px 10px; font-size: 12px; }
   .bouton-entete.actif { background: var(--rouge); border-color: var(--rouge); }
@@ -242,6 +247,36 @@
   #alerteZone.attention { background: #fff4e0; color: #8a5300; font-weight: 600; }
   .contournement { margin-top: 4px !important; font-size: 12px; }
   .actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* ---- Style moderne (couleurs, arrondis, ombres ; dimensions inchangées) ---- */
+  :root { --fond: #eef0f4; --bord: #e1e4ea; --texte: #1b1f2a; --doux: #6b7280; --accent: #2f5bd3; }
+  body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; background: linear-gradient(180deg, #f3f4f7 0%, #e9ecf1 100%); }
+  header { background: linear-gradient(90deg, #141821 0%, #222a3a 100%); box-shadow: 0 2px 10px rgba(0,0,0,0.18); }
+  header h1 { letter-spacing: 0.01em; }
+  #connexionBadge { border-radius: 999px; }
+  #statut { border-radius: 999px; }
+  .carte { border: 1px solid rgba(20, 24, 33, 0.06); border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 4px 14px rgba(16,24,40,0.06); }
+  .carte h2 { font-size: 11.5px; letter-spacing: 0.08em; color: #8a91a0; }
+  input[type=text], input[type=password], input[type=number], select, textarea { border-radius: 7px; border-color: #d8dce3; transition: border-color .15s, box-shadow .15s; }
+  input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,91,211,0.15); }
+  input[type=range] { accent-color: var(--rouge); }
+  input[type=checkbox], input[type=radio] { accent-color: var(--rouge); }
+  button { border-radius: 7px; border-color: #d8dce3; transition: background .15s, box-shadow .15s, transform .05s; }
+  button:hover:not(:disabled) { background: #f4f6fa; box-shadow: 0 1px 3px rgba(16,24,40,0.10); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button.principal { background: linear-gradient(180deg, #f0182f 0%, #cf0019 100%); box-shadow: 0 2px 6px rgba(224,0,27,0.28); }
+  button.principal:hover:not(:disabled) { background: linear-gradient(180deg, #ff2a40 0%, #d8001b 100%); box-shadow: 0 3px 10px rgba(224,0,27,0.35); }
+  .bouton-entete { border-radius: 999px; border-color: rgba(255,255,255,0.25); }
+  .bouton-entete:hover:not(:disabled) { background: rgba(255,255,255,0.1); box-shadow: none; }
+  .bouton-entete.actif { background: var(--rouge); border-color: var(--rouge); }
+  .ecran { border-radius: 10px; border-color: #0d0f14; box-shadow: 0 6px 20px rgba(16,24,40,0.18); }
+  .liste-elements, .decl { border-radius: 8px; border-color: #e3e6ec; }
+  .chip, .puce { border-radius: 999px; }
+  .panneau-profils { border-radius: 10px; box-shadow: 0 10px 30px rgba(16,24,40,0.18); }
+  .info { border-radius: 8px; }
+  .adresse-overlay code { border-radius: 5px; }
+  .colonne::-webkit-scrollbar { width: 8px; }
+  .colonne::-webkit-scrollbar-thumb { background: #c9ced8; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -525,7 +560,7 @@
       <div id="alerteZone"></div>
       <label class="inline contournement"><input type="checkbox" id="ignorerZones"> Ignorer les zones interdites (écran unique, sans incrustation)</label>
       <div class="compat"><span class="aide">Compatibilité :</span><span id="puces"></span></div>
-      <div class="adresse-overlay">Adresse de l'overlay pour ce flux (à mettre dans le manager) : <code id="adresseOverlay"></code> <button type="button" class="petit" id="btnCopierAdresse">Copier</button></div>
+      <div class="adresse-overlay" id="ligneAdresse"><span class="contenu-adresse">Adresse de l'overlay pour ce flux (à mettre dans le manager) : <code id="adresseOverlay"></code> <button type="button" class="petit" id="btnCopierAdresse">Copier</button></span> <button type="button" class="petit" id="btnAdresse" title="Afficher ou cacher l'adresse de l'overlay">Cacher l'adresse</button></div>
       <div class="actions">
         <button id="btnPublier" class="principal" disabled>Publier sur les écrans</button>
         <button id="btnMasquer" disabled>Masquer le message</button>
@@ -2038,6 +2073,13 @@
       .then(() => statut('ok', 'Adresse de l\'overlay copiée.'))
       .catch(() => statut('ko', 'Copie impossible : sélectionne l\'adresse à la main.'));
   });
+  function afficherAdresse(visible) {
+    $('ligneAdresse').classList.toggle('masquee', !visible);
+    $('btnAdresse').textContent = visible ? 'Cacher l\'adresse' : 'Afficher l\'adresse de l\'overlay';
+    try { localStorage.setItem('overlayAdresseCachee', visible ? '0' : '1'); } catch (e) {}
+  }
+  $('btnAdresse').addEventListener('click', () => afficherAdresse($('ligneAdresse').classList.contains('masquee')));
+  try { if (localStorage.getItem('overlayAdresseCachee') === '1') afficherAdresse(false); } catch (e) {}
   $('btnConnexion').addEventListener('click', connexion);
   $('btnOublier').addEventListener('click', oublierJeton);
   $('btnPublier').addEventListener('click', publier);
