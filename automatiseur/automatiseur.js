@@ -6,6 +6,7 @@
   2. Met de côté le contenu actuel des fichiers de message concernés (evenements/sauvegarde.json).
   3. Publie le profil prévu par la règle dans ces fichiers de message.
   4. Attend la durée prévue, puis remet le contenu mis de côté.
+  À chaque envoi, recalcule le fichier final de chaque écran (ecrans/SITE-pipN.json), le seul lu par les boîtiers.
   5. Note chaque action dans evenements/journal.json.
 
   Événements particuliers :
@@ -48,16 +49,50 @@ function noter(texte) {
   console.log(`[${heure()}] ${texte}`);
 }
 
-// Envoie les modifications sur GitHub (réessaie si quelqu'un a publié en même temps)
+// ---- Fichier final de chaque écran (ecrans/SITE-pipN.json) ----
+// Le boîtier ne lit que ce fichier : il contient le message à afficher, déjà choisi
+// dans l'ordre de priorité écran > site > flux (même règle que la page de gestion).
+function messageFinal(site, flux) {
+  const sources = [`configs/${site}-${flux}.json`, `configs/site-${site}.json`, `config-${flux}.json`];
+  for (const chemin of sources) {
+    if (!fs.existsSync(chemin)) continue;
+    let c;
+    try { c = JSON.parse(fs.readFileSync(chemin, 'utf8')); } catch (e) { continue; }
+    if (c && c.actif) return JSON.stringify(c) + '\n';
+  }
+  return JSON.stringify({ actif: false }) + '\n';
+}
+function majEcrans() {
+  if (!fs.existsSync('ecrans')) return 0; // pages des écrans pas encore créées
+  const sites = ((lire('sites.json', { sites: [] }).sites) || []).filter((s) => /^\d{4}$/.test(s.id));
+  let n = 0;
+  sites.forEach((s) => FLUX.forEach((f) => {
+    const chemin = `ecrans/${s.id}-${f}.json`;
+    const texte = messageFinal(s.id, f);
+    const actuel = fs.existsSync(chemin) ? fs.readFileSync(chemin, 'utf8') : null;
+    if (actuel !== texte) { fs.writeFileSync(chemin, texte); n++; }
+  }));
+  return n;
+}
+
+// Envoie les modifications sur GitHub (réessaie si quelqu'un a publié en même temps).
+// Les fichiers finaux des écrans sont recalculés après chaque mise à jour depuis GitHub,
+// pour tenir compte de ce que la page de gestion a pu publier entre-temps.
 async function envoyer(message) {
   git('add -A');
-  try { git(`commit -m ${JSON.stringify(message)}`); } catch (e) { return; } // rien à envoyer
+  try { git(`commit -m ${JSON.stringify(message)}`); } catch (e) { /* rien de neuf : les écrans peuvent quand même être à recalculer */ }
   for (let essai = 1; essai <= 5; essai++) {
     try {
       git('pull --rebase');
+      const n = majEcrans();
+      if (n) {
+        git('add -A');
+        git(`commit -m ${JSON.stringify(`Automatiseur : ${n} écran(s) mis à jour`)}`);
+      }
       git('push');
       return;
     } catch (e) {
+      try { git('rebase --abort'); } catch (e2) { /* pas de rebase en cours */ }
       console.log(`Envoi refusé (essai ${essai}), nouvel essai…`);
       await attendre(3);
     }
