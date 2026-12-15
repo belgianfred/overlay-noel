@@ -169,6 +169,67 @@
         "maj": "2026-12-14T23:57:46.681Z"
       },
       "maj": "2026-12-14T23:57:49.696Z"
+    },
+    {
+      "nom": "PIP3 Marbles – Composition – Trigger Power Ramp 10sec",
+      "flux": "pip3",
+      "type": "Composition",
+      "libelle": "Trigger Power Ramp 10sec",
+      "config": {
+        "actif": true,
+        "mode": "composition",
+        "hauteur": 25,
+        "image": "",
+        "largeur": 35,
+        "horizontal": 50,
+        "messages": [
+          "Joyeux Noël",
+          "Vrolijk Kerstfeest",
+          "Merry Christmas"
+        ],
+        "animation": "alternance",
+        "duree": 5,
+        "vitesse": 20,
+        "taille": 32,
+        "couleurTexte": "#ffffff",
+        "couleurContour": "#000000",
+        "epaisseurContour": 0,
+        "fondTransparent": false,
+        "couleurFond": "#e0001b",
+        "opaciteFond": 85,
+        "imageAccolee": "",
+        "imageCote": "gauche",
+        "imageFond": "texte",
+        "ignorerZones": true,
+        "affichage": {
+          "mode": "unefois",
+          "duree": 10,
+          "intervalle": 8
+        },
+        "composition": {
+          "enchainement": "ensemble",
+          "elements": [
+            {
+              "type": "image",
+              "x": 50.2,
+              "y": 81.9,
+              "entree": "bas",
+              "effet": "pulsation",
+              "dureeAffichage": 5,
+              "toujours": false,
+              "images": [
+                "images/20261215-174720-power-ramp.png"
+              ],
+              "largeur": 55.2,
+              "duree": 5,
+              "transition": "fondu"
+            }
+          ]
+        },
+        "son": null,
+        "maj": "2026-12-15T16:50:29.735Z"
+      },
+      "maj": "2026-12-15T16:50:32.594Z"
     }
   ]
 }
