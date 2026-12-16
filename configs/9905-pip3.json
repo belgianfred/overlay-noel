@@ -1,10 +1,10 @@
 {
   "actif": true,
   "mode": "image",
-  "hauteur": 39,
+  "hauteur": 100,
   "image": "images/20261216-120629-guirlande-marbles.png",
-  "largeur": 100,
-  "horizontal": 50,
+  "largeur": 97,
+  "horizontal": 46,
   "horizontalTexte": 50,
   "messages": [
     "Joyeux Noël",
@@ -26,7 +26,7 @@
   "imageFond": "texte",
   "ignorerZones": true,
   "affichage": {
-    "mode": "repetition",
+    "mode": "permanent",
     "duree": 25,
     "intervalle": 1
   },
@@ -51,5 +51,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-16T11:06:59.021Z"
+  "maj": "2026-12-16T11:08:41.350Z"
 }
