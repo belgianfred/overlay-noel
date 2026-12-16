@@ -1,5 +1,5 @@
 {
-  "actif": true,
+  "actif": false,
   "mode": "image",
   "hauteur": 28,
   "image": "images/20261216-013831-tv-lg-changer-de-source-720p.webp",
@@ -51,5 +51,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-16T00:40:18.050Z"
+  "maj": "2026-12-16T00:46:35.157Z"
 }
