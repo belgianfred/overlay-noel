@@ -132,8 +132,8 @@ ul.pts li::marker{color:var(--red)}
       <li data-i18n="a4">Un son (il passe par-dessus le son de la course)</li>
     </ul>
     <div class="deux">
-      <figure><figcaption data-i18n="c1">Ce que voit l'agence :</figcaption><img src="ecran-agence.jpg" loading="lazy" alt="L'écran d'une agence avec le message « Belgique 3 – 1 Brésil »" data-i18n-alt="altA"></figure>
-      <figure><figcaption data-i18n="c2">Le même message, préparé dans GOAL :</figcaption><img src="gestionnaire-goal.jpg" loading="lazy" alt="Le message « Belgique 3 – 1 Brésil » préparé dans GOAL" data-i18n-alt="altB"></figure>
+      <figure><figcaption data-i18n="c1">Ce que voit l'agence :</figcaption><img src="ecran-agence.jpg" loading="lazy" alt="L'écran d'une agence avec le message « Joyeux Noël ! » par-dessus la course" data-i18n-alt="altA"></figure>
+      <figure><figcaption data-i18n="c2">Le même message, préparé dans GOAL :</figcaption><img src="gestionnaire-goal.jpg" loading="lazy" alt="Le message « Joyeux Noël ! » préparé dans GOAL" data-i18n-alt="altB"></figure>
     </div>
   </div>
 </section>
@@ -195,17 +195,58 @@ td:first-child{font-weight:700;white-space:nowrap;color:var(--redtxt)}
 
 <style>
 #exemples{background:var(--card)}
-.ex{padding:28px 0;border-top:1px solid var(--line)}
-.ex:first-of-type{border-top:0}
-.ex h3 span{color:var(--redtxt);margin-right:10px}
-.ex p{color:var(--soft);margin:6px 0 0}
-.ex .deux{margin-top:14px}
+.cat{padding:32px 0;border-top:1px solid var(--line)}
+.cat:first-of-type{border-top:0}
+.cat h3{font-size:28px}.cat h3 span{color:var(--redtxt);margin-right:10px}
+.cat>p{margin:8px 0 18px}
+.etapes{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr) 36px minmax(0,1fr);align-items:center;gap:10px}
+.etapes figure img{aspect-ratio:16/9;object-fit:contain;width:100%;display:block;border-radius:10px;background:#000}
+.etapes .calque img{background:transparent;border-radius:0}
+.fl{font-size:28px;font-weight:800;color:var(--redtxt);text-align:center}
+.fl.grand{font-size:64px;line-height:1}
+.etapes figcaption{font-size:15px}
+.cat .deux{margin-top:22px}
+@media(max-width:800px){.etapes{grid-template-columns:minmax(0,1fr)}.fl{transform:rotate(90deg)}}
 </style>
 <section id="exemples">
   <div class="w">
     <h2 data-i18n="h6">Exemples pratiques</h2>
-    <p data-i18n="p6">Pour chaque exemple : à gauche, la manipulation dans GOAL ; à droite, le résultat sur l'écran de l'agence. Les vidéos sont sans son.</p>
-    <div id="liste"></div>
+    <p data-i18n="p6">Trois usages, chacun illustré par le flux avant, l'overlay publié avec GOAL et le résultat à l'écran.</p>
+    <article class="cat">
+      <h3><span>1</span><span data-i18n="m_t">Marketing</span></h3>
+      <p data-i18n="m_d">Personnaliser l'habillage visuel des contenus diffusés selon le produit mis en avant.</p>
+      <div class="etapes">
+        <figure><figcaption data-i18n="e_av">Avant : le flux seul</figcaption><img src="exemples/marketing-1.jpg" loading="lazy" alt="Écran Marbles avant l'overlay" data-i18n-alt="alt_m1"></figure>
+        <div class="fl" aria-hidden="true">+</div>
+        <figure class="calque"><figcaption data-i18n="e_ov">L'overlay seul</figcaption><img src="exemples/marketing-overlay.webp" loading="lazy" alt="Overlay de Noël : gui en haut à gauche et petit sapin en bas à gauche" data-i18n-alt="alt_m2"></figure>
+        <div class="fl" aria-hidden="true">=</div>
+        <figure><figcaption data-i18n="e_ap">Après : le résultat à l'écran</figcaption><img src="exemples/marketing-full.jpg" loading="lazy" alt="Écran Marbles avec l'overlay de Noël" data-i18n-alt="alt_m3"></figure>
+      </div>
+    </article>
+
+    <article class="cat">
+      <h3><span>2</span><span data-i18n="s_t">Support opérationnel</span></h3>
+      <p data-i18n="s_d">Faciliter la collaboration entre le Retail Care / IT Support et les gérants, grâce à un support visuel qui aide à diagnostiquer et à résoudre les incidents plus vite.</p>
+      <div class="etapes">
+        <figure><figcaption data-i18n="e_av">Avant : le flux seul</figcaption><img src="exemples/support-1.jpg" loading="lazy" alt="Écran de course avant l'aide" data-i18n-alt="alt_s1"></figure>
+        <div class="fl" aria-hidden="true"></div>
+        <div class="fl grand" aria-hidden="true">➜</div>
+        <div class="fl" aria-hidden="true"></div>
+        <figure><figcaption data-i18n="e_ap">Après : le résultat à l'écran</figcaption><img src="exemples/support-full.webp" loading="lazy" alt="Animation d'aide : écran « Pas de signal HDMI3 » et la manipulation à faire avec la télécommande" data-i18n-alt="alt_s2"></figure>
+      </div>
+    </article>
+
+    <article class="cat">
+      <h3><span>3</span><span data-i18n="c_t">Communication</span></h3>
+      <p data-i18n="c_d">Diffuser des informations générales à tout le réseau, ou des messages ciblés vers une agence précise.</p>
+      <div class="etapes">
+        <figure><figcaption data-i18n="e_av">Avant : le flux seul</figcaption><img src="exemples/comm-1.jpg" loading="lazy" alt="Écran de course avant le message" data-i18n-alt="alt_c1"></figure>
+        <div class="fl" aria-hidden="true">+</div>
+        <figure class="calque"><figcaption data-i18n="e_ov">L'overlay seul</figcaption><img src="exemples/comm-overlay.webp" loading="lazy" alt="Message « Problème général sur les SSBT. Merci de ne pas les redémarrer. »" data-i18n-alt="alt_c2"></figure>
+        <div class="fl" aria-hidden="true">=</div>
+        <figure><figcaption data-i18n="e_ap">Après : le résultat à l'écran</figcaption><img src="exemples/comm-full.jpg" loading="lazy" alt="Écran de course avec le message sur les SSBT" data-i18n-alt="alt_c3"></figure>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -232,49 +273,33 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:14px;border-top:1px solid
 
 <script>
 {
-const EX=[
-  {id:'powerramp',t:'Power Ramp',d:{fr:'Choix d\'un profil puis publication : « Power Ramp et bille blanche OK = Bonus OK ! » sur le flux Marbles.',nl:'Een profiel kiezen en publiceren: "Power Ramp en witte knikker OK = Bonus OK!" op de Marbles-stream.',en:'Pick a profile and publish: "Power Ramp and white marble OK = Bonus OK!" on the Marbles stream.'}},
-  {id:'kopernic',t:'SSBT Kopernic',d:{fr:'Alerte « Serveur Kopernic down (LPOS + SSBT) » sur le flux PMU.',nl:'Waarschuwing "Kopernic-server down (LPOS + SSBT)" op de PMU-stream.',en:'Alert "Kopernic server down (LPOS + SSBT)" on the PMU stream.'}},
-  {id:'arrivee',t:{fr:'Arrivée',nl:'Aankomst',en:'Arrival'},d:{fr:'Résultat de la course : billes blanche, verte et mauve.',nl:'Uitslag van de race: witte, groene en paarse knikker.',en:'Race result: white, green and purple marbles.'}},
-  {id:'aide',t:{fr:'Aide',nl:'Hulp',en:'Help'},d:{fr:'Procédure illustrée : remettre la TV LG sur la bonne entrée avec la télécommande.',nl:'Geïllustreerde procedure: de LG-tv met de afstandsbediening terug op de juiste ingang zetten.',en:'Illustrated procedure: set the LG TV back to the right input with the remote.'}},
-  {id:'foot',t:'Foot Marbles',d:{fr:'Score du match : « Belgique 3 – 1 Brésil » sur le flux Marbles.',nl:'Matchscore: "België 3 – 1 Brazilië" op de Marbles-stream.',en:'Match score: "Belgium 3 – 1 Brazil" on the Marbles stream.'}}
-];
 const T={
 nl:{titre:"GOAL – Overlaybeheer voor de Ladbrokes-kantoren",by:"Frédéric Lancelle · 15 december 2026",lead:"Met GOAL toon je berichten over de races heen, op de schermen van de kantoren, vanuit een gewone webpagina.",altHero:"Logo \"Merry Christmas\" van Ladbrokes",
 n1:"In één beeld",n2:"Wat je kunt tonen",n3:"Wat je kiest",n4:"Kant-en-klare berichten",n5:"Om te onthouden",n6:"Praktijkvoorbeelden",n7:"Voor later",
 h1:"In één beeld",s1t:"Je maakt het bericht in GOAL, het verschijnt op de gekozen schermen",s1g1:"Je schrijft en regelt",s1g2:"het bericht",s1p:"Publiceren",s1a:"Alle kantoren in België",s1b:"Eén kantoor (4 schermen)",s1c:"Eén enkel scherm",s1e:"bericht over de race",
 p1:"De Hexaglobe-schermen in de kantoren kunnen een laag over de race tonen. GOAL vult die laag. Aan de schermen zelf verandert niets.",
-h2:"Wat je kunt tonen",a1:"Een tekst, vast of lopend",a2:"Een afbeelding, ook geanimeerd",a3:"Een video",a4:"Een geluid (het gaat over het geluid van de race heen)",c1:"Wat het kantoor ziet:",c2:"Hetzelfde bericht, voorbereid in GOAL:",altA:"Het scherm van een kantoor met het bericht \"België 3 – 1 Brazilië\"",altB:"Het bericht \"België 3 – 1 Brazilië\" voorbereid in GOAL",
+h2:"Wat je kunt tonen",a1:"Een tekst, vast of lopend",a2:"Een afbeelding, ook geanimeerd",a3:"Een video",a4:"Een geluid (het gaat over het geluid van de race heen)",c1:"Wat het kantoor ziet:",c2:"Hetzelfde bericht, voorbereid in GOAL:",altA:"Het scherm van een kantoor met het bericht \"Joyeux Noël !\" over de race",altB:"Het bericht \"Joyeux Noël !\" voorbereid in GOAL",
 h3:"Wat je voor elk bericht kiest",tq:"Vraag",te:"Voorbeeld",t1q:"Wat?",t1e:"Een promo, Een score, Een waarschuwing, Een geïllustreerde procedure",t2q:"Hoe?",t2e:"Kleuren, grootte, plaats op het scherm, kleine animatie",t3q:"Hoe lang?",t3e:"Permanent, één keer 20 seconden, of om de 8 minuten",t4q:"Waar?",t4e:"Alle kantoren, één kantoor, of één enkel scherm",
 h4:"Kant-en-klare berichten",p4:"Een geslaagd bericht kun je onder een naam bewaren, bijvoorbeeld \"Race geannuleerd\". Daarna haal je het met één klik terug, zonder alles opnieuw te doen.",
 h8:"Interface van het Overlaybeheer voor de Ladbrokes-kantoren (GOAL)",n8:"Interface",altI:"De volledige interface van GOAL: inhoud van het bericht, stijl en positie, profielen, keuze van stream en scherm, voorbeeld en knop Publiceren",h5:"Om te onthouden",r1b:"Het is een demonstratie",r1:"Getest op de testschermen van het hoofdkantoor. Het is niet het definitieve systeem.",r2b:"Het bericht verschijnt na ongeveer 60 seconden",r2:"na een klik op \"Publiceren\", soms later als alle schermen tegelijk veranderen.",r3b:"Het vervolg wordt met de IT-dienst beslist",r3:"onder meer om die vertraging in te korten. Niets ligt vast vóór hun advies.",
-h6:"Praktijkvoorbeelden",p6:"Bij elk voorbeeld: links wat je in GOAL doet, rechts het resultaat op het scherm van het kantoor. De video's hebben geen geluid.",lg:"In GOAL",lt:"Op het scherm (tv)",
+h6:"Praktijkvoorbeelden",p6:"Drie toepassingen, telkens met de stream ervoor, de overlay gepubliceerd met GOAL en het resultaat op het scherm.",m_t:"Marketing",m_d:"De visuele aankleding van de uitgezonden inhoud aanpassen aan het product dat in de kijker staat.",s_t:"Operationele ondersteuning",s_d:"De samenwerking tussen Retail Care / IT Support en de uitbaters vergemakkelijken met visuele ondersteuning die helpt om incidenten sneller te diagnosticeren en op te lossen.",c_t:"Communicatie",c_d:"Algemene informatie naar het hele netwerk sturen, of gerichte berichten naar één specifiek kantoor.",e_av:"Voor: alleen de stream",e_ov:"Alleen de overlay",e_ap:"Na: het resultaat op het scherm",alt_m1:"Marbles-scherm zonder overlay",alt_m2:"Kerstoverlay: maretak linksboven en kleine kerstboom linksonder",alt_m3:"Marbles-scherm met de kerstoverlay",alt_s1:"Racescherm vóór de hulp",alt_s2:"Hulpanimatie: scherm \"Geen signaal HDMI3\" en wat je met de afstandsbediening moet doen",alt_c1:"Racescherm vóór het bericht",alt_c2:"Bericht \"Algemeen probleem met de SSBT's. Gelieve ze niet opnieuw op te starten.\"",alt_c3:"Racescherm met het bericht over de SSBT's",lg:"In GOAL",lt:"Op het scherm (tv)",
 h7:"Voor later (te bevestigen door de interne IT-dienst)",h7b:"Automatische berichten",s2t:"Een gebeurtenis toont vanzelf een bericht, daarna wordt alles weer zoals voorheen",s2a:"1. Een gebeurtenis",s2a2:"bv. race geannuleerd",s2b:"2. Het bericht verschijnt",s2b2:"zonder tussenkomst",s2c:"3. Terug naar normaal",s2c2:"na de voorziene tijd",s2u:"Met een rode knop kun je ook een noodbericht op alle schermen zetten.",
 p7:"Voor de demonstratie worden de gebeurtenissen met knoppen gesimuleerd. De koppeling met de echte systemen moet nog met IT bekeken worden.",foot:"GOAL · demonstratie · bedacht door F.Lancelle",theme:"Licht of donker"},
 en:{titre:"GOAL – Overlay manager for Ladbrokes shops",by:"Frédéric Lancelle · 15 December 2026",lead:"GOAL shows messages on top of the races, on the shop screens, from a simple web page.",altHero:"Ladbrokes \"Merry Christmas\" logo",
 n1:"At a glance",n2:"What you can show",n3:"What you choose",n4:"Ready-made messages",n5:"Key points",n6:"Practical examples",n7:"For the future",
 h1:"At a glance",s1t:"You prepare the message in GOAL, it appears on the chosen screens",s1g1:"You write and set up",s1g2:"the message",s1p:"Publish",s1a:"All shops in Belgium",s1b:"One shop (its 4 screens)",s1c:"A single screen",s1e:"message over the race",
 p1:"The Hexaglobe screens in the shops can show a layer on top of the race. GOAL fills that layer. Nothing changes on the screens themselves.",
-h2:"What you can show",a1:"Text, fixed or scrolling",a2:"An image, even animated",a3:"A video",a4:"A sound (it plays over the race sound)",c1:"What the shop sees:",c2:"The same message, prepared in GOAL:",altA:"A shop screen with the message \"Belgium 3 – 1 Brazil\"",altB:"The message \"Belgium 3 – 1 Brazil\" prepared in GOAL",
+h2:"What you can show",a1:"Text, fixed or scrolling",a2:"An image, even animated",a3:"A video",a4:"A sound (it plays over the race sound)",c1:"What the shop sees:",c2:"The same message, prepared in GOAL:",altA:"A shop screen with the message \"Joyeux Noël !\" over the race",altB:"The message \"Joyeux Noël !\" prepared in GOAL",
 h3:"What you choose for each message",tq:"Question",te:"Example",t1q:"What?",t1e:"A promo, A score, An alert, An illustrated procedure",t2q:"How?",t2e:"Colours, size, position on screen, small animation",t3q:"How long?",t3e:"Always on, once for 20 seconds, or every 8 minutes",t4q:"Where?",t4e:"All shops, one shop, or a single screen",
 h4:"Ready-made messages",p4:"A good message can be saved under a name, for example \"Race cancelled\". You bring it back later in one click, without starting over.",
 h8:"Interface of the Overlay Manager for Ladbrokes Shops (GOAL)",n8:"Interface",altI:"The full GOAL interface: message content, style and position, profiles, choice of stream and screen, preview and Publish button",h5:"Key points",r1b:"This is a demonstration",r1:"Tested on the test screens at head office. It is not the final system.",r2b:"The message appears after about 60 seconds",r2:"once \"Publish\" is clicked, sometimes longer when all screens change at the same time.",r3b:"Next steps will be decided with the IT department",r3:"in particular to shorten this delay. Nothing is settled before their review.",
-h6:"Practical examples",p6:"For each example: on the left, what you do in GOAL; on the right, the result on the shop screen. The videos have no sound.",lg:"In GOAL",lt:"On screen (TV)",
+h6:"Practical examples",p6:"Three uses, each shown with the stream before, the overlay published with GOAL, and the result on screen.",m_t:"Marketing",m_d:"Tailor the visual dressing of the broadcast content to the product being promoted.",s_t:"Operational support",s_d:"Make it easier for Retail Care / IT Support and shop managers to work together, with visual guidance that helps diagnose and fix incidents faster.",c_t:"Communication",c_d:"Send general information to the whole network, or targeted messages to one specific shop.",e_av:"Before: the stream alone",e_ov:"The overlay alone",e_ap:"After: the result on screen",alt_m1:"Marbles screen without overlay",alt_m2:"Christmas overlay: mistletoe top left and a small tree bottom left",alt_m3:"Marbles screen with the Christmas overlay",alt_s1:"Race screen before the help",alt_s2:"Help animation: \"No signal HDMI3\" screen and what to do with the remote",alt_c1:"Race screen before the message",alt_c2:"Message \"General problem with the SSBTs. Please do not restart them.\"",alt_c3:"Race screen with the SSBT message",lg:"In GOAL",lt:"On screen (TV)",
 h7:"For the future (to be confirmed by the internal IT department)",h7b:"Automatic messages",s2t:"An event shows a message on its own, then everything goes back to normal",s2a:"1. An event",s2a2:"e.g. race cancelled",s2b:"2. The message appears",s2b2:"with no one stepping in",s2c:"3. Back to normal",s2c2:"after the set time",s2u:"A red button can also send an emergency message to every screen.",
 p7:"For the demonstration, events are simulated with buttons. Connecting them to the real systems is still to be looked at with IT.",foot:"GOAL · demonstration · designed by F.Lancelle",theme:"Light or dark"}
 };
 const FR={lg:"Dans GOAL",lt:"À l'écran (TV)",theme:"Mode clair ou sombre"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pick=(v,l)=>typeof v==='string'?v:v[l];
-document.getElementById('liste').innerHTML=EX.map((e,i)=>`
-  <article class="ex" id="ex-${e.id}">
-    <h3><span>${i+1}</span><span class="ext" data-ex="${i}">${esc(pick(e.t,'fr'))}</span></h3>
-    <p class="exd" data-ex="${i}">${esc(e.d.fr)}</p>
-    <div class="deux">
-      <figure><figcaption data-i18n="lg">${FR.lg}</figcaption><video src="videos/${e.id}-goal.mp4" poster="videos/${e.id}-goal.jpg" controls muted playsinline preload="none"></video></figure>
-      <figure><figcaption data-i18n="lt">${FR.lt}</figcaption><video src="videos/${e.id}-tv.mp4" poster="videos/${e.id}-tv.jpg" controls muted playsinline preload="none"></video></figure>
-    </div>
-  </article>`).join('');
 const orig={};
 document.querySelectorAll('[data-i18n]').forEach(el=>{orig[el.dataset.i18n]=el.textContent});
 document.querySelectorAll('[data-i18n-alt]').forEach(el=>{orig[el.dataset.i18nAlt]=el.alt});
@@ -283,8 +308,6 @@ function langue(l){
   document.documentElement.lang=l;
   document.querySelectorAll('[data-i18n]').forEach(el=>{const v=d[el.dataset.i18n];if(v!=null)el.textContent=v});
   document.querySelectorAll('[data-i18n-alt]').forEach(el=>{const v=d[el.dataset.i18nAlt];if(v!=null)el.alt=v});
-  document.querySelectorAll('.ext').forEach(el=>{el.textContent=pick(EX[el.dataset.ex].t,l)});
-  document.querySelectorAll('.exd').forEach(el=>{el.textContent=EX[el.dataset.ex].d[l]});
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));
   document.getElementById('theme').setAttribute('aria-label',d.theme);
   try{localStorage.setItem('goalPresLang',l)}catch(e){}
