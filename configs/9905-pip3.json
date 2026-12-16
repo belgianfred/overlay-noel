@@ -1,9 +1,9 @@
 {
-  "actif": false,
+  "actif": true,
   "mode": "image",
   "hauteur": 100,
-  "image": "images/20261216-120629-guirlande-marbles.png",
-  "largeur": 97,
+  "image": "images/20261216-121516-gui-sapin-marbles.png",
+  "largeur": 100,
   "horizontal": 46,
   "horizontalTexte": 50,
   "messages": [
@@ -51,5 +51,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-16T11:13:59.731Z"
+  "maj": "2026-12-16T11:15:32.287Z"
 }
