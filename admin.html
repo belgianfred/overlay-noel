@@ -394,7 +394,7 @@
           <label for="imageSeule">Image</label>
           <select id="imageSeule"></select>
           <div class="ligne-fichier">
-            <input type="file" id="fichierImageSeule" accept="image/png,image/jpeg,image/gif" title="Envoyer une nouvelle image">
+            <input type="file" id="fichierImageSeule" accept="image/png,image/jpeg,image/gif,image/webp" title="Envoyer une nouvelle image">
             <button type="button" class="petit" data-supprimer="imageSeule" title="Supprimer du dépôt l'image choisie ci-dessus">Supprimer l'image</button>
           </div>
           <label for="largeur">Largeur <span class="valeur" id="vLargeur"></span></label>
@@ -403,7 +403,7 @@
           <input type="range" id="horizontal" min="0" max="100" step="1" value="50">
           <div class="aide">0 % = collée à gauche · 50 % = centrée · 100 % = collée à droite.</div>
           <div id="emplacementHauteurImage"></div>
-          <div class="info"><b>Limites :</b> PNG (fond transparent conseillé), JPG ou GIF · 1 Mo max · 1920 × 1080 px max, 1920 × 400 px conseillé pour un bandeau.</div>
+          <div class="info"><b>Limites :</b> PNG (fond transparent conseillé), JPG, GIF ou WebP (animé possible) · 1 Mo max · 1920 × 1080 px max, 1920 × 400 px conseillé pour un bandeau.</div>
         </div>
 
         <!-- Composition animée -->
@@ -479,7 +479,7 @@
           <label for="imageAccolee">Image accolée au texte (facultatif)</label>
           <select id="imageAccolee"></select>
           <div class="ligne-fichier">
-            <input type="file" id="fichierImageAccolee" accept="image/png,image/jpeg,image/gif" title="Envoyer une nouvelle image">
+            <input type="file" id="fichierImageAccolee" accept="image/png,image/jpeg,image/gif,image/webp" title="Envoyer une nouvelle image">
             <button type="button" class="petit" data-supprimer="imageAccolee" title="Supprimer du dépôt l'image choisie ci-dessus">Supprimer l'image</button>
           </div>
           <div class="ligne" id="blocOptionsImage">
@@ -498,7 +498,7 @@
               </select>
             </div>
           </div>
-          <div class="info"><b>Limites :</b> PNG (fond transparent conseillé), JPG ou GIF · 1 Mo max · redimensionnée à la hauteur du texte · carré 400 × 400 px max conseillé.</div>
+          <div class="info"><b>Limites :</b> PNG (fond transparent conseillé), JPG, GIF ou WebP (animé possible) · 1 Mo max · redimensionnée à la hauteur du texte · carré 400 × 400 px max conseillé.</div>
         </div>
       </div>
 
@@ -771,7 +771,7 @@
     son:   { octets: 1024 * 1024, texte: '1 Mo', duree: 30, alerte: 15 },
     video: { octets: 5 * 1024 * 1024, texte: '5 Mo', duree: 30, alerte: 20 },
   };
-  const estImage = (c) => /\.(png|jpe?g|gif)$/i.test(c);
+  const estImage = (c) => /\.(png|jpe?g|gif|webp)$/i.test(c);
   const estSon = (c) => /\.mp3$/i.test(c);
   const estVideo = (c) => /\.mp4$/i.test(c);
   const DOSSIER_IMAGES = 'images';
@@ -1000,7 +1000,7 @@
     if (!f) return;
     const lim = LIMITES[genre];
     const formats = {
-      image: [/^image\/(png|jpeg|gif)$/, 'PNG, JPG ou GIF'],
+      image: [/^image\/(png|jpeg|gif|webp)$/, 'PNG, JPG, GIF ou WebP'],
       son:   [/^audio\/(mpeg|mp3)$/, 'MP3'],
       video: [/^video\/mp4$/, 'MP4'],
     }[genre];
@@ -1361,10 +1361,10 @@
         <div class="ligne-fichier"><select id="compoImageChoix">${optionsFichiers(estImage, '', '— Images du dépôt —')}</select>
           <button type="button" class="petit" id="btnAjouterImage" title="Ajouter l'image choisie à cet élément">Ajouter</button>
           <button type="button" class="petit" data-supprimer="compoImageChoix" title="Supprimer du dépôt l'image choisie dans cette liste">Supprimer</button></div>
-        <input type="file" id="compoImageFichier" accept="image/png,image/jpeg,image/gif" title="Envoyer une nouvelle image" style="margin-top:3px">
+        <input type="file" id="compoImageFichier" accept="image/png,image/jpeg,image/gif,image/webp" title="Envoyer une nouvelle image" style="margin-top:3px">
         ${(e.images || []).length > 1 ? `<div class="ligne"><div>${curseur('duree', 'Par image', 2, 30, 1, 's')}</div>${liste('transition', 'Transition', TRANSITIONS)}</div>` : ''}
         ${curseur('largeur', 'Largeur', 3, 100, 1, '%')}
-        <div class="info"><b>Images :</b> PNG (fond transparent conseillé), JPG ou GIF · 1 Mo max par image.</div>`;
+        <div class="info"><b>Images :</b> PNG (fond transparent conseillé), JPG, GIF ou WebP (animé possible) · 1 Mo max par image.</div>`;
     } else if (e.type === 'video') {
       h += `<label>Vidéo</label>
         <div class="ligne-fichier"><select data-champ="video" id="compoVideoChoix">${optionsFichiers(estVideo, e.video, '— Aucune vidéo —')}</select>
