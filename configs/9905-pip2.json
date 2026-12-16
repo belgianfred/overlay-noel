@@ -1,9 +1,9 @@
 {
-  "actif": false,
-  "mode": "composition",
-  "hauteur": 25,
-  "image": "",
-  "largeur": 35,
+  "actif": true,
+  "mode": "image",
+  "hauteur": 28,
+  "image": "images/20261216-013831-tv-lg-changer-de-source-720p.webp",
+  "largeur": 100,
   "horizontal": 50,
   "horizontalTexte": 50,
   "messages": [
@@ -11,24 +11,24 @@
     "Vrolijk Kerstfeest",
     "Merry Christmas"
   ],
-  "animation": "alternance",
+  "animation": "defilant",
   "duree": 5,
-  "vitesse": 20,
-  "taille": 32,
+  "vitesse": 25,
+  "taille": 72,
   "couleurTexte": "#ffffff",
   "couleurContour": "#000000",
-  "epaisseurContour": 0,
+  "epaisseurContour": 1.5,
   "fondTransparent": false,
   "couleurFond": "#e0001b",
-  "opaciteFond": 85,
-  "imageAccolee": "",
+  "opaciteFond": 45,
+  "imageAccolee": "images/20261215-201140-portrait-caricatural-du-pere-noel-barbu.png",
   "imageCote": "gauche",
   "imageFond": "texte",
   "ignorerZones": true,
   "affichage": {
-    "mode": "repetition",
-    "duree": 20,
-    "intervalle": 5
+    "mode": "permanent",
+    "duree": 25,
+    "intervalle": 1
   },
   "composition": {
     "enchainement": "ensemble",
@@ -51,5 +51,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-15T20:34:08.188Z"
+  "maj": "2026-12-16T00:40:18.050Z"
 }
