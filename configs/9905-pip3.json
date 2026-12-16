@@ -1,5 +1,5 @@
 {
-  "actif": true,
+  "actif": false,
   "mode": "image",
   "hauteur": 100,
   "image": "images/20261216-120629-guirlande-marbles.png",
@@ -51,5 +51,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-16T11:08:41.350Z"
+  "maj": "2026-12-16T11:13:59.731Z"
 }
