@@ -969,6 +969,68 @@
         "maj": "2026-12-15T21:30:27.321Z"
       },
       "maj": "2026-12-15T21:30:30.220Z"
+    },
+    {
+      "nom": "PIP2 PMU – Image seule – Help LG TV Input PMU",
+      "flux": "pip2",
+      "type": "Image seule",
+      "libelle": "Help LG TV Input PMU",
+      "config": {
+        "actif": true,
+        "mode": "image",
+        "hauteur": 28,
+        "image": "images/20261216-013831-tv-lg-changer-de-source-720p.webp",
+        "largeur": 100,
+        "horizontal": 50,
+        "horizontalTexte": 50,
+        "messages": [
+          "Joyeux Noël",
+          "Vrolijk Kerstfeest",
+          "Merry Christmas"
+        ],
+        "animation": "defilant",
+        "duree": 5,
+        "vitesse": 25,
+        "taille": 72,
+        "couleurTexte": "#ffffff",
+        "couleurContour": "#000000",
+        "epaisseurContour": 1.5,
+        "fondTransparent": false,
+        "couleurFond": "#e0001b",
+        "opaciteFond": 45,
+        "imageAccolee": "images/20261215-201140-portrait-caricatural-du-pere-noel-barbu.png",
+        "imageCote": "gauche",
+        "imageFond": "texte",
+        "ignorerZones": true,
+        "affichage": {
+          "mode": "permanent",
+          "duree": 25,
+          "intervalle": 1
+        },
+        "composition": {
+          "enchainement": "ensemble",
+          "elements": [
+            {
+              "type": "image",
+              "x": 51.8,
+              "y": 54.6,
+              "entree": "aucune",
+              "effet": "aucun",
+              "dureeAffichage": 5,
+              "toujours": false,
+              "images": [
+                "images/20261215-175512-ssbt.png"
+              ],
+              "largeur": 96.4,
+              "duree": 5,
+              "transition": "fondu"
+            }
+          ]
+        },
+        "son": null,
+        "maj": "2026-12-16T00:39:41.961Z"
+      },
+      "maj": "2026-12-16T00:39:45.109Z"
     }
   ]
 }
