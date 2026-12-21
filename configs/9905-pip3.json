@@ -1,10 +1,10 @@
 {
   "actif": true,
-  "mode": "image",
-  "hauteur": 0,
-  "image": "images/20261216-124058-noel_fr.png",
-  "largeur": 45,
-  "horizontal": 0,
+  "mode": "composition",
+  "hauteur": 28,
+  "image": "images/20261215-175512-ssbt.png",
+  "largeur": 100,
+  "horizontal": 50,
   "horizontalTexte": 50,
   "messages": [
     "Joyeux Noël",
@@ -26,7 +26,7 @@
   "imageFond": "texte",
   "ignorerZones": true,
   "affichage": {
-    "mode": "permanent",
+    "mode": "repetition",
     "duree": 25,
     "intervalle": 1
   },
@@ -35,8 +35,8 @@
     "elements": [
       {
         "type": "image",
-        "x": 51.8,
-        "y": 54.6,
+        "x": 50.6,
+        "y": 71,
         "entree": "aucune",
         "effet": "aucun",
         "dureeAffichage": 5,
@@ -50,6 +50,11 @@
       }
     ]
   },
-  "son": null,
-  "maj": "2026-12-16T11:42:18.847Z"
+  "son": {
+    "fichier": "medias/20261221-104211-bonjour-ladbrokes-vo.mp3",
+    "mode": "une-fois",
+    "intervalle": 10,
+    "volume": 30
+  },
+  "maj": "2026-12-21T12:05:51.226Z"
 }
