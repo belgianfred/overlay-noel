@@ -1,6 +1,6 @@
 {
   "actif": true,
-  "mode": "texte",
+  "mode": "composition",
   "hauteur": 28,
   "image": "images/20261215-175512-ssbt.png",
   "largeur": 100,
@@ -32,8 +32,29 @@
   },
   "composition": {
     "enchainement": "ensemble",
-    "elements": []
+    "elements": [
+      {
+        "type": "image",
+        "x": 50,
+        "y": 50,
+        "entree": "fondu",
+        "effet": "aucun",
+        "dureeAffichage": 5,
+        "toujours": false,
+        "images": [
+          "images/20261215-000022-portrait-caricatural-du-pere-noel-barbu.png"
+        ],
+        "largeur": 52,
+        "duree": 5,
+        "transition": "fondu"
+      }
+    ]
   },
-  "son": null,
-  "maj": "2026-12-21T12:09:35.222Z"
+  "son": {
+    "fichier": "medias/20261221-104211-bonjour-ladbrokes-vo.mp3",
+    "mode": "une-fois",
+    "intervalle": 10,
+    "volume": 100
+  },
+  "maj": "2026-12-21T12:12:12.037Z"
 }
