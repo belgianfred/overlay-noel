@@ -1,9 +1,9 @@
 {
-  "actif": true,
+  "actif": false,
   "mode": "composition",
-  "hauteur": 28,
-  "image": "images/20261215-175512-ssbt.png",
-  "largeur": 100,
+  "hauteur": 25,
+  "image": "",
+  "largeur": 35,
   "horizontal": 50,
   "horizontalTexte": 50,
   "messages": [
@@ -11,44 +11,28 @@
     "Vrolijk Kerstfeest",
     "Merry Christmas"
   ],
-  "animation": "defilant",
+  "animation": "alternance",
   "duree": 5,
-  "vitesse": 25,
-  "taille": 120,
+  "vitesse": 20,
+  "taille": 32,
   "couleurTexte": "#ffffff",
   "couleurContour": "#000000",
-  "epaisseurContour": 1.5,
+  "epaisseurContour": 0,
   "fondTransparent": false,
   "couleurFond": "#e0001b",
-  "opaciteFond": 45,
-  "imageAccolee": "images/20261215-201140-portrait-caricatural-du-pere-noel-barbu.png",
+  "opaciteFond": 85,
+  "imageAccolee": "",
   "imageCote": "gauche",
   "imageFond": "texte",
   "ignorerZones": true,
   "affichage": {
-    "mode": "repetition",
-    "duree": 25,
-    "intervalle": 1
+    "mode": "unefois",
+    "duree": 20,
+    "intervalle": 8
   },
   "composition": {
     "enchainement": "ensemble",
-    "elements": [
-      {
-        "type": "image",
-        "x": 50,
-        "y": 50,
-        "entree": "fondu",
-        "effet": "aucun",
-        "dureeAffichage": 5,
-        "toujours": false,
-        "images": [
-          "images/20261215-000022-portrait-caricatural-du-pere-noel-barbu.png"
-        ],
-        "largeur": 52,
-        "duree": 5,
-        "transition": "fondu"
-      }
-    ]
+    "elements": []
   },
   "son": {
     "fichier": "medias/20261221-104211-bonjour-ladbrokes-vo.mp3",
@@ -56,5 +40,5 @@
     "intervalle": 10,
     "volume": 100
   },
-  "maj": "2026-12-21T12:13:03.792Z"
+  "maj": "2026-12-21T12:17:07.348Z"
 }
