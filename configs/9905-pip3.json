@@ -1,6 +1,6 @@
 {
   "actif": true,
-  "mode": "composition",
+  "mode": "texte",
   "hauteur": 28,
   "image": "images/20261215-175512-ssbt.png",
   "largeur": 100,
@@ -14,7 +14,7 @@
   "animation": "defilant",
   "duree": 5,
   "vitesse": 25,
-  "taille": 72,
+  "taille": 120,
   "couleurTexte": "#ffffff",
   "couleurContour": "#000000",
   "epaisseurContour": 1.5,
@@ -32,29 +32,8 @@
   },
   "composition": {
     "enchainement": "ensemble",
-    "elements": [
-      {
-        "type": "image",
-        "x": 50.6,
-        "y": 71,
-        "entree": "aucune",
-        "effet": "aucun",
-        "dureeAffichage": 5,
-        "toujours": false,
-        "images": [
-          "images/20261215-175512-ssbt.png"
-        ],
-        "largeur": 96.4,
-        "duree": 5,
-        "transition": "fondu"
-      }
-    ]
+    "elements": []
   },
-  "son": {
-    "fichier": "medias/20261221-104211-bonjour-ladbrokes-vo.mp3",
-    "mode": "une-fois",
-    "intervalle": 10,
-    "volume": 30
-  },
-  "maj": "2026-12-21T12:05:51.226Z"
+  "son": null,
+  "maj": "2026-12-21T12:08:15.233Z"
 }
