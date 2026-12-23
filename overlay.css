@@ -117,3 +117,6 @@
     background: #ffd400; border: 2px solid #000; cursor: nwse-resize; display: none;
   }
   .choisi .poignee { display: block; }
+
+/* Son seul : repère visible uniquement dans l'aperçu de la page de gestion */
+.repere-son { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.65); color: #fff; font: 600 28px/1.3 Arial, sans-serif; padding: 16px 28px; border-radius: 12px; white-space: nowrap; }

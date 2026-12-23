@@ -387,6 +387,7 @@
           <label class="inline"><input type="radio" name="mode" value="texte" checked> Texte (retail)</label>
           <label class="inline"><input type="radio" name="mode" value="image"> Image seule (promo)</label>
           <label class="inline"><input type="radio" name="mode" value="composition"> Composition animée</label>
+          <label class="inline"><input type="radio" name="mode" value="son"> Son seul (alerte)</label>
         </div>
 
         <!-- Image seule -->
@@ -428,6 +429,10 @@
           <div id="listeElements" class="liste-elements"></div>
           <div class="aide">Clique un élément pour le régler. Dans l'aperçu : glisse-le pour le déplacer, tire le carré jaune pour l'agrandir. Le dernier de la liste passe au premier plan.</div>
 
+        </div>
+
+        <!-- Son (composition animée ou son seul) -->
+        <div id="blocSon">
           <div class="ligne-titre" style="margin-top:8px"><b>Son</b> <button type="button" class="petit" id="btnEcouter">▶ Écouter</button></div>
           <select id="sonFichier"></select>
           <div class="ligne-fichier">
@@ -505,6 +510,7 @@
       <!-- ---------- Style et position ---------- -->
       <div class="carte carte-message">
         <h2>Style et position</h2>
+        <div id="noteStyleSon" class="aide cache">Son seul : rien n'est affiché à l'écran, seul le son est joué sur les boîtiers du flux choisi.</div>
         <div id="blocElement" class="cache"></div>
         <div id="blocStyle">
           <label for="taille">Taille du texte <span class="valeur" id="vTaille"></span></label>
@@ -1086,7 +1092,7 @@
         intervalle: Math.max(1, Number($('affichageIntervalle').value) || 8),
       },
       composition: { enchainement: $('enchainement').value, elements: JSON.parse(JSON.stringify(etat.compo.elements)) },
-      son: modeChoisi() === 'composition' && $('sonFichier').value ? {
+      son: ['composition', 'son'].includes(modeChoisi()) && $('sonFichier').value ? {
         fichier: $('sonFichier').value,
         mode: $('sonMode').value,
         intervalle: Number($('sonIntervalle').value),
@@ -1099,7 +1105,7 @@
   function remplirFormulaire(c) {
     const valeur = (id, v) => { if (v !== undefined && v !== null && v !== '') $(id).value = v; };
     $('actif').checked = !!c.actif;
-    const mode = ['image', 'composition'].includes(c.mode) ? c.mode : 'texte';
+    const mode = ['image', 'composition', 'son'].includes(c.mode) ? c.mode : 'texte';
     document.querySelector(`input[name=mode][value=${mode}]`).checked = true;
     etat.compo.elements = (c.composition && Array.isArray(c.composition.elements)) ? JSON.parse(JSON.stringify(c.composition.elements)) : [];
     etat.selection = etat.compo.elements.length ? 0 : -1;
@@ -1145,12 +1151,15 @@
   function majAffichage() {
     const mode = modeChoisi();
     const compo = mode === 'composition';
+    const sonSeul = mode === 'son';
     $('blocImage').classList.toggle('cache', mode !== 'image');
     $('blocTexte').classList.toggle('cache', mode !== 'texte');
     $('blocCompo').classList.toggle('cache', !compo);
-    $('blocStyle').classList.toggle('cache', compo);
+    $('blocSon').classList.toggle('cache', !compo && !sonSeul);
+    $('noteStyleSon').classList.toggle('cache', !sonSeul);
+    $('blocStyle').classList.toggle('cache', compo || sonSeul);
     $('blocElement').classList.toggle('cache', !compo);
-    $('blocHauteur').classList.toggle('cache', compo);
+    $('blocHauteur').classList.toggle('cache', compo || sonSeul);
     $('blocStyle').classList.toggle('grise', mode !== 'texte');
     const affMode = $('affichageMode').value;
     $('ligneCycle').classList.toggle('cache', affMode === 'permanent');
@@ -1494,6 +1503,8 @@
         if (e.type === 'video') l.push(e.video);
       });
       if (c.son) l.push(c.son.fichier);
+    } else if (c.mode === 'son') {
+      if (c.son) l.push(c.son.fichier);
     } else l.push(c.imageAccolee);
     return l.filter(Boolean);
   }
@@ -1762,7 +1773,7 @@
     const cle = $('flux').value;
     const config = configDepuisFormulaire();
     // Type de contenu intégré au nom du profil
-    const type = config.mode === 'composition' ? 'Composition' : config.mode === 'image' ? 'Image seule' : (config.imageAccolee ? 'Texte + image' : 'Texte');
+    const type = config.mode === 'composition' ? 'Composition' : config.mode === 'son' ? 'Son seul' : config.mode === 'image' ? 'Image seule' : (config.imageAccolee ? 'Texte + image' : 'Texte');
     const nom = `${FLUX[cle].nom} – ${type} – ${libelle}`;
     try {
       statut('attente', 'Enregistrement du profil…');
@@ -1805,6 +1816,7 @@
     const config = configDepuisFormulaire();
     if (config.actif) {
       if (config.mode === 'image' && !config.image) { statut('ko', 'Choisis ou envoie une image avant de publier.'); return; }
+      if (config.mode === 'son' && !config.son) { statut('ko', 'Choisis ou envoie un son MP3 avant de publier.'); return; }
       if (config.mode === 'texte' && !config.messages.length) { statut('ko', 'Saisis au moins un texte avant de publier.'); return; }
       if (config.mode === 'composition') {
         const els = config.composition.elements;

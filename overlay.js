@@ -389,9 +389,20 @@
     compo.className = 'cache';
   }
   // Construit et montre le contenu (relance les animations d'entrée et le son)
+  // Son seul : rien n'est affiché sur les boîtiers ; dans l'aperçu, un repère indique que seul le son est joué
+  function afficherRepereSon() {
+    if (!modeApercu) { return; }
+    var compo = el('compo');
+    var d = document.createElement('div');
+    d.className = 'repere-son';
+    d.appendChild(document.createTextNode('\u266A Son seul \u2013 rien n\u2019est affich\u00e9 \u00e0 l\u2019\u00e9cran'));
+    compo.appendChild(d);
+    compo.className = '';
+  }
   function montrerContenu(c) {
     viderContenu();
     if (c.mode === 'composition') { afficherComposition(c); }
+    else if (c.mode === 'son') { afficherRepereSon(); }  // son seul : rien à l'écran
     else { afficherSimple(c); }
     gererSon(c);
     envoyerMesure();
