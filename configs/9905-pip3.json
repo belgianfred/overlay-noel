@@ -1,5 +1,5 @@
 {
-  "actif": true,
+  "actif": false,
   "mode": "composition",
   "hauteur": 25,
   "image": "",
@@ -49,14 +49,22 @@
         "largeur": 30,
         "duree": 5,
         "transition": "fondu"
+      },
+      {
+        "type": "son",
+        "x": 50,
+        "y": 50,
+        "entree": "fondu",
+        "effet": "aucun",
+        "dureeAffichage": 5,
+        "toujours": false,
+        "debut": 0,
+        "fin": 0,
+        "fichier": "medias/20261221-104211-bonjour-ladbrokes-vo.mp3",
+        "volume": 100
       }
     ]
   },
-  "son": {
-    "fichier": "medias/20261221-104211-bonjour-ladbrokes-vo.mp3",
-    "mode": "intervalle",
-    "intervalle": 1,
-    "volume": 100
-  },
-  "maj": "2026-12-23T14:51:20.409Z"
+  "son": null,
+  "maj": "2026-12-23T15:38:25.422Z"
 }
