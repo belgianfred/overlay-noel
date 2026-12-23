@@ -1,10 +1,10 @@
 {
-  "actif": false,
-  "mode": "composition",
-  "hauteur": 25,
-  "image": "",
-  "largeur": 35,
-  "horizontal": 50,
+  "actif": true,
+  "mode": "image",
+  "hauteur": 100,
+  "image": "images/20261215-201140-portrait-caricatural-du-pere-noel-barbu.png",
+  "largeur": 20,
+  "horizontal": 0,
   "horizontalTexte": 50,
   "messages": [
     "Joyeux Noël",
@@ -26,19 +26,28 @@
   "imageFond": "texte",
   "ignorerZones": true,
   "affichage": {
-    "mode": "unefois",
+    "mode": "repetition",
     "duree": 20,
-    "intervalle": 8
+    "intervalle": 1
   },
   "composition": {
     "enchainement": "ensemble",
-    "elements": []
+    "elements": [
+      {
+        "type": "image",
+        "x": 50,
+        "y": 50,
+        "entree": "fondu",
+        "effet": "aucun",
+        "dureeAffichage": 5,
+        "toujours": false,
+        "images": [],
+        "largeur": 37,
+        "duree": 5,
+        "transition": "fondu"
+      }
+    ]
   },
-  "son": {
-    "fichier": "medias/20261221-104211-bonjour-ladbrokes-vo.mp3",
-    "mode": "une-fois",
-    "intervalle": 10,
-    "volume": 100
-  },
-  "maj": "2026-12-21T12:17:07.348Z"
+  "son": null,
+  "maj": "2026-12-23T12:45:27.405Z"
 }
