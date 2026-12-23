@@ -1,10 +1,10 @@
 {
   "actif": true,
-  "mode": "image",
-  "hauteur": 100,
-  "image": "images/20261223-141732-pere_noel_bonjour.gif",
-  "largeur": 36,
-  "horizontal": 100,
+  "mode": "composition",
+  "hauteur": 25,
+  "image": "",
+  "largeur": 35,
+  "horizontal": 50,
   "horizontalTexte": 50,
   "messages": [
     "Joyeux Noël",
@@ -28,26 +28,64 @@
   "affichage": {
     "mode": "permanent",
     "duree": 20,
-    "intervalle": 1
+    "intervalle": 8
   },
   "composition": {
-    "enchainement": "ensemble",
+    "enchainement": "sequence",
     "elements": [
       {
         "type": "image",
-        "x": 50,
-        "y": 50,
-        "entree": "fondu",
+        "x": 85.7,
+        "y": 26,
+        "entree": "droite",
         "effet": "aucun",
         "dureeAffichage": 5,
         "toujours": false,
-        "images": [],
-        "largeur": 37,
+        "images": [
+          "images/20261223-143953-pere_noel_bonjour.gif"
+        ],
+        "largeur": 29.5,
         "duree": 5,
         "transition": "fondu"
+      },
+      {
+        "type": "image",
+        "x": 50,
+        "y": 49.7,
+        "entree": "haut",
+        "effet": "flottement",
+        "dureeAffichage": 5,
+        "toujours": false,
+        "images": [
+          "images/20261216-121516-gui-sapin-marbles.png"
+        ],
+        "largeur": 100,
+        "duree": 5,
+        "transition": "fondu"
+      },
+      {
+        "type": "texte",
+        "x": 50.5,
+        "y": 92.1,
+        "entree": "fondu",
+        "effet": "aucun",
+        "dureeAffichage": 5,
+        "toujours": true,
+        "lignes": [
+          "Joyeux Noel",
+          "Happy christmas"
+        ],
+        "duree": 5,
+        "taille": 62,
+        "couleurTexte": "#ffffff",
+        "couleurContour": "#000000",
+        "epaisseurContour": 2,
+        "fondTransparent": true,
+        "couleurFond": "#e0001b",
+        "opaciteFond": 85
       }
     ]
   },
   "son": null,
-  "maj": "2026-12-23T13:34:36.306Z"
+  "maj": "2026-12-23T13:46:40.300Z"
 }
