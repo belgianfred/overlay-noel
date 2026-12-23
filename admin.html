@@ -1368,7 +1368,7 @@
       h += `<label>Image(s) – plusieurs images = diaporama</label>
         <div class="chips">${(e.images || []).map((c, k) => `<span class="chip"><span title="${echapper(c)}">${echapper(libelleFichier(c))}</span><button type="button" data-retirer-image="${k}" title="Retirer du diaporama">✕</button></span>`).join('') || '<span class="aide">Aucune image</span>'}</div>
         <div class="ligne-fichier"><select id="compoImageChoix">${optionsFichiers(estImage, '', '— Images du dépôt —')}</select>
-          <button type="button" class="petit" id="btnAjouterImage" title="Ajouter l'image choisie à cet élément">Ajouter</button>
+          <button type="button" class="petit" id="btnAjouterImage" title="Ajouter l'image choisie au diaporama de cet élément">Ajouter au diaporama</button>
           <button type="button" class="petit" data-supprimer="compoImageChoix" title="Supprimer du dépôt l'image choisie dans cette liste">Supprimer</button></div>
         <input type="file" id="compoImageFichier" accept="image/png,image/jpeg,image/gif,image/webp" title="Envoyer une nouvelle image" style="margin-top:3px">
         ${(e.images || []).length > 1 ? `<div class="ligne"><div>${curseur('duree', 'Par image', 2, 30, 1, 's')}</div>${liste('transition', 'Transition', TRANSITIONS)}</div>` : ''}
@@ -1445,11 +1445,17 @@
     const e = etat.compo.elements[etat.selection];
     if (!e) return;
     if (c.id === 'compoImageChoix') {
-      majBoutons();
+      // Élément encore sans image : l'image choisie est ajoutée tout de suite et apparaît dans l'aperçu
+      if (c.value && !(e.images || []).length) {
+        e.images = [c.value];
+        renderPanneau(); renderListe(); apercu();
+      } else {
+        majBoutons();
+      }
     } else if (c.id === 'compoImageFichier') {
-      choisirMedia(c, 'image', (chemin) => { e.images = [...(e.images || []), chemin]; renderPanneau(); renderListe(); });
+      choisirMedia(c, 'image', (chemin) => { e.images = [...(e.images || []), chemin]; renderPanneau(); renderListe(); apercu(); });
     } else if (c.id === 'compoVideoFichier') {
-      choisirMedia(c, 'video', (chemin) => { e.video = chemin; renderPanneau(); renderListe(); });
+      choisirMedia(c, 'video', (chemin) => { e.video = chemin; renderPanneau(); renderListe(); apercu(); });
     } else if (c.tagName === 'SELECT' && c.dataset.champ) {
       e[c.dataset.champ] = c.value;
       renderListe(); majBoutons(); apercu();

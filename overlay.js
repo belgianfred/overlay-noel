@@ -437,7 +437,15 @@
   // ---------------------------------------------------------------
   function rendreDeplacable(zone, cible, c, champH) {
     cible.className += ' modifiable';
-    cible.addEventListener('mousedown', function (ev) {
+    // Pas de « glisser l'image » du navigateur : c'est nous qui déplaçons le message
+    cible.setAttribute('draggable', 'false');
+    cible.ondragstart = function () { return false; };
+    var imgs = cible.getElementsByTagName('img');
+    for (var k = 0; k < imgs.length; k++) { imgs[k].setAttribute('draggable', 'false'); }
+    var evDebut = window.PointerEvent ? 'pointerdown' : 'mousedown';
+    var evBouger = window.PointerEvent ? 'pointermove' : 'mousemove';
+    var evFin = window.PointerEvent ? 'pointerup' : 'mouseup';
+    cible.addEventListener(evDebut, function (ev) {
       ev.preventDefault();
       var departX = ev.clientX, departY = ev.clientY;
       var h0 = borne(nombre(c.hauteur, 20), 0, 100);
@@ -464,11 +472,11 @@
         envoyerMesure();
       }
       function lacher() {
-        document.removeEventListener('mousemove', bouger);
-        document.removeEventListener('mouseup', lacher);
+        document.removeEventListener(evBouger, bouger);
+        document.removeEventListener(evFin, lacher);
       }
-      document.addEventListener('mousemove', bouger);
-      document.addEventListener('mouseup', lacher);
+      document.addEventListener(evBouger, bouger);
+      document.addEventListener(evFin, lacher);
     });
   }
 
