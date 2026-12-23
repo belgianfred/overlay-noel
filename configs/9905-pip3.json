@@ -26,9 +26,9 @@
   "imageFond": "texte",
   "ignorerZones": true,
   "affichage": {
-    "mode": "permanent",
-    "duree": 20,
-    "intervalle": 8
+    "mode": "repetition",
+    "duree": 30,
+    "intervalle": 1
   },
   "composition": {
     "enchainement": "ensemble",
@@ -104,5 +104,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-23T15:49:04.179Z"
+  "maj": "2026-12-23T15:55:21.864Z"
 }
