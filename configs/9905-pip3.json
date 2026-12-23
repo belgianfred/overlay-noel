@@ -2,8 +2,8 @@
   "actif": true,
   "mode": "image",
   "hauteur": 100,
-  "image": "images/20261215-201140-portrait-caricatural-du-pere-noel-barbu.png",
-  "largeur": 20,
+  "image": "images/20261223-141732-pere_noel_bonjour.gif",
+  "largeur": 36,
   "horizontal": 0,
   "horizontalTexte": 50,
   "messages": [
@@ -49,5 +49,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-23T12:45:27.405Z"
+  "maj": "2026-12-23T13:17:57.564Z"
 }
