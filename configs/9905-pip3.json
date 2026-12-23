@@ -1,5 +1,5 @@
 {
-  "actif": true,
+  "actif": false,
   "mode": "composition",
   "hauteur": 25,
   "image": "",
@@ -104,5 +104,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-23T15:55:21.864Z"
+  "maj": "2026-12-23T15:55:43.980Z"
 }
