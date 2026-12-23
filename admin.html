@@ -424,7 +424,7 @@
                 <option value="sequence">L'un après l'autre (séquence)</option>
               </select>
             </div>
-            <div style="flex:0 0 auto"><button type="button" class="petit" id="btnLecture" title="Voir l'enchaînement réel dans l'aperçu">▶ Lire la séquence</button></div>
+            <div style="flex:0 0 auto"><button type="button" class="petit" id="btnLecture" title="Voir l'enchaînement réel dans l'aperçu">▶ Lire l'animation</button></div>
           </div>
           <div id="listeElements" class="liste-elements"></div>
           <div class="aide">Clique un élément pour le régler. Dans l'aperçu : glisse-le pour le déplacer, tire le carré jaune pour l'agrandir. Le dernier de la liste passe au premier plan.</div>
@@ -1172,9 +1172,9 @@
     $('vIntervalle').textContent = `(${$('sonIntervalle').value} min)`;
     $('vVolume').textContent = `(${$('sonVolume').value} %)`;
     $('btnEcouter').disabled = !$('sonFichier').value;
-    if (!enSequence() && etat.lecture) etat.lecture = false;
-    $('btnLecture').disabled = !enSequence();
-    $('btnLecture').textContent = etat.lecture ? '■ Arrêter la lecture' : '▶ Lire la séquence';
+    if (!aLecture() && etat.lecture) etat.lecture = false;
+    $('btnLecture').disabled = !aLecture();
+    $('btnLecture').textContent = etat.lecture ? '■ Arrêter la lecture' : '▶ Lire l\'animation';
     // En mode image seule, la position verticale passe sous la position horizontale
     const cible = $(mode === 'image' ? 'emplacementHauteurImage' : 'emplacementHauteurStyle');
     if ($('blocHauteur').parentNode !== cible) cible.appendChild($('blocHauteur'));
@@ -1295,13 +1295,25 @@
                    ['haut', 'Tombe du haut'], ['bas', 'Monte du bas'], ['zoom', 'Zoom'], ['rebond', 'Rebond']];
   const EFFETS = [['aucun', 'Aucun'], ['pulsation', 'Pulsation'], ['balancement', 'Balancement'], ['flottement', 'Flottement'], ['clignotement', 'Clignotement']];
   const TRANSITIONS = [['fondu', 'Fondu'], ['glissement', 'Glissement'], ['zoom', 'Zoom']];
+  const MOUVEMENTS = [['fixe', 'Fixe'], ['defilant', 'Défilant']];
 
   function nouvelElement(type) {
-    const commun = { type, x: 50, y: 50, entree: 'fondu', effet: 'aucun', dureeAffichage: 5, toujours: false };
+    const commun = { type, x: 50, y: 50, entree: 'fondu', effet: 'aucun', dureeAffichage: 5, toujours: false, debut: 0, fin: 0 };
     if (type === 'image') return { ...commun, images: [], largeur: 30, duree: 5, transition: 'fondu' };
     if (type === 'video') return { ...commun, video: '', largeur: 35, sonVideo: false };
-    return { ...commun, entree: 'zoom', lignes: ['Votre texte'], duree: 5, taille: 40, couleurTexte: '#ffffff',
+    return { ...commun, entree: 'zoom', lignes: ['Votre texte'], mouvement: 'fixe', vitesse: 15, duree: 5, taille: 40, couleurTexte: '#ffffff',
              couleurContour: '#000000', epaisseurContour: 2, fondTransparent: true, couleurFond: '#e0001b', opaciteFond: 85 };
+  }
+
+  // Minutage d'un élément en mode « Tous ensemble » (texte court pour la liste)
+  function minutage(e) {
+    const d = Number(e.debut) || 0, f = Number(e.fin) || 0;
+    if (!d && !f) return '';
+    return ` · ${d} s → ${f > d ? f + ' s' : 'fin'}`;
+  }
+  // Y a-t-il quelque chose à « lire » dans l'aperçu (séquence ou minutage) ?
+  function aLecture() {
+    return enSequence() || etat.compo.elements.some((e) => (Number(e.debut) || 0) > 0 || (Number(e.fin) || 0) > 0);
   }
 
   function resumeElement(e) {
@@ -1321,7 +1333,7 @@
       <div class="el-ligne${i === etat.selection ? ' choisi' : ''}" data-i="${i}">
         <span class="num">${i + 1}</span>
         <span class="type">${TYPES_ELEMENT[e.type]}</span>
-        <span class="resume">${echapper(resumeElement(e))}${enSequence() ? (e.toujours ? ' · toujours affiché' : ` · ${e.dureeAffichage || 5} s`) : ''}</span>
+        <span class="resume">${echapper(resumeElement(e))}${enSequence() ? (e.toujours ? ' · toujours affiché' : ` · ${e.dureeAffichage || 5} s`) : minutage(e)}</span>
         <button type="button" data-action="haut" title="Vers l'arrière-plan"${i === 0 ? ' disabled' : ''}>▲</button>
         <button type="button" data-action="bas" title="Vers le premier plan"${i === els.length - 1 ? ' disabled' : ''}>▼</button>
         <button type="button" data-action="suppr" title="Retirer cet élément">✕</button>
@@ -1383,9 +1395,12 @@
         <label class="inline"><input type="checkbox" data-champ="sonVideo"> Son de la vidéo (coupé dans l'aperçu)</label>
         <div class="info"><b>Vidéo :</b> MP4 uniquement · 5 Mo et 30 s maximum (refusé au-delà) · avertissement au-delà de 20 s · tourne en boucle.</div>`;
     } else {
-      h += `<label>Texte(s) – une ligne par langue (alternance)</label>
+      const defil = e.mouvement === 'defilant';
+      h += `<label>Texte(s) – une ligne par langue (${defil ? 'à la suite' : 'alternance'})</label>
         <textarea data-champ="lignes" style="height:52px"></textarea>
-        ${(e.lignes || []).filter(Boolean).length > 1 ? curseur('duree', 'Par ligne', 2, 20, 1, 's') : ''}
+        <div class="ligne">${liste('mouvement', 'Mouvement', MOUVEMENTS)}
+          <div>${defil ? curseur('vitesse', 'Passage', 3, 60, 1, 's') : ((e.lignes || []).filter(Boolean).length > 1 ? curseur('duree', 'Par ligne', 2, 20, 1, 's') : '')}</div></div>
+        ${defil ? '<div class="aide">Défilant : bandeau sur toute la largeur de l\'écran, à la hauteur choisie.</div>' : ''}
         ${curseur('taille', 'Taille', 10, 160, 1, 'px')}
         <div class="ligne"><div><label>Police</label><input type="color" data-champ="couleurTexte"></div>
           <div><label>Contour</label><input type="color" data-champ="couleurContour"></div></div>
@@ -1397,6 +1412,9 @@
     if (enSequence()) {
       h += `<div class="ligne" style="align-items:flex-end"><div class="${e.toujours ? 'grise' : ''}">${curseur('dureeAffichage', 'Durée d\'affichage', 1, 60, 1, 's')}</div>
         <div><label class="inline"><input type="checkbox" data-champ="toujours"> Toujours affiché</label></div></div>`;
+    } else {
+      h += `<div class="ligne"><div>${curseur('debut', 'Apparaît à', 0, 120, 0.5, 's')}</div><div>${curseur('fin', 'Disparaît à', 0, 120, 0.5, 's')}</div></div>
+        <div class="aide">Temps compté depuis l'affichage du message · « Disparaît à » sur 0 = reste affiché. ▶ Lire l'animation pour voir le résultat.</div>`;
     }
     h += `<div class="ligne"><div>${curseur('x', 'Horizontal', 0, 100, 0.5, '%')}</div><div>${curseur('y', 'Vertical', 0, 100, 0.5, '%')}</div></div>
       <div class="aide">Position du centre de l'élément · ou glisse-le dans l'aperçu.</div>
@@ -1417,7 +1435,7 @@
     });
     $('blocElement').querySelectorAll('[data-valeur]').forEach((s) => {
       const v = e[s.dataset.valeur];
-      s.textContent = v === undefined ? '' : `(${v} ${s.dataset.unite})`;
+      s.textContent = v === undefined ? '' : (s.dataset.valeur === 'fin' && !Number(v)) ? '(jamais)' : `(${v} ${s.dataset.unite})`;
     });
   }
 
@@ -1434,7 +1452,7 @@
     renderListe();
     // certains choix changent le contenu du panneau (diaporama, fond, alternance)
     if (['fondTransparent', 'video', 'toujours'].includes(champ)) renderPanneau();
-    if (champ === 'lignes') {
+    if (champ === 'lignes' && e.mouvement !== 'defilant') {
       const plusieurs = e.lignes.length > 1;
       if (plusieurs !== !!$('blocElement').querySelector('[data-champ="duree"]')) renderPanneau();
     }
@@ -1458,6 +1476,7 @@
       choisirMedia(c, 'video', (chemin) => { e.video = chemin; renderPanneau(); renderListe(); apercu(); });
     } else if (c.tagName === 'SELECT' && c.dataset.champ) {
       e[c.dataset.champ] = c.value;
+      if (c.dataset.champ === 'mouvement') renderPanneau();
       renderListe(); majBoutons(); apercu();
     }
   });
@@ -1480,7 +1499,7 @@
   $('enchainement').addEventListener('change', () => { etat.lecture = false; renderListe(); renderPanneau(); apercu(); });
   $('btnLecture').addEventListener('click', () => {
     etat.lecture = !etat.lecture;
-    statut('attente', etat.lecture ? 'Lecture de la séquence dans l\'aperçu. Clique sur « Arrêter la lecture » pour revenir au placement des éléments.' : 'Lecture arrêtée : tous les éléments sont visibles pour les placer.');
+    statut('attente', etat.lecture ? 'Lecture de l\'animation dans l\'aperçu. Clique sur « Arrêter la lecture » pour revenir au placement des éléments.' : 'Lecture arrêtée : tous les éléments sont visibles pour les placer.');
     apercu();
   });
 
@@ -1523,7 +1542,7 @@
     const cadre = $('apercu');
     if (cadre.contentWindow) {
       cadre.contentWindow.postMessage({ type: 'apercu', config: configDepuisFormulaire(), images, selection: etat.selection,
-        lecture: etat.lecture && modeChoisi() === 'composition' && enSequence() }, '*');
+        lecture: etat.lecture && modeChoisi() === 'composition' && aLecture() }, '*');
     }
   }
   function ajusterApercu() {

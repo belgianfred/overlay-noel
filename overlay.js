@@ -273,6 +273,33 @@
         effet.appendChild(v);
         try { var p = v.play(); if (p && p.catch) { p.catch(function () {}); } } catch (err) {}
       }
+    } else if (e.mouvement === 'defilant') {
+      // texte défilant : bandeau sur toute la largeur, à la hauteur choisie
+      var lignesD = (e.lignes || []).filter(function (l) { return l && l.length; });
+      pos.style.fontSize = borne(nombre(e.taille, 40), 8, 200) + 'px';
+      pos.style.left = '50%';
+      pos.style.width = '100%';
+      var bandeau = document.createElement('div');
+      bandeau.className = 'bandeau';
+      bandeau.style.background = e.fondTransparent ? 'transparent' : rgba(e.couleurFond, e.opaciteFond);
+      bandeau.style.color = e.couleurTexte || '#ffffff';
+      bandeau.style.textShadow = contour(e.epaisseurContour, e.couleurContour || '#000000');
+      var defile = document.createElement('span');
+      defile.className = 'defile';
+      var dureeD = borne(nombre(e.vitesse, 15), 3, 120) + 's';
+      defile.style.webkitAnimationDuration = dureeD;
+      defile.style.animationDuration = dureeD;
+      for (var k = 0; k < lignesD.length; k++) {
+        var seg = document.createElement('span');
+        seg.className = 'segment';
+        var t = document.createElement('span');
+        t.className = 'txt';
+        t.textContent = lignesD[k];
+        seg.appendChild(t);
+        defile.appendChild(seg);
+      }
+      bandeau.appendChild(defile);
+      effet.appendChild(bandeau);
     } else {
       // texte
       var lignes = (e.lignes || []).filter(function (l) { return l && l.length; });
@@ -330,6 +357,29 @@
     etape();
   }
 
+  // Enchaînement « tous ensemble » avec minutage : chaque élément apparaît à « debut » secondes
+  // et disparaît à « fin » secondes (0 = reste affiché), à partir du moment où le message s'affiche.
+  function lancerChronologie(blocs, elements) {
+    function montrer(bloc) {
+      return function () {
+        bloc.style.display = '';   // réafficher relance l'animation d'entrée
+        ajusterDiapos(bloc);
+        var v = bloc.querySelector('video');
+        if (v) { try { v.currentTime = 0; var p = v.play(); if (p && p.catch) { p.catch(function () {}); } } catch (e) {} }
+      };
+    }
+    function cacher(bloc) { return function () { bloc.style.display = 'none'; }; }
+    for (var i = 0; i < elements.length; i++) {
+      var d = borne(nombre(elements[i].debut, 0), 0, 3600);
+      var f = borne(nombre(elements[i].fin, 0), 0, 3600);
+      if (d > 0) {
+        blocs[i].style.display = 'none';
+        minuteries.push(setTimeout(montrer(blocs[i]), d * 1000));
+      }
+      if (f > 0 && f > d) { minuteries.push(setTimeout(cacher(blocs[i]), f * 1000)); }
+    }
+  }
+
   function afficherComposition(c) {
     var compo = el('compo');
     compo.className = '';
@@ -340,7 +390,10 @@
     }
     // Dans l'aperçu, tous les éléments restent visibles pour les placer, sauf pendant « Lire la séquence »
     var sequence = c.composition && c.composition.enchainement === 'sequence';
-    if (sequence && (!modeApercu || lectureApercu)) { lancerSequence(blocs, elements); }
+    if (!modeApercu || lectureApercu) {
+      if (sequence) { lancerSequence(blocs, elements); }
+      else { lancerChronologie(blocs, elements); }
+    }
   }
 
   // ---------------------------------------------------------------
@@ -508,8 +561,9 @@
         var x = borne(x0 + (m.clientX - departX) / window.innerWidth * 100, 0, 100);
         var y = borne(y0 + (m.clientY - departY) / window.innerHeight * 100, 0, 100);
         x = Math.round(x * 10) / 10; y = Math.round(y * 10) / 10;
+        if (e.type === 'texte' && e.mouvement === 'defilant') { x = x0; } // le bandeau défilant prend toute la largeur
         e.x = x; e.y = y;
-        pos.style.left = x + '%';
+        if (!(e.type === 'texte' && e.mouvement === 'defilant')) { pos.style.left = x + '%'; }
         pos.style.top = y + '%';
         window.parent.postMessage({ type: 'deplacement', index: index, x: x, y: y }, '*');
         envoyerMesure();
