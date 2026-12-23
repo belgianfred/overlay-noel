@@ -4,7 +4,7 @@
   "hauteur": 100,
   "image": "images/20261223-141732-pere_noel_bonjour.gif",
   "largeur": 36,
-  "horizontal": 0,
+  "horizontal": 100,
   "horizontalTexte": 50,
   "messages": [
     "Joyeux Noël",
@@ -49,5 +49,5 @@
     ]
   },
   "son": null,
-  "maj": "2026-12-23T13:34:08.484Z"
+  "maj": "2026-12-23T13:34:36.306Z"
 }
