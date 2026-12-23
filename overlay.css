@@ -123,3 +123,6 @@
 
 /* Aperçu : les éléments déplaçables ne se « glissent » pas comme une image du navigateur */
 .modifiable, .modifiable img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; touch-action: none; }
+
+/* Élément « Son » de la composition : jamais visible */
+.el-son { display: none !important; }

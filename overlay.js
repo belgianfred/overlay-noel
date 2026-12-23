@@ -22,6 +22,7 @@
   var minuteries = [];        // minuteries du contenu affiché (alternances, diaporamas, séquences, son)
   var minuteriesCycle = [];   // minuteries du réglage « Affichage » (une fois, répétition)
   var sonActuel = null;
+  var sonsElements = [];   // sons des éléments « Son » de la composition
   var dernierTexte = '';
   var configActuelle = null;
   var selection = -1;         // élément choisi dans l'aperçu (composition)
@@ -62,6 +63,8 @@
     for (var i = 0; i < minuteries.length; i++) { clearInterval(minuteries[i]); clearTimeout(minuteries[i]); }
     minuteries = [];
     if (sonActuel) { try { sonActuel.pause(); } catch (e) {} sonActuel = null; }
+    for (var s = 0; s < sonsElements.length; s++) { try { sonsElements[s].pause(); } catch (e2) {} }
+    sonsElements = [];
     var videos = document.getElementsByTagName('video');
     for (var v = 0; v < videos.length; v++) { try { videos[v].pause(); } catch (e) {} }
   }
@@ -239,6 +242,13 @@
   }
 
   function creerElement(e, index) {
+    if (e.type === 'son') {
+      // élément « Son » : rien à l'écran, juste une place dans la liste (pour garder les numéros)
+      var vide = document.createElement('div');
+      vide.className = 'el-son';
+      vide.setAttribute('data-index', index);
+      return vide;
+    }
     var pos = document.createElement('div');
     pos.className = 'el-pos';
     pos.setAttribute('data-index', index);
@@ -336,7 +346,7 @@
   function lancerSequence(blocs, elements) {
     var ordre = [];
     for (var i = 0; i < elements.length; i++) {
-      if (!elements[i].toujours) { ordre.push(i); }
+      if (!elements[i].toujours || elements[i].type === 'son') { ordre.push(i); }
     }
     if (!ordre.length) { return; }
     for (var j = 0; j < ordre.length; j++) { blocs[ordre[j]].style.display = 'none'; }
@@ -348,6 +358,7 @@
       ajusterDiapos(bloc);
       var v = bloc.querySelector('video');
       if (v) { try { v.currentTime = 0; var p = v.play(); if (p && p.catch) { p.catch(function () {}); } } catch (e) {} }
+      if (elements[n].type === 'son') { jouerSonElement(elements[n]); }
       minuteries.push(setTimeout(function () {
         if (ordre.length > 1) { bloc.style.display = 'none'; }
         k = (k + 1) % ordre.length;
@@ -359,6 +370,18 @@
 
   // Enchaînement « tous ensemble » avec minutage : chaque élément apparaît à « debut » secondes
   // et disparaît à « fin » secondes (0 = reste affiché), à partir du moment où le message s'affiche.
+  // Joue le son d'un élément « Son » (jamais dans l'aperçu de la page de gestion)
+  function jouerSonElement(e) {
+    if (modeApercu || !e.fichier) { return; }
+    try {
+      var a = new Audio(source(e.fichier));
+      a.volume = borne(nombre(e.volume, 80), 0, 100) / 100;
+      sonsElements.push(a);
+      var p = a.play();
+      if (p && p.catch) { p.catch(function () {}); }
+    } catch (err) {}
+  }
+
   function lancerChronologie(blocs, elements) {
     function montrer(bloc) {
       return function () {
@@ -372,6 +395,10 @@
     for (var i = 0; i < elements.length; i++) {
       var d = borne(nombre(elements[i].debut, 0), 0, 3600);
       var f = borne(nombre(elements[i].fin, 0), 0, 3600);
+      if (elements[i].type === 'son') {
+        minuteries.push(setTimeout((function (e) { return function () { jouerSonElement(e); }; })(elements[i]), d * 1000));
+        continue;
+      }
       if (d > 0) {
         blocs[i].style.display = 'none';
         minuteries.push(setTimeout(montrer(blocs[i]), d * 1000));
@@ -546,7 +573,7 @@
       selection = index;
       var tous = document.querySelectorAll('#compo .el-pos');
       for (var i = 0; i < tous.length; i++) {
-        tous[i].className = tous[i].className.replace(' choisi', '') + (i === index ? ' choisi' : '');
+        tous[i].className = tous[i].className.replace(' choisi', '') + (Number(tous[i].getAttribute('data-index')) === index ? ' choisi' : '');
       }
       window.parent.postMessage({ type: 'selection', index: index }, '*');
     }
@@ -650,7 +677,7 @@
     var c = configActuelle;
     if (c && c.actif && c.mode === 'composition') {
       var blocs = document.querySelectorAll('#compo .el-pos');
-      var elements = (c.composition && c.composition.elements) || [];
+      var elements = ((c.composition && c.composition.elements) || []).filter(function (x) { return x.type !== 'son'; });
       for (var i = 0; i < blocs.length; i++) {
         var e = elements[i] || {};
         var r = mesurerBloc(blocs[i], blocs[i].querySelector('.el-texte'), e.type === 'texte' ? e.lignes : null);

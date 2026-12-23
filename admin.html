@@ -414,6 +414,7 @@
               <button type="button" class="petit" data-ajout="image">+ Image</button>
               <button type="button" class="petit" data-ajout="texte">+ Texte</button>
               <button type="button" class="petit" data-ajout="video">+ Vidéo</button>
+              <button type="button" class="petit" data-ajout="son">+ Son</button>
             </span>
           </div>
           <div class="ligne" style="align-items:flex-end;margin-bottom:4px">
@@ -1092,7 +1093,7 @@
         intervalle: Math.max(1, Number($('affichageIntervalle').value) || 8),
       },
       composition: { enchainement: $('enchainement').value, elements: JSON.parse(JSON.stringify(etat.compo.elements)) },
-      son: ['composition', 'son'].includes(modeChoisi()) && $('sonFichier').value ? {
+      son: modeChoisi() === 'son' && $('sonFichier').value ? {
         fichier: $('sonFichier').value,
         mode: $('sonMode').value,
         intervalle: Number($('sonIntervalle').value),
@@ -1108,6 +1109,10 @@
     const mode = ['image', 'composition', 'son'].includes(c.mode) ? c.mode : 'texte';
     document.querySelector(`input[name=mode][value=${mode}]`).checked = true;
     etat.compo.elements = (c.composition && Array.isArray(c.composition.elements)) ? JSON.parse(JSON.stringify(c.composition.elements)) : [];
+    // Ancien format : le son de la composition devient un élément « Son » joué à 0 s
+    if (mode === 'composition' && c.son && c.son.fichier && !etat.compo.elements.some((x) => x.type === 'son')) {
+      etat.compo.elements.push({ ...nouvelElement('son'), fichier: c.son.fichier, volume: c.son.volume == null ? 80 : c.son.volume });
+    }
     etat.selection = etat.compo.elements.length ? 0 : -1;
     $('enchainement').value = (c.composition && c.composition.enchainement === 'sequence') ? 'sequence' : 'ensemble';
     const son = c.son || {};
@@ -1155,7 +1160,7 @@
     $('blocImage').classList.toggle('cache', mode !== 'image');
     $('blocTexte').classList.toggle('cache', mode !== 'texte');
     $('blocCompo').classList.toggle('cache', !compo);
-    $('blocSon').classList.toggle('cache', !compo && !sonSeul);
+    $('blocSon').classList.toggle('cache', !sonSeul);
     $('noteStyleSon').classList.toggle('cache', !sonSeul);
     $('blocStyle').classList.toggle('cache', compo || sonSeul);
     $('blocElement').classList.toggle('cache', !compo);
@@ -1290,7 +1295,7 @@
   const enSequence = () => $('enchainement').value === 'sequence';
   etat.selection = -1;
 
-  const TYPES_ELEMENT = { image: 'Image', texte: 'Texte', video: 'Vidéo' };
+  const TYPES_ELEMENT = { image: 'Image', texte: 'Texte', video: 'Vidéo', son: 'Son' };
   const ENTREES = [['aucune', 'Aucune'], ['fondu', 'Fondu'], ['gauche', 'Glisse depuis la gauche'], ['droite', 'Glisse depuis la droite'],
                    ['haut', 'Tombe du haut'], ['bas', 'Monte du bas'], ['zoom', 'Zoom'], ['rebond', 'Rebond']];
   const EFFETS = [['aucun', 'Aucun'], ['pulsation', 'Pulsation'], ['balancement', 'Balancement'], ['flottement', 'Flottement'], ['clignotement', 'Clignotement']];
@@ -1301,6 +1306,7 @@
     const commun = { type, x: 50, y: 50, entree: 'fondu', effet: 'aucun', dureeAffichage: 5, toujours: false, debut: 0, fin: 0 };
     if (type === 'image') return { ...commun, images: [], largeur: 30, duree: 5, transition: 'fondu' };
     if (type === 'video') return { ...commun, video: '', largeur: 35, sonVideo: false };
+    if (type === 'son') return { ...commun, fichier: '', volume: 80 };
     return { ...commun, entree: 'zoom', lignes: ['Votre texte'], mouvement: 'fixe', vitesse: 15, duree: 5, taille: 40, couleurTexte: '#ffffff',
              couleurContour: '#000000', epaisseurContour: 2, fondTransparent: true, couleurFond: '#e0001b', opaciteFond: 85 };
   }
@@ -1308,6 +1314,7 @@
   // Minutage d'un élément en mode « Tous ensemble » (texte court pour la liste)
   function minutage(e) {
     const d = Number(e.debut) || 0, f = Number(e.fin) || 0;
+    if (e.type === 'son') return ` · joue à ${d} s`;
     if (!d && !f) return '';
     return ` · ${d} s → ${f > d ? f + ' s' : 'fin'}`;
   }
@@ -1322,6 +1329,7 @@
       return n === 0 ? 'aucune image' : n === 1 ? libelleFichier(e.images[0]) : `${n} images · diaporama`;
     }
     if (e.type === 'video') return e.video ? libelleFichier(e.video) + (e.sonVideo ? ' · avec son' : '') : 'aucune vidéo';
+    if (e.type === 'son') return e.fichier ? libelleFichier(e.fichier) : 'aucun son';
     return (e.lignes || []).filter(Boolean).join(' / ') || 'texte vide';
   }
 
@@ -1394,6 +1402,14 @@
         ${curseur('largeur', 'Largeur', 3, 100, 1, '%')}
         <label class="inline"><input type="checkbox" data-champ="sonVideo"> Son de la vidéo (coupé dans l'aperçu)</label>
         <div class="info"><b>Vidéo :</b> MP4 uniquement · 5 Mo et 30 s maximum (refusé au-delà) · avertissement au-delà de 20 s · tourne en boucle.</div>`;
+    } else if (e.type === 'son') {
+      h += `<label>Son</label>
+        <div class="ligne-fichier"><select id="compoSonChoix" data-champ="fichier" style="flex:1;min-width:0">${optionsFichiers(estSon, e.fichier || '', '— Aucun son —')}</select>
+          <button type="button" class="petit" id="btnEcouterElement"${e.fichier ? '' : ' disabled'}>▶ Écouter</button>
+          <button type="button" class="petit" data-supprimer="compoSonChoix" title="Supprimer du dépôt le son choisi dans cette liste">Supprimer</button></div>
+        <input type="file" id="compoSonFichier" accept="audio/mpeg,.mp3" title="Envoyer un son MP3" style="margin-top:3px">
+        ${curseur('volume', 'Volume', 0, 100, 5, '%')}
+        <div class="info"><b>Son :</b> MP3 uniquement · 1 Mo et 30 s maximum (refusé au-delà) · avertissement au-delà de 15 s · joué seulement sur les boîtiers, jamais dans l'aperçu.</div>`;
     } else {
       const defil = e.mouvement === 'defilant';
       h += `<label>Texte(s) – une ligne par langue (${defil ? 'à la suite' : 'alternance'})</label>
@@ -1408,6 +1424,14 @@
         <label class="inline"><input type="checkbox" data-champ="fondTransparent"> Fond transparent</label>
         <div class="ligne${e.fondTransparent ? ' grise' : ''}"><div><label>Fond</label><input type="color" data-champ="couleurFond"></div>
           <div>${curseur('opaciteFond', 'Opacité', 0, 100, 5, '%')}</div></div>`;
+    }
+    if (e.type === 'son') {
+      h += enSequence()
+        ? `${curseur('dureeAffichage', 'Temps réservé dans la séquence', 1, 60, 1, 's')}<div class="aide">Le son est joué quand vient son tour dans la séquence.</div>`
+        : `${curseur('debut', 'Joue à', 0, 120, 0.5, 's')}<div class="aide">Temps compté depuis l'affichage du message. ▶ Lire l'animation montre le minutage (sans le son).</div>`;
+      p.innerHTML = h;
+      majChampsPanneau();
+      return;
     }
     if (enSequence()) {
       h += `<div class="ligne" style="align-items:flex-end"><div class="${e.toujours ? 'grise' : ''}">${curseur('dureeAffichage', 'Durée d\'affichage', 1, 60, 1, 's')}</div>
@@ -1472,11 +1496,13 @@
       }
     } else if (c.id === 'compoImageFichier') {
       choisirMedia(c, 'image', (chemin) => { e.images = [...(e.images || []), chemin]; renderPanneau(); renderListe(); apercu(); });
+    } else if (c.id === 'compoSonFichier') {
+      choisirMedia(c, 'son', (chemin) => { e.fichier = chemin; renderPanneau(); renderListe(); apercu(); });
     } else if (c.id === 'compoVideoFichier') {
       choisirMedia(c, 'video', (chemin) => { e.video = chemin; renderPanneau(); renderListe(); apercu(); });
     } else if (c.tagName === 'SELECT' && c.dataset.champ) {
       e[c.dataset.champ] = c.value;
-      if (c.dataset.champ === 'mouvement') renderPanneau();
+      if (c.dataset.champ === 'mouvement' || c.dataset.champ === 'fichier') renderPanneau();
       renderListe(); majBoutons(); apercu();
     }
   });
@@ -1506,15 +1532,20 @@
   // ---- Son ----
   $('fichierSon').addEventListener('change', (ev) => choisirMedia(ev.target, 'son', (chemin) => { $('sonFichier').value = chemin; majAffichage(); }));
   let ecoute = null;
-  $('btnEcouter').addEventListener('click', () => {
-    const chemin = $('sonFichier').value;
+  function ecouter(chemin, volume, bouton) {
     if (!chemin) return;
-    if (ecoute && !ecoute.paused) { ecoute.pause(); $('btnEcouter').textContent = '▶ Écouter'; return; }
+    if (ecoute && !ecoute.paused) { ecoute.pause(); bouton.textContent = '▶ Écouter'; return; }
     ecoute = new Audio(etat.imagesEnAttente[chemin] ? etat.imagesEnAttente[chemin].dataURL : chemin);
-    ecoute.volume = Number($('sonVolume').value) / 100;
-    ecoute.onended = () => { $('btnEcouter').textContent = '▶ Écouter'; };
-    ecoute.play().then(() => { $('btnEcouter').textContent = '■ Arrêter'; })
+    ecoute.volume = Number(volume) / 100;
+    ecoute.onended = () => { bouton.textContent = '▶ Écouter'; };
+    ecoute.play().then(() => { bouton.textContent = '■ Arrêter'; })
       .catch(() => statut('ko', 'Lecture du son impossible (fichier pas encore en ligne ? attends une minute).'));
+  }
+  $('btnEcouter').addEventListener('click', () => ecouter($('sonFichier').value, $('sonVolume').value, $('btnEcouter')));
+  $('blocElement').addEventListener('click', (ev) => {
+    if (ev.target.id !== 'btnEcouterElement') return;
+    const e = etat.compo.elements[etat.selection];
+    if (e) ecouter(e.fichier, e.volume == null ? 80 : e.volume, ev.target);
   });
 
   // Tous les fichiers (images, son, vidéo) utilisés par un message
@@ -1526,6 +1557,7 @@
       ((c.composition && c.composition.elements) || []).forEach((e) => {
         if (e.type === 'image') l.push(...(e.images || []));
         if (e.type === 'video') l.push(e.video);
+        if (e.type === 'son') l.push(e.fichier);
       });
       if (c.son) l.push(c.son.fichier);
     } else if (c.mode === 'son') {
@@ -1846,8 +1878,8 @@
       if (config.mode === 'composition') {
         const els = config.composition.elements;
         if (!els.length) { statut('ko', 'Ajoute au moins un élément à la composition avant de publier.'); return; }
-        const vide = els.findIndex((e) => (e.type === 'image' && !(e.images || []).length) || (e.type === 'video' && !e.video) || (e.type === 'texte' && !(e.lignes || []).length));
-        if (vide >= 0) { statut('ko', `L'élément n° ${vide + 1} est vide (pas d'image, de vidéo ou de texte). Complète-le ou retire-le.`); return; }
+        const vide = els.findIndex((e) => (e.type === 'image' && !(e.images || []).length) || (e.type === 'video' && !e.video) || (e.type === 'texte' && !(e.lignes || []).length) || (e.type === 'son' && !e.fichier));
+        if (vide >= 0) { statut('ko', `L'élément n° ${vide + 1} est vide (pas d'image, de vidéo, de texte ou de son). Complète-le ou retire-le.`); return; }
       }
       if (etat.conflitFluxActuel && !$('ignorerZones').checked) { statut('ko', 'Publication bloquée : le message recouvre une zone interdite.'); return; }
       if (etat.conflitFluxActuel && !confirm('Le message recouvre une zone interdite de ce flux. Le publier quand même sur les écrans ?')) { statut('attente', 'Publication annulée.'); return; }
